@@ -268,6 +268,10 @@ def outfit(name, skin, shade, light_rim=None):
 # ------------------------------------------------------------------ head
 
 def head(key, expr=None, lit=None, body=True, cfg_over=None, part="all"):
+    import cast
+    impl = cast.head_impl(key)
+    if impl:
+        return impl(expr=expr, lit=lit, body=body, part=part)
     cfg = dict(CAST[key])
     if cfg_over:
         cfg.update(cfg_over)
@@ -426,6 +430,10 @@ def head(key, expr=None, lit=None, body=True, cfg_over=None, part="all"):
 
 
 def back_head(key, rim="#b48cff", body=True, cloth="#6c6a68"):
+    import cast
+    impl = cast.back_head_impl(key)
+    if impl:
+        return impl(rim=rim, body=body, cloth=cloth)
     cfg = CAST[key]
     col, hi = cfg["hair_col"], cfg["hair_hi"]
     gid, gdef = hgrad(col, hi)

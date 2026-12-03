@@ -1,0 +1,68 @@
+"""UNWEPT cast v2: hand-authored character models.
+
+Old entry points (chars.head, chars.back_head, figures.figure) look up their key
+here first. A character module is only used once it sets READY = True, so half-
+finished work never breaks the build. Set UNWEPT_LEGACY=1 to force the old art.
+"""
+import importlib, os
+
+# legacy key -> (module name, variant)
+HEADS = {
+    "wren": ("wren", "lanternhall"), "wren_tunic": ("wren", "tunic"), "jonah": ("wren", "earth"),
+    "jonah11": ("jonah11", None), "lily4": ("lily", "4"), "lily17": ("lily", "17"),
+    "june": ("june", None), "otto": ("otto", None), "solenne": ("solenne", None), "dorian": ("dorian", None),
+    "iona": ("iona", None), "severin": ("severin", None), "miriam": ("miriam", None), "maren": ("maren", None),
+}
+# legacy figure key -> (module name, variant)
+FIGS = {
+    "wren": ("wren", "lanternhall"), "wren_exile": ("wren", "tunic"), "jonah": ("wren", "earth"),
+    "jonah11": ("jonah11", None), "lily4": ("lily", "4"), "june": ("june", None), "otto": ("otto", None),
+    "solenne": ("solenne", None), "dorian": ("dorian", None), "iona": ("iona", None), "severin": ("severin", None),
+    "miriam": ("miriam", None),
+}
+
+_cache = {}
+
+
+def _mod(name):
+    if os.environ.get("UNWEPT_LEGACY"):
+        return None
+    if name not in _cache:
+        try:
+            _cache[name] = importlib.import_module(f"cast.{name}")
+        except ModuleNotFoundError as e:
+            if e.name != f"cast.{name}":
+                raise
+            _cache[name] = None
+    m = _cache[name]
+    return m if (m is not None and getattr(m, "READY", False)) else None
+
+
+def head_impl(key):
+    if key not in HEADS:
+        return None
+    name, variant = HEADS[key]
+    m = _mod(name)
+    if not m:
+        return None
+    return lambda **kw: m.head(variant=variant, **kw)
+
+
+def figure_impl(fig_key):
+    if fig_key not in FIGS:
+        return None
+    name, variant = FIGS[fig_key]
+    m = _mod(name)
+    if not m:
+        return None
+    return lambda **kw: m.figure(variant=variant, **kw)
+
+
+def back_head_impl(key):
+    if key not in HEADS:
+        return None
+    name, variant = HEADS[key]
+    m = _mod(name)
+    if not m or not hasattr(m, "back_head"):
+        return None
+    return lambda **kw: m.back_head(variant=variant, **kw)
