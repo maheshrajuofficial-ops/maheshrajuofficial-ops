@@ -4,7 +4,12 @@ Old entry points (chars.head, chars.back_head, figures.figure) look up their key
 here first. A character module is only used once it sets READY = True, so half-
 finished work never breaks the build. Set UNWEPT_LEGACY=1 to force the old art.
 """
-import importlib, os
+import importlib, os, sys, traceback
+
+# UNWEPT_STRICT=1 (final builds): any error in a v2 module is raised.
+# Default (while several artists work at once): a broken module falls back to the old art with a warning.
+def _strict():
+    return bool(os.environ.get("UNWEPT_STRICT"))
 
 # legacy key -> (module name, variant)
 HEADS = {
@@ -34,8 +39,27 @@ def _mod(name):
             if e.name != f"cast.{name}":
                 raise
             _cache[name] = None
+        except Exception:
+            if _strict():
+                raise
+            print(f"[cast] WARNING: cast.{name} failed to import; using old art", file=sys.stderr)
+            traceback.print_exc(limit=2)
+            _cache[name] = None
     m = _cache[name]
     return m if (m is not None and getattr(m, "READY", False)) else None
+
+
+def _safe(fn, what):
+    def call(**kw):
+        try:
+            return fn(**kw)
+        except Exception:
+            if _strict():
+                raise
+            print(f"[cast] WARNING: {what} raised; using old art", file=sys.stderr)
+            traceback.print_exc(limit=2)
+            return None
+    return call
 
 
 def head_impl(key):
@@ -45,7 +69,7 @@ def head_impl(key):
     m = _mod(name)
     if not m:
         return None
-    return lambda **kw: m.head(variant=variant, **kw)
+    return _safe(lambda **kw: m.head(variant=variant, **kw), f"{name}.head")
 
 
 def figure_impl(fig_key):
@@ -55,7 +79,7 @@ def figure_impl(fig_key):
     m = _mod(name)
     if not m:
         return None
-    return lambda **kw: m.figure(variant=variant, **kw)
+    return _safe(lambda **kw: m.figure(variant=variant, **kw), f"{name}.figure")
 
 
 def back_head_impl(key):
@@ -65,7 +89,7 @@ def back_head_impl(key):
     m = _mod(name)
     if not m or not hasattr(m, "back_head"):
         return None
-    return lambda **kw: m.back_head(variant=variant, **kw)
+    return _safe(lambda **kw: m.back_head(variant=variant, **kw), f"{name}.back_head")
 
 
 def chibi_impl(key):
@@ -76,4 +100,4 @@ def chibi_impl(key):
     m = _mod(name)
     if not m or not hasattr(m, "chibi"):
         return None
-    return lambda **kw: m.chibi(variant=variant, **kw)
+    return _safe(lambda **kw: m.chibi(variant=variant, **kw), f"{name}.chibi")

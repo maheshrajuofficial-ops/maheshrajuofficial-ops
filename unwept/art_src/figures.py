@@ -193,7 +193,9 @@ def figure(key, fig_key=None, expr=None, lit=None, rim="#9a7bff"):
     import cast
     impl = cast.figure_impl(fig_key or key)
     if impl:
-        return impl(expr=expr, lit=lit, rim=rim)
+        r = impl(expr=expr, lit=lit, rim=rim)
+        if r is not None:
+            return r
     rim_ = rim
     f = FIG[fig_key or key]
     cfg = CAST[key]

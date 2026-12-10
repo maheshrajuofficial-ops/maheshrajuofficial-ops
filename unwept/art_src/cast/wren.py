@@ -167,8 +167,8 @@ def _hair_front(Hh, hr, L, X, occl=(), streak=True):
     gid = uid("hg")
     shade = (f"<defs>{lin(gid, [(0, hr['h'], .32), (.42, hr['h'], 0), (.75, hr['o'], 0), (1, hr['o'], .55)])}</defs>"
              + R(-90, -130, 180, 154, f"url(#{gid})"))
-    ring = angel_ring(0, -30, 50, 42, 208, 332, 24, 16, 3.2, mix(hr["b"], hr["ring"], .5), flow=Hh["flow"], seed=11, op=.75, jag=.75)
-    ring += angel_ring(-12, -30, 40, 40, 220, 300, 9, 8, 1.8, light(hr["ring"], .2), flow=Hh["flow"], seed=5, op=.7, band=False)
+    ring = angel_ring(0, -30, 50, 42, 208, 332, 19, 16, 3.4, mix(hr["b"], hr["ring"], .5), flow=Hh["flow"], seed=11, op=.75, jag=.75)
+    ring += angel_ring(-12, -30, 40, 40, 220, 300, 7, 8, 1.8, light(hr["ring"], .2), flow=Hh["flow"], seed=5, op=.7, band=False)
     strands = "".join(tline([lerp(Hh["flow"], (x, y), .25), lerp(Hh["flow"], (x, y), .7), (x, y)], .9, hr["strand_hi"], op=.5)
                       for x, y in ((-50, -60), (-30, -70), (-12, -76), (16, -76), (34, -70), (52, -60)))
     o.append(clip_to(mass, shade + strands + ring))
@@ -218,7 +218,6 @@ def _face_layers(v, F, sk, L, X, Hh):
         inner.append(blush(F, sk))
     if X.get("cracks") and v != "earth":
         inner.append(glow_cracks(-31, 38, 16, 21, X.get("glow") or UNDERTOW, 3, base=-.4))
-        inner.append(glow_cracks(30, -32, 12, 4, X.get("glow") or UNDERTOW, 2, base=1.2, spread=2.4))
         inner.append(glow_cracks(12, 60, 9, 9, X.get("glow") or UNDERTOW, 2, base=.6, spread=2.2))
     if v == "tunic":
         inner.append(E(-30, 44, 10, 5, MUD, op=.18, flt="blur2") + E(34, 54, 7, 4, MUD, op=.15, flt="blur2"))
@@ -248,7 +247,7 @@ def _brows(v, F, X, Pm, L, sk, hr, over_hair):
     sh = brow_pair(F, Pm, kind, col, 3.3, 1.0, 8.5)
     if not over_hair:
         return sh
-    return f'<g opacity="{.5 if kind != "flat" else .38}">{sh}</g>'
+    return f'<g opacity="{.62 if kind != "flat" else .38}">{sh}</g>'
 
 
 def _extras(v, F, sk, L, X, Pm):
@@ -289,13 +288,16 @@ def _bust_fade(bd):
     return clip_to(bd, f"<defs>{lin(gid, [(0, '#05030a', 0), (1, '#05030a', .45)])}</defs>" + R(-200, 170, 400, 110, f"url(#{gid})"))
 
 
-def _iron_tag(x, y, s=1.0, rot=0, L=None):
-    """Iron tag WREN CALLOWAY - UNLIT: engraved marks only (no text)."""
+def _iron_tag(x, y, s=1.0, rot=0, L=None, detail=True):
+    """Iron tag WREN CALLOWAY - UNLIT: engraved marks only (no text). detail=False for tiny sizes."""
     L = L or LIT_DEFAULTS
     t = cloth_tones(IRON, L, .35)
     g = [P("M -11,-15 Q -11,-19 -7,-19 L 7,-19 Q 11,-19 11,-15 L 11,15 Q 11,19 7,19 L -7,19 Q -11,19 -11,15 Z", t["b"], stroke=LINE, sw=1.5),
          P("M 4,-19 L 7,-19 Q 11,-19 11,-15 L 11,15 Q 11,19 7,19 L 4,19 Z", t["s"], op=.8),
          C(0, -13.5, 2.4, dark(t["b"], .6), stroke=LINE, sw=.8)]
+    if not detail:
+        g.append(P("M -7,-6 H 7 M -7,-1 H 6 M -5,5 H 5 M -6,10.5 H 6", stroke=dark(t["b"], .5), sw=1.6))
+        return G("".join(g), x, y, s, rot=rot)
     eng = dark(t["b"], .5)
     for row, (y0, xs) in enumerate(((-6, (-7, -4, -1.6, 1, 3.6, 6.4)), (-1, (-7.4, -5, -2.6, 0, 2.2, 4.4, 6.8)), (5, (-4.6, -2, .6, 3.2)), (10.5, (-6, -3, 0, 3, 6)))):
         for i, xx in enumerate(xs):
@@ -511,6 +513,7 @@ def _expr(v, expr):
     return X
 
 
+@svg_scope
 def head(variant="lanternhall", expr=None, lit=None, body=True, part="all"):
     """Head frame: face centre (0,0), chin ~72, hair top ~-110. body=True draws the bust to y=270.
     part: "all" | "back" (hair behind the head) | "front" (everything but the back hair)."""
@@ -554,6 +557,7 @@ def _back_hair(v):
     return dict(dome=dome, back=back, main=main, tufts=tufts, streak=streak, crown=crown)
 
 
+@svg_scope
 def back_head(variant="tunic", rim="#b48cff", body=True, cloth="#6c6a68"):
     """Back of the head (+ shoulders to y=270 when body) in the head frame: the viewer stands behind him.
     His left temple streak shows on the viewer's left; the scar runs down the viewer's right of the neck."""
@@ -735,6 +739,18 @@ def _set_in(T, side, content):
     return clip_to(region, content)
 
 
+def _drop_shoulder(T, side, content):
+    """Hide a sleeve where it overlaps the torso above the armpit, so the torso's own rounded shoulder
+    makes the silhouette (hoodies, sweaters: dropped shoulder seam, no step)."""
+    pts = T["right"] if side > 0 else T["left"]
+    ay = pts[4][1] + 6
+    mid, cid = uid("ds"), uid("dsc")
+    return (f'<defs><clipPath id="{cid}"><rect x="-400" y="-400" width="800" height="{ay + 400:.0f}"/></clipPath>'
+            f'<mask id="{mid}" maskUnits="userSpaceOnUse" x="-2000" y="-2000" width="4000" height="4000">'
+            f'<rect x="-2000" y="-2000" width="4000" height="4000" fill="#fff"/><g clip-path="url(#{cid})">{shape(T["d"], ' fill="#000"')}</g>'
+            f'</mask></defs><g mask="url(#{mid})">{content}</g>')
+
+
 def _armhole(T, J, side, col, w=1.3, op=.8):
     pts = T["right"] if side > 0 else T["left"]
     sh = J["sh"][side]
@@ -862,11 +878,12 @@ def _fig_tunic(J, X, L, sk):
     # bare legs (calves show below the torn trousers), wrapped muddy feet
     legs = []
     for side in (-1, 1):
-        Lg = leg(J["hip"][side], J["knee"][side], J["ankle"][side], side, .96)
+        Lg = leg(J["hip"][side], J["knee"][side], J["ankle"][side], side, 1.0)
         legs.append(Lg)
         o.append(P(Lg["d"], sk["b"], stroke=LINE, sw=2) + clip_to(Lg["d"], crescent(Lg["d"], (8, 0), sk["s"], .9)
-                 + P(spline([vadd(Lg["axis"](1.45), (-30, 0)), vadd(Lg["axis"](1.6), (0, 10)), vadd(Lg["axis"](1.45), (30, -6)),
-                             vadd(Lg["axis"](2), (40, 20)), vadd(Lg["axis"](2), (-40, 20))], closed=True), MUD, op=.55)
+                 + E(Lg["calf"][0] - side * 4, Lg["calf"][1] - 6, 9, 26, sk["h"], op=.35, flt="blur2")
+                 + P(spline([vadd(Lg["axis"](1.62), (-30, 0)), vadd(Lg["axis"](1.74), (0, 8)), vadd(Lg["axis"](1.62), (30, -6)),
+                             vadd(Lg["axis"](2), (40, 20)), vadd(Lg["axis"](2), (-40, 20))], closed=True), MUD, op=.5)
                  + tline([vadd(Lg["axis"](1.62), (-6, 0)), vadd(Lg["axis"](1.9), (-4, 0))], 1.2, dark(MUD, .3), op=.6)))
         if X.get("cracks"):
             c = Lg["axis"](1.62)
@@ -875,7 +892,7 @@ def _fig_tunic(J, X, L, sk):
     # torn trousers to mid-calf
     pants = []
     for side in (-1, 1):
-        TL = trouser_leg(J["hip"][side], J["knee"][side], J["ankle"][side], side, ease=8, hem=24, end=1.45)
+        TL = trouser_leg(J["hip"][side], J["knee"][side], J["ankle"][side], side, ease=8, hem=24, end=1.2)
         d = ragged_limb(TL, 4, 10, seed=5 + side)
         pants.append(d)
         kn = J["knee"][side]
@@ -934,13 +951,26 @@ def _fig_tunic(J, X, L, sk):
         o.append(_armhole(T, J, side, LINE, 1.1, .6))
         ang = _ang(el, wr)
         if pose == "hold":
-            gx, gy = hand_grip(wr[0], wr[1], 1, 1.0, ang + 4)
+            gx, gy = hand_grip(wr[0], wr[1], 1, .88, ang + 4)
             o.append(_bottle_lantern(gx, gy - 4, .86, L, X.get("glow") or UNDERTOW_HI))
             loop = cord([(-6, 52), (0, 60), (6, 52)], tint(ROPE, L, .5), 2.2)
-            o.append(hand(wr[0], wr[1], "hold", 1, 1.0, ang + 4, CFG["tunic"]["skin"], sk=sk, L=L, prop_under=loop))
+            o.append(hand(wr[0], wr[1], "hold", 1, .88, ang + 4, CFG["tunic"]["skin"], sk=sk, L=L, prop_under=loop))
         else:
-            o.append(hand(wr[0], wr[1], "relaxed", -1, 1.0, ang - 4, CFG["tunic"]["skin"], sk=sk, L=L))
+            o.append(hand(wr[0], wr[1], "relaxed", -1, .88, ang - 4, CFG["tunic"]["skin"], sk=sk, L=L))
     return "".join(o)
+
+
+def _can(gx, gy, s=1.0, rot=0.0, L=None):
+    """Energy-drink can (no text or logo): lime body, black band with a jagged stripe; centre (gx, gy)."""
+    L = L or LIT_DEFAULTS
+    body = tint("#9fe04e", L, .4)
+    band = tint("#1d1f26", L, .3)
+    d = "M-12,-22L12,-22L13,-18L13,20L12,23L-12,23L-13,20L-13,-18Z"
+    g = [P(d, body, stroke=LINE, sw=1.6),
+         clip_to(d, R(-14, -8, 28, 18, band) + P("M-14,2L-6,-4L0,3L7,-5L14,0L14,4L7,-1L0,7L-6,0L-14,6Z", body, op=.9)
+                 + R(5, -24, 9, 50, dark(body, .35), op=.45) + R(-9, -24, 4, 50, "#ffffff", op=.35)),
+         E(0, -22, 12, 3, light(body, .25), stroke=LINE, sw=1.2) + E(1, -22.5, 4, 1.3, dark(body, .4))]
+    return G("".join(g), gx, gy, s, rot=rot)
 
 
 def _fig_earth(J, X, L, sk):
@@ -981,10 +1011,10 @@ def _fig_earth(J, X, L, sk):
     o.append(rim_light([T["d"], band], L, op=.9, up=.15))
     # arms
     cx = (J["waist"][-1][0] + J["waist"][1][0]) / 2
-    arms = [(-1, (-124, 392), (-48, 452)), (1, (128, 378), (118, 490))]
+    arms = [(-1, (-120, 392), (-48, 452)), (1, (122, 382), (104, 470))]
     sl = {}
     for side, el, wr in arms:
-        S = sleeve(J["sh"][side], el, wr, side, k=.95, ease=8, cuff=12.5, end=1.88)
+        S = sleeve(J["sh"][side], el, wr, side, k=.82, ease=5.5, cuff=12.5, end=1.88)
         sl[side] = S
         c0 = S["axis"](1.88)
         tn = vnorm(vsub(S["axis"](1.88), S["axis"](1.7)))
@@ -995,11 +1025,12 @@ def _fig_earth(J, X, L, sk):
         lay += P(cuff, mix(ht["b"], ht["s"], .25), stroke=LINE, sw=1.7) + clip_to(cuff, crescent(cuff, (6, 2), ht["s"], .9)
                 + "".join(tline([lerp(vadd(c0, vmul(vperp(tn), 16 - 4.5 * i)), c0, 0), vadd(vadd(c0, vmul(vperp(tn), 13 - 3.6 * i)), vmul(tn, 15))], .9, ht["o"], "even", op=.5) for i in range(8)))
         lay += rim_light([S["d"], cuff], L, op=.9, up=.15, half=J["pit"][0]) if side > 0 else ""
-        o.append(_set_in(T, side, lay))
-        o.append(_armhole(T, J, side, LINE, 1.1, .55))
+        o.append(_drop_shoulder(T, side, _set_in(T, side, lay)))
+        o.append(_armhole(T, J, side, LINE, 1.1, .45))
         if side > 0:
-            wr2 = vadd(c0, vmul(tn, 13))
-            o.append(hand(wr2[0], wr2[1], "relaxed", 1, 1.02, _ang(el, wr) - 4, CFG["earth"]["skin"], sk=sk, L=L))
+            wr2 = vadd(c0, vmul(tn, 12))
+            ang = _ang(el, wr) + 4
+            o.append(hand(wr2[0], wr2[1], "hold", 1, .96, ang, CFG["earth"]["skin"], sk=sk, L=L, prop_under=_can(3, 50, 1.25, -ang, L)))
     # kangaroo pocket over the viewer-left forearm (the hand is inside it)
     pk = spline([(cx - 44, 420), (cx + 46, 418), (cx + 72, 486), (cx + 70, band_top - 3), (cx - 70, band_top - 1), (cx - 72, 488)], closed=True,
                 corners=(0, 1, 3, 4), tension=.6)
@@ -1014,12 +1045,17 @@ def _fig_earth(J, X, L, sk):
     return "".join(o)
 
 
+@svg_scope
 def figure(variant="lanternhall", expr=None, lit=None, rim="#9a7bff"):
     """Full figure (soles at y=965), 7.5-head contrapposto, weight on the viewer-left leg."""
     v = _v(variant)
     X = _expr(v, expr)
     L = norm_lit(lit, rim)
-    J = contrapposto(heads=7.5 if v != "earth" else 7.7, weight=-1, tilt=5)
+    J = contrapposto(heads=7.5 if v != "earth" else 7.7, weight=-1, tilt=5 if v != "earth" else 6.5)
+    if v == "earth":  # relaxed slouch: head and shoulders settle a little, shoulders round forward
+        J["head"] = (J["head"][0] + 2, J["head"][1] + 6)
+        J["pit"] = (J["pit"][0], J["pit"][1] + 5)
+        J["sh"] = {s_: (J["pit"][0] + (x - J["pit"][0]) * .95, y + 7) for s_, (x, y) in J["sh"].items()}
     Hp = _head_parts(v, X, L, body=False)
     o = [_hf(J, Hp["back"]), _hf(J, Hp["nback"]), _hf(J, Hp["neck"])]
     o.append({"lanternhall": _fig_lanternhall, "tunic": _fig_tunic, "earth": _fig_earth}[v](J, X, L, Hp["sk"]))
@@ -1029,3 +1065,101 @@ def figure(variant="lanternhall", expr=None, lit=None, rim="#9a7bff"):
         sh = J["sh"][1]
         o.append(_crumb(sh[0] - 22, sh[1] - 13, .78, "curious"))
     return "".join(o), 1.0
+
+
+# ------------------------------------------------------------------ chibi
+CHIBI_MOODS = {"default": dict(eyes="half", mouth="flat"), "happy": dict(eyes="closed", mouth="cat"),
+               "dead": dict(eyes="dead", mouth="flat", hl=False), "shock": dict(eyes="wide", mouth="o")}
+
+
+def _chibi_hair_wren(front):
+    """Chibi Wren hair: a fluffy black dome, spiky fringe with gaps for the big eyes, the white streak at
+    his left temple (viewer right) and the cowlick."""
+    def draw(H):
+        L = H["L"]
+        hr = hair_tones(WREN_HAIR, L, WREN_HAIR_HI)
+        if not front:
+            dome = spline([(-50, -96), (-56, -140), (-44, -178), (0, -194), (44, -178), (56, -140), (50, -96), (30, -110), (-30, -110)], closed=True)
+            nape = [_cl((-44, -120), (-54, -86), 18, .1), _cl((44, -120), (55, -88), 18, .1)]
+            return outline([dome] + [c.d for c in nape], 1.9) + P(dome, hr["o"]) + hair_layer(nape, hr["s"], 1.2, 0, shadow=hr["o"], full=True)
+        top = [_cl((-4, -182), (-26, -206), 20, .2, -.14), _cl((8, -184), (28, -204), 16, -.22, .24),
+               _cl((-30, -170), (-62, -150), 22, .18), _cl((32, -170), (63, -148), 22, .18)]
+        bangs = [_cl((-34, -178), (-52, -116), 34, .12), _cl((32, -178), (50, -116), 32, .12),
+                 _cl((-18, -186), (-36, -130), 32, .08, -.1), _cl((14, -186), (32, -130), 30, .06, -.12),
+                 _cl((-6, -188), (-14, -128), 28, .04, .1), _cl((6, -188), (5, -121), 20, -.03, .12)]
+        streak = [_cl((36, -170), (54, -112), 18, .08, -.06)]
+        ahoge = [_cl((2, -190), (-6, -222), 7, -.34, .64)]
+        mass = spline([(-52, -128), (-54, -158), (-40, -184), (0, -196), (40, -184), (54, -158), (52, -128), (30, -150), (-30, -150)], closed=True)
+        allc = top + bangs + streak + ahoge
+        o = [outline([mass] + [c.d for c in allc], 1.7), P(mass, hr["b"])]
+        o.append(hair_layer(top + ahoge, hr["b"], 1.3, 0, shadow=hr["s"], edge=(3, 4), full=True))
+        o.append(hair_layer(bangs, hr["b"], 1.3, 0, shadow=hr["s"], edge=(3.5, 4), full=True))
+        o.append(hair_layer(streak, tint(STREAK, L, .6), 1.3, 0, shadow=tint(STREAK_SH, L, .5), edge=(3, 4), full=True))
+        o.append(clip_to([mass] + [c.d for c in top + bangs], tline([(-38, -170), (-14, -181), (14, -181), (38, -170)], 4.5, hr["ring"], op=.28)
+                         + "".join(tline([(x - 4, -174), (x + 4, -178)], 2.2, hr["ring"], op=.6) for x in (-28, -10, 8, 26))))
+        o.append(rim_light([mass] + [c.d for c in allc], L, op=.8, half=10))
+        return "".join(o)
+    return draw
+
+
+def _chibi_hair_jonah(front, headset=True):
+    def draw(H):
+        L = H["L"]
+        hr = hair_tones(JONAH_HAIR, L, JONAH_HAIR_HI)
+        if not front:
+            dome = spline([(-48, -108), (-54, -146), (-42, -180), (0, -192), (42, -180), (54, -146), (48, -108), (0, -124)], closed=True)
+            return outline([dome], 1.9) + P(dome, hr["o"])
+        top = [_cl((0, -184), (-22, -202), 18, .2, -.12), _cl((10, -184), (30, -200), 15, -.2, .2), _cl((-28, -172), (-58, -150), 20, .16),
+               _cl((30, -172), (59, -152), 20, .16)]
+        bangs = [_cl((-24, -178), (-50, -124), 30, .1), _cl((6, -188), (-38, -132), 36, -.1, .06), _cl((12, -188), (-16, -128), 30, -.05, .1),
+                 _cl((18, -186), (8, -128), 26, .03, .1), _cl((24, -182), (48, -126), 30, .1)]
+        mass = spline([(-50, -132), (-52, -160), (-40, -184), (0, -194), (40, -184), (52, -160), (50, -132), (30, -152), (-30, -152)], closed=True)
+        o = [outline([mass] + [c.d for c in top + bangs], 1.7), P(mass, hr["b"]), hair_layer(top, hr["b"], 1.3, 0, shadow=hr["s"], full=True),
+             hair_layer(bangs, hr["b"], 1.3, 0, shadow=hr["s"], edge=(3.5, 4), full=True),
+             clip_to([mass] + [c.d for c in top + bangs], tline([(-38, -172), (0, -184), (38, -172)], 4.5, hr["ring"], op=.28))]
+        if headset:
+            t = cloth_tones(SET, L, .35)
+            o.append(P("M -50,-140 C -52,-196 52,-196 50,-140", stroke=LINE, sw=9) + P("M -50,-140 C -52,-196 52,-196 50,-140", stroke=t["b"], sw=5.6))
+            for s_ in (-1, 1):
+                o.append(E(s_ * 50, -124, 11, 16, t["b"], stroke=LINE, sw=2.4) + E(s_ * 50, -124, 6, 10, mix(t["b"], "#3a3a46", .5)))
+                o.append(P(f"M {s_ * 46},-136 Q {s_ * 52},-128 {s_ * 47},-114", stroke=tint(LED, L, .2), sw=2, flt="glow"))
+            o.append(P("M -50,-112 Q -42,-96 -22,-94", stroke=LINE, sw=3.4) + C(-21, -94, 3, t["b"], stroke=LINE, sw=1.4))
+        o.append(rim_light([mass] + [c.d for c in top + bangs], L, op=.8, half=10))
+        return "".join(o)
+    return draw
+
+
+def _chibi_controller(L):
+    t = cloth_tones("#2a2c36", L, .3)
+    d = "M -24,-64 C -14,-70 14,-70 24,-64 C 32,-58 34,-44 28,-40 C 22,-37 18,-44 14,-48 L -14,-48 C -18,-44 -22,-37 -28,-40 C -34,-44 -32,-58 -24,-64 Z"
+    return (P(d, t["b"], stroke=LINE, sw=2.4) + R(-19, -61, 3, 9, LINE) + R(-22, -58, 9, 3, LINE)
+            + C(15, -60, 2, "#e2544a") + C(19, -56, 2, "#4ab0e2") + C(11, -56, 2, "#62d27a") + C(15, -52, 2, "#e2c84a")
+            + P("M -22,-66 C -10,-70 10,-70 22,-66", stroke=tint(LED, L, .2), sw=1.4, op=.7, flt="glow"))
+
+
+@svg_scope
+def chibi(variant="lanternhall", mood="default"):
+    """Chibi frame (feet at (0,0), ~200 tall). lanternhall: hugging a bread roll with Crumb on his head;
+    tunic: the same boy in the exile tunic with his bottle-lantern; earth: Jonah, headset on, controller."""
+    v = _v(variant)
+    M = dict(CHIBI_MOODS.get(mood, CHIBI_MOODS["default"]))
+    L = norm_lit()
+    if v == "earth":
+        if mood == "default":
+            M = dict(eyes="half", mouth="flat")
+        return chibi_body(JONAH_SKIN, dict(top=HOODIE, bottom=JEANS, shoes=SNEAKER, trim=None), iris=JONAH_IRIS, pose="hug",
+                          hair_back=_chibi_hair_jonah(False), hair_front=_chibi_hair_jonah(True),
+                          extra=lambda H: (cord([(-8, -86), (-9, -66)], "#e6e4e0", 1.8) + cord([(8, -86), (9, -68)], "#e6e4e0", 1.8)),
+                          prop_back=_chibi_controller(L), **M)
+    if v == "tunic":
+        lantern = G(_bottle_lantern(0, 0, .42, L), 36, -48)
+        return chibi_body(WREN_SKIN, dict(top=TUNIC, bottom=EX_PANTS, shoes=WRAP, trim=None), iris=WREN_IRIS, pose="stand",
+                          hair_back=_chibi_hair_wren(False), hair_front=_chibi_hair_wren(True),
+                          extra=lambda H: cord([(-29, -46), (0, -42), (29, -46)], tint(ROPE, L, .5), 3) + _iron_tag(0, -66, .6, -4, L, detail=False),
+                          prop=lantern, **M)
+    bread = _bread(0, -60, 1.0, -6, L, bite=True)
+    return chibi_body(WREN_SKIN, dict(top=COAT, bottom=TROUSER, shoes=BOOT, hands=GLOVE, trim=tint(BRASS, L, .4)), iris=WREN_IRIS, pose="hug",
+                      hair_back=_chibi_hair_wren(False), hair_front=_chibi_hair_wren(True),
+                      extra=lambda H: P("M -20,-92 L 20,-92 L 22,-80 Q 0,-76 -22,-80 Z", tint(COAT, L), stroke=LINE, sw=1.8)
+                      + "".join(_lantern_button(0, y, .55, L) for y in (-74, -60, -46)),
+                      prop_back=bread, prop=_crumb(-14, -186, .56, "sleepy" if mood == "default" else "happy"), **M)

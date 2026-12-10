@@ -82,7 +82,10 @@ def chibi_card(key, caption, mood="default"):
     impl = _cast.chibi_impl(key)
     if not impl:
         return ""
-    body = rglow(0, -100, 130, "#2a2440", .9) + E(0, 2, 62, 9, "#000", op=.55, flt="blur6") + impl(mood=mood)
+    art = impl(mood=mood)
+    if art is None:
+        return ""
+    body = rglow(0, -100, 130, "#2a2440", .9) + E(0, 2, 62, 9, "#000", op=.55, flt="blur6") + art
     return f'<figure class="chibi">{svg("-100 -215 200 230", body)}<figcaption>{esc(caption)}</figcaption></figure>'
 
 

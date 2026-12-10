@@ -10,8 +10,8 @@ Conventions
   * colours are '#rrggbb'; L is a normalised lit dict (norm_lit), X a normalised expr dict (norm_expr)
   * the key light is upper-left, the rim light is on L["rim_side"]
 """
-import math, random
-from art import G, P, C, E, R, clip, lin, rad, uid, rgbhex
+import math, random, functools, re
+from art import G, C, E, R, clip, lin, rad, uid, rgbhex
 import art as _art
 
 
@@ -38,6 +38,83 @@ def dark(c, t=0.35):
 
 def light(c, t=0.35):
     return mix(c, "#ffffff", t)
+
+
+# =================================================================== output size: shared path definitions
+# Inside an svg_scope (wrap every public head/figure/back_head/chibi with @svg_scope), every long path
+# that is drawn more than once (fill, shadow clip, rim mask, outline pass ...) is written ONCE in a
+# <defs> block and referenced with <use>. Paths used only once are put back inline at the end.
+_REG = {"on": 0, "ids": {}, "d": {}}
+
+
+def shape(d, attrs=""):
+    """A <path d> (or, inside svg_scope, a <use> of a shared definition) with extra attribute text."""
+    if _REG["on"] and len(d) > 60:
+        pid = _REG["ids"].get(d)
+        if pid is None:
+            pid = uid("kp")
+            _REG["ids"][d] = pid
+            _REG["d"][pid] = d
+        return f'<use href="#{pid}"{attrs}/>'
+    return f'<path d="{d}"{attrs}/>'
+
+
+def P(d, fill="none", stroke=None, sw=None, op=None, flt=None, cap="round", extra=""):
+    """Drop-in replacement for art.P that shares repeated paths inside an svg_scope."""
+    a = f' fill="{fill}"'
+    if stroke:
+        a += f' stroke="{stroke}" stroke-width="{num(sw or 1)}"'
+        if not (_REG["on"] and cap == "round"):  # inside a scope, round caps/joins come from the wrapper <g>
+            a += f' stroke-linecap="{cap}" stroke-linejoin="round"'
+    if op is not None:
+        a += f' opacity="{(f"{op:.2f}".rstrip("0").rstrip(".") or "0") if isinstance(op, float) else op}"'
+    if flt:
+        a += f' filter="url(#{flt})"'
+    if extra:
+        a += " " + extra
+    return shape(d, a)
+
+
+def svg_scope(fn):
+    """Decorator for a module's public drawing functions: collects shared paths into one <defs>.
+    Re-entrant (nested calls just pass through). Works on functions returning str or (str, ...)."""
+    @functools.wraps(fn)
+    def wrapper(*a, **k):
+        if _REG["on"]:
+            return fn(*a, **k)
+        _REG.update(on=1, ids={}, d={})
+        try:
+            r = fn(*a, **k)
+            body = r[0] if isinstance(r, tuple) else r
+            body = _finish_defs(body)
+        finally:
+            _REG.update(on=0, ids={}, d={})
+        return (body,) + tuple(r[1:]) if isinstance(r, tuple) else body
+    return wrapper
+
+
+def _finish_defs(body):
+    counts = {}
+    for m in re.finditer(r'<use href="#(kp\d+)"', body):
+        counts[m.group(1)] = counts.get(m.group(1), 0) + 1
+    defs = []
+    for pid, d in _REG["d"].items():
+        c = counts.get(pid, 0)
+        if c == 0:
+            continue
+        if c == 1:
+            body = body.replace(f'<use href="#{pid}"', f'<path d="{d}"', 1)
+        else:
+            defs.append(f'<path id="{pid}" d="{d}"/>')
+    return (f"<defs>{''.join(defs)}</defs>" if defs else "") + f'<g stroke-linecap="round" stroke-linejoin="round">{body}</g>'
+
+
+def budget(svg, limit_kb, name="svg"):
+    """Warn (print) when an svg string is over its size budget. Returns the size in KB."""
+    kb = len(svg) / 1024
+    if kb > limit_kb:
+        print(f"[budget] {name}: {kb:.1f} KB > {limit_kb} KB")
+    return kb
 
 
 LINE = "#120c18"
@@ -140,8 +217,16 @@ def tones(base, L, kind="cloth", **kw):
 
 
 # =================================================================== vector geometry
+def num(v):
+    """Compact number: one decimal at most, no trailing '.0', no '-0'."""
+    s = f"{v:.1f}"
+    if s.endswith(".0"):
+        s = s[:-2]
+    return "0" if s == "-0" else s
+
+
 def fmt(p):
-    return f"{p[0]:.1f},{p[1]:.1f}"
+    return f"{num(p[0])},{num(p[1])}"
 
 
 def vadd(a, b):
@@ -223,21 +308,52 @@ def _tangents(pts, closed, tension, corners):
     return T
 
 
+def _t10(t):
+    """Format an integer count of tenths compactly: 15 -> '1.5', -5 -> '-.5', 30 -> '3'."""
+    if t % 10 == 0:
+        return str(t // 10)
+    a = abs(t)
+    whole = a // 10
+    return ("-" if t < 0 else "") + (str(whole) if whole else "") + "." + str(a % 10)
+
+
+def _join(nums):
+    out = nums[0]
+    for n in nums[1:]:
+        out += n if n[0] == "-" else "," + n
+    return out
+
+
 def spline(pts, closed=False, tension=1.0, corners=()):
     """Smooth path 'd' through every point (Catmull-Rom as cubic beziers).
-    corners: indices that stay sharp (hair tips, chin points)."""
+    corners: indices that stay sharp (hair tips, chin points).
+    Output is compact: relative coordinates in tenths, one 'c' then implicit smooth 's' segments
+    (Catmull-Rom joins are C1, so each later segment needs only its second handle)."""
     pts = [(float(p[0]), float(p[1])) for p in pts]
     n = len(pts)
     if n < 2:
         return ""
+    q = lambda p: (int(round(p[0] * 10)), int(round(p[1] * 10)))
     if n == 2 and not closed:
-        return f"M {fmt(pts[0])} L {fmt(pts[1])}"
+        a, b = q(pts[0]), q(pts[1])
+        return f"M{_join([_t10(a[0]), _t10(a[1])])}l{_join([_t10(b[0] - a[0]), _t10(b[1] - a[1])])}"
     T = _tangents(pts, closed, tension, corners)
-    d = [f"M {fmt(pts[0])}"]
+    cur = q(pts[0])
+    d = ["M" + _join([_t10(cur[0]), _t10(cur[1])])]
+    rest = []
     for i in range(n if closed else n - 1):
         a, b = pts[i], pts[(i + 1) % n]
-        d.append(f"C {fmt(vadd(a, T[i]))} {fmt(vsub(b, T[(i + 1) % n]))} {fmt(b)}")
-    return " ".join(d) + (" Z" if closed else "")
+        c2, bb = q(vsub(b, T[(i + 1) % n])), q(b)
+        if i == 0:
+            c1 = q(vadd(a, T[i]))
+            d.append("c" + _join([_t10(c1[0] - cur[0]), _t10(c1[1] - cur[1]), _t10(c2[0] - cur[0]), _t10(c2[1] - cur[1]),
+                                  _t10(bb[0] - cur[0]), _t10(bb[1] - cur[1])]))
+        else:
+            rest += [_t10(c2[0] - cur[0]), _t10(c2[1] - cur[1]), _t10(bb[0] - cur[0]), _t10(bb[1] - cur[1])]
+        cur = bb
+    if rest:
+        d.append("s" + _join(rest))
+    return "".join(d) + ("z" if closed else "")
 
 
 def spline_pts(pts, closed=False, tension=1.0, corners=(), n=8):
@@ -285,15 +401,35 @@ def _normals(c):
     return ns
 
 
+def simplify(pts, tol=.15):
+    """Ramer-Douglas-Peucker: drop points closer than tol to the chord (endpoints always kept)."""
+    if len(pts) < 3:
+        return list(pts)
+    a, b = pts[0], pts[-1]
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    L2 = dx * dx + dy * dy or 1e-9
+    best, bi = -1.0, 0
+    for i in range(1, len(pts) - 1):
+        p = pts[i]
+        t = max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2))
+        e = math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy)
+        if e > best:
+            best, bi = e, i
+    if best <= tol:
+        return [a, b]
+    return simplify(pts[:bi + 1], tol)[:-1] + simplify(pts[bi:], tol)
+
+
 def ribbon(center, widths, bias=0.0, tension=1.0):
     """Closed filled shape around a centre polyline. widths: full width per point.
     bias -1..1 pushes the thickness to one side (+1 = toward vperp(tangent))."""
     ns = _normals(center)
     left = [vadd(p, vmul(n, w * (1 + bias) / 2)) for p, n, w in zip(center, ns, widths)]
     right = [vsub(p, vmul(n, w * (1 - bias) / 2)) for p, n, w in zip(center, ns, widths)]
+    left, right = simplify(left, .18), simplify(right, .18)
     poly = left + right[::-1]
     k = len(left)
-    return spline(poly, closed=True, tension=tension, corners=(0, k - 1, k, 2 * k - 1))
+    return spline(poly, closed=True, tension=tension, corners=(0, k - 1, k, len(poly) - 1))
 
 
 def _prof(prof, t):
@@ -316,7 +452,7 @@ def taper(pts, w, prof="lens", bias=0.0, n=6, tension=1.0, k=None):
     """Tapered closed shape along a smooth curve through pts (the workhorse for lash lines, strands,
     folds, scars, mouths). w = max width; prof 'lens'|'tail'|'head'|'brush'|'even'|callable(t)."""
     c = spline_pts(pts, n=n, tension=tension) if len(pts) > 2 else resample(pts, 6)
-    c = resample(c, k or max(8, min(28, int(poly_len(c) / 3) + 6)))
+    c = resample(c, k or max(4, min(10, int(poly_len(c) / 9) + 4)))
     m = len(c) - 1
     return ribbon(c, [w * _prof(prof, i / m) for i in range(m + 1)], bias)
 
@@ -336,7 +472,7 @@ def clip_to(ds, content, cid=None):
     if isinstance(ds, str):
         ds = [ds]
     cid = cid or uid("kc")
-    paths = "".join(f'<path d="{d}"/>' for d in ds)
+    paths = "".join(shape(d) for d in ds)
     return f'<defs><clipPath id="{cid}">{paths}</clipPath></defs><g clip-path="url(#{cid})">{content}</g>'
 
 
@@ -347,8 +483,8 @@ def mask_to(white, black, content, black_tf="", blur=None):
     if isinstance(black, str):
         black = [black]
     mid = uid("km")
-    w = "".join(f'<path d="{d}" fill="#fff"/>' for d in white)
-    b = "".join(f'<path d="{d}" fill="#000"/>' for d in black)
+    w = "".join(shape(d, ' fill="#fff"') for d in white)
+    b = "".join(shape(d, ' fill="#000"') for d in black)
     bf = f' filter="url(#{blur})"' if blur else ""
     return (f'<defs><mask id="{mid}" maskUnits="userSpaceOnUse" x="-6000" y="-6000" width="12000" height="12000">'
             f'{w}<g transform="{black_tf}"{bf}>{b}</g></mask></defs><g mask="url(#{mid})">{content}</g>')
@@ -704,10 +840,12 @@ def eye(side, Pm, x, y, iris="#8a8f9e", mode="normal", look=(0, 0), glow=None, h
             out.append(f"<defs>{lin(gid, stops)}</defs>")
             inner.append(E(icx, icy, rx_, ri, f"url(#{gid})"))
             # radial fibres + lower refraction crescent
+            fib = []
             for k in range(6):
                 a = math.radians(30 + k * 24)
-                inner.append(tline([(icx + math.cos(a) * ri * .45, icy + math.sin(a) * ri * .5),
-                                    (icx + math.cos(a) * rx_ * .9, icy + math.sin(a) * ri * .9)], .7, light(base, .45), op=.45))
+                fib.append(taper([(icx + math.cos(a) * ri * .45, icy + math.sin(a) * ri * .5),
+                                  (icx + math.cos(a) * rx_ * .9, icy + math.sin(a) * ri * .9)], .7, "lens", k=4))
+            inner.append(P("".join(fib), light(base, .45), op=.45))
             inner.append(P(f"M {icx - rx_ * .78:.1f},{icy + ri * .32:.1f} Q {icx:.1f},{icy + ri * 1.12:.1f} {icx + rx_ * .78:.1f},{icy + ri * .32:.1f} "
                            f"Q {icx:.1f},{icy + ri * .78:.1f} {icx - rx_ * .78:.1f},{icy + ri * .32:.1f} Z", light(base, .5), op=.55))
             inner.append(E(icx, icy - ri * .04, ri * .34, ri * .42, pup))
@@ -1007,9 +1145,10 @@ def glow_cracks(x, y, size=30, seed=7, col=UNDERTOW, n=3, crust="#6a5e58", base=
     crust_shape = spline([(x + math.cos(a) * size * rnd.uniform(.55, .85), y + math.sin(a) * size * rnd.uniform(.45, .7))
                           for a in [k * math.tau / 7 for k in range(7)]], closed=True)
     o = [P(crust_shape, crust, op=.22 * op, flt="blur2")]
-    halo = "".join(P(taper(p, w * 2.6, "lens"), col) for p, w in segs)
-    core = "".join(P(taper(p, w, "lens"), light(col, .35)) for p, w in segs)
-    white = "".join(P(taper(p, w * .38, "lens"), "#ffffff") for p, w in segs)
+    # one path per pass (all fissures as subpaths): a handful of elements instead of dozens
+    halo = P("".join(taper(p, w * 2.6, "lens", k=4) for p, w in segs if w > 1.0), col)
+    core = P("".join(taper(p, w, "lens", k=4) for p, w in segs), light(col, .35))
+    white = P("".join(taper(p, w * .38, "lens", k=4) for p, w in segs if w > 1.3), "#ffffff")
     o.append(f'<g opacity="{.55 * op:.2f}" filter="url(#blur2)">{halo}</g>')
     o.append(f'<g opacity="{op}" filter="url(#glow)">{core}{white}</g>')
     return "".join(o)
@@ -1041,8 +1180,10 @@ def clump(root, tip, w, bend=0.0, curl=0.0, belly=.3, skew=0.0, exp=.85, n=12, w
     left = [vadd(p, vmul(q, h * (1 + skew))) for p, q, h in zip(spine, ns, hw)]
     right = [vsub(p, vmul(q, h * (1 - skew))) for p, q, h in zip(spine, ns, hw)]
     back = vsub(root, vmul(dv, w * cap))
-    poly = left + right[::-1][1:] + [back]
-    d = spline(poly, closed=True, corners=(n,))
+    keep = sorted(set(list(range(0, n - 2, 2)) + [n - 2, n - 1, n]))  # coarser outline, sharp tip kept
+    L_, R_ = [left[i] for i in keep], [right[i] for i in keep]
+    poly = L_ + R_[::-1][1:] + [back]
+    d = spline(poly, closed=True, corners=(len(L_) - 1,))
     return Clump(d, spine, hw, root, tip, w)
 
 
@@ -1054,7 +1195,7 @@ def clump_edges(cl, col=LINE, w=1.3, span=(.3, 1.0), sides=(1, -1), op=1.0):
     o = []
     for sd in sides:
         pts = [vadd(cl.spine[i], vmul(cl.nrm[i], cl.hw[i] * sd)) for i in range(i0, n + 1)]
-        o.append(tline(pts, w, col, lambda t: min(1.0, t * 1.6) ** .8 * (1 - t * .55), op=op))
+        o.append(P(taper(pts, w, lambda t: min(1.0, t * 1.6) ** .8 * (1 - t * .55), k=6), col, op=op))
     return "".join(o)
 
 
@@ -1098,6 +1239,7 @@ def angel_ring(cx, cy, rx, ry, a0, a1, n, length, width, col, flow=None, seed=3,
         arc = [(cx + rx * math.cos(math.radians(a)), cy + ry * math.sin(math.radians(a))) for a in
                [a0 + (a1 - a0) * k / 12 for k in range(13)]]
         o.append(tline(arc, length * .5, col, "lens", op=.22))
+    sl = []
     for i in range(n):
         a = math.radians(a0 + (a1 - a0) * (i + .5) / n + rnd.uniform(-.35, .35) * (a1 - a0) / n)
         p = (cx + rx * math.cos(a), cy + ry * math.sin(a))
@@ -1106,7 +1248,8 @@ def angel_ring(cx, cy, rx, ry, a0, a1, n, length, width, col, flow=None, seed=3,
         off = rnd.uniform(-.3, .3) * length
         a_ = vadd(p, vmul(dv, -L1 * .55 + off))
         b_ = vadd(p, vmul(dv, L1 * .45 + off))
-        o.append(P(taper([a_, lerp(a_, b_, .5), b_], width * rnd.uniform(.6, 1.2), "lens"), col))
+        sl.append(taper([a_, lerp(a_, b_, .5), b_], width * rnd.uniform(.6, 1.2), "lens", k=5))
+    o.append(P("".join(sl), col))  # every sliver is a subpath of one element
     return f'<g opacity="{op}">{"".join(o)}</g>'
 
 
@@ -1135,8 +1278,8 @@ def wet_streaks(clumps, col="#d8e4ff", seed=5, op=.7):
         n = len(c.spine) - 1
         a, b = int(n * rnd.uniform(.15, .3)), int(n * rnd.uniform(.45, .65))
         f = rnd.uniform(-.3, .2)
-        o.append(tline([vadd(c.spine[i], vmul(c.nrm[i], c.hw[i] * f)) for i in range(a, b + 1)], 1.3, col, op=op))
-    return "".join(o)
+        o.append(taper([vadd(c.spine[i], vmul(c.nrm[i], c.hw[i] * f)) for i in range(a, b + 1)], 1.3, "lens", k=5))
+    return P("".join(o), col, op=op) if o else ""
 
 
 # =================================================================== figure: skeleton
@@ -1659,9 +1802,131 @@ def cord(pts, col="#3a2e26", w=2.4, hi=None):
     c = resample(spline_pts(pts, n=8), max(6, int(poly_len(pts) / (w * 1.6))))
     o = [P(spline(pts), stroke=LINE, sw=w + 1.4), P(spline(pts), stroke=col, sw=w)]
     hi = hi or light(col, .25)
+    ticks = []
     for i in range(len(c) - 1):
         a, b = c[i], c[i + 1]
         n = vperp(vnorm(vsub(b, a)))
         m = lerp(a, b, .5)
-        o.append(P(f"M {fmt(vadd(m, vmul(n, w * .45)))} L {fmt(vadd(lerp(a, b, .9), vmul(n, -w * .45)))}", stroke=hi, sw=.8, op=.8))
+        ticks.append(f"M{fmt(vadd(m, vmul(n, w * .45)))}L{fmt(vadd(lerp(a, b, .9), vmul(n, -w * .45)))}")
+    o.append(P("".join(ticks), stroke=hi, sw=.8, op=.8))  # all twist ticks in one path
+    return "".join(o)
+
+
+# =================================================================== chibi
+# Chibi frame: origin (0, 0) = feet centre on the ground, total height ~200 (2.3 heads), x within +-90.
+# Sheet viewBox "-100 -215 200 230". Head centre CHIBI_HEAD, face half-width 45, chin y -86, skull top -174.
+CHIBI_HEAD = (0, -130)
+CHIBI_FACE = [(0, -174), (32, -166), (44, -143), (45.5, -120), (41, -101), (27, -89), (0, -85), (-27, -89), (-41, -101),
+              (-45.5, -120), (-44, -143), (-32, -166)]
+CHIBI_OUT = 3.0  # silhouette line width
+
+
+def chibi_eye(x, y, mode="normal", iris="#8a91a3", side=1, hl=True, glow=None, s=1.0):
+    """Big sparkly chibi eye centred at (x, y). mode: normal | half (sleepy deadpan) | closed (happy ^) |
+    dead (flat, lidded, no shine) | wide. side=+1 for the viewer-right eye (the lash flick goes outward)."""
+    o = []
+    if mode == "closed":
+        o.append(tline([(-10, 2), (-4, -5), (4, -5.5), (10, 1.5)], 3.4, LINE, "brush"))
+        return G("".join(o), x, y, s, sx=side * s)
+    base = glow or iris
+    ry = {"wide": 12.5, "half": 11.5, "dead": 11}.get(mode, 12)
+    rx = 9.4 if mode != "wide" else 8
+    gid = uid("ce")
+    stops = [(0, dark(base, .6), 1), (.5, base, 1), (1, light(base, .45), 1)] if mode != "dead" else \
+        [(0, dark(base, .7), 1), (1, mix(base, "#3a3842", .4), 1)]
+    o.append(f"<defs>{lin(gid, stops)}</defs>")
+    o.append(E(0, 0, rx + 2.2, ry + 1.6, "#ffffff"))  # a sliver of white around the iris
+    o.append(E(0, 1, rx, ry, f"url(#{gid})", stroke=LINE, sw=1.2))
+    o.append(E(0, 2, rx * .42, ry * .45, dark(base, .78)))
+    o.append(E(0, ry * .5, rx * .62, ry * .3, light(base, .55), op=.5 if mode != "dead" else .2))
+    lid = {"half": .42, "dead": .5}.get(mode, 0)
+    top = -ry - 1.5 + lid * ry * 1.6
+    if hl and mode != "dead":
+        o.append(E(-rx * .34, max(-ry * .36, top + ry * .32), rx * .36, ry * .28, "#ffffff", rot=-20))
+        o.append(C(rx * .4, ry * .38, 1.8, "#ffffff", op=.9) + C(-rx * .1, ry * .55, 1.1, "#ffffff", op=.8))
+    if glow:
+        o.insert(0, E(0, 1, rx * 1.8, ry * 1.5, glow, op=.3, flt="blur6"))
+    lash = [(-11.5, top + 3), (-6, top - 1.2), (3, top - 1.6), (11.5, top + 1.6), (14.5, top + 4.2)]
+    o.append(tline(lash, 4.4, LINE, "head"))
+    o.append(tline([(-5, ry + 2.6), (4, ry + 2.4)], 1.4, LINE, "lens", op=.8))
+    body = "".join(o)
+    if lid:  # hide the iris above the lid line
+        cid = uid("cl")
+        body = (f'<defs><clipPath id="{cid}"><path d="M -20,{top:.1f} Q 0,{top - 1:.1f} 20,{top:.1f} L 20,30 L -20,30 Z"/></clipPath></defs>'
+                f'<g clip-path="url(#{cid})">{"".join(o[:-2])}</g>{o[-2]}{o[-1]}')
+    return G(body, x, y, s, sx=side * s)
+
+
+def chibi_mouth(mode="flat", x=0, y=-96, col=LINE):
+    """Tiny chibi mouths: flat, smile, cat (:3), o, open, frown."""
+    if mode == "smile":
+        return tline([(x - 5, y - 1), (x, y + 2.5), (x + 5, y - 1)], 1.8, col)
+    if mode == "cat":
+        return tline([(x - 6, y - 1), (x - 3, y + 2), (x, y), (x + 3, y + 2), (x + 6, y - 1)], 1.6, col, "even")
+    if mode in ("o", "open"):
+        return E(x, y + 1, 3.4 if mode == "o" else 5, 4 if mode == "o" else 3.6, "#5a2a36", stroke=col, sw=1.4)
+    if mode == "frown":
+        return tline([(x - 4.5, y + 1.5), (x, y - 1), (x + 4.5, y + 1.5)], 1.6, col)
+    return tline([(x - 4, y), (x + 4, y)], 1.7, col, "lens")
+
+
+def chibi_body(skin="#f2e2d6", outfit=None, eyes="normal", iris="#8a91a3", mouth="flat", blush=True, hl=True, glow=None,
+          pose="stand", hair_back=None, hair_front=None, prop=None, prop_back=None, extra=None, lit=None):
+    """Chibi builder (chibi frame: feet centre on the ground at (0,0), ~200 tall, x within +-90).
+    outfit: dict top, top_dark (optional), bottom, shoes, hands (mitten colour, default skin), trim (accent).
+    eyes: chibi_eye mode; mouth: chibi_mouth mode. pose: stand | hug (both mittens meet at the chest, for a
+    hugged prop) | wave (viewer-right arm up).
+    Hooks (each a callable returning svg in the chibi frame, or a plain svg string):
+      hair_back(H), hair_front(H): H = dict(cx, cy, face_d, top) - draw hair behind / over the face;
+      prop_back: drawn behind the arms (a hugged prop); prop: drawn last (held items, a pet on the head);
+      extra: drawn after the body, before the head (scarf, collar)."""
+    L = norm_lit(lit)
+    O = dict(top="#3a3f52", bottom="#2a2c36", shoes="#1d1d24", hands=None, trim=None)
+    O.update(outfit or {})
+    sk = skin_tones(skin, L)
+    tt, bt, st = cloth_tones(O["top"], L, .2), cloth_tones(O["bottom"], L, .2), cloth_tones(O["shoes"], L, .3)
+    hands = O["hands"] or skin
+    ht = cloth_tones(hands, L, .3) if O["hands"] else dict(b=sk["b"], s=sk["s"])
+    face = spline(CHIBI_FACE, closed=True)
+    H = dict(cx=CHIBI_HEAD[0], cy=CHIBI_HEAD[1], face_d=face, top=-174, L=L)
+    call = lambda f: (f(H) if callable(f) else f) if f else ""
+    torso = spline([(-21, -90), (21, -90), (28, -68), (30, -42), (29, -31), (0, -29), (-29, -31), (-30, -42), (-28, -68)], closed=True)
+    legs = [spline([(sx - 10, -36), (sx + 10, -36), (sx + 10.5, -12), (sx - 10.5, -12)], closed=True, tension=.5) for sx in (-12, 12)]
+    shoes = [spline([(sx - 14, -6), (sx - 9, -14), (sx + 8, -14), (sx + 15 * (1 if sx > 0 else .6), -6), (sx + 13, 1), (sx - 13, 1)], closed=True)
+             for sx in (-13, 13)]
+    if pose == "hug":
+        arms = [taper([(s_ * 25, -84), (s_ * 34, -70), (s_ * 28, -57), (s_ * 20, -54)], 15, "even") for s_ in (-1, 1)]
+        mitts = [(-19, -55), (19, -55)]
+    elif pose == "wave":
+        arms = [taper([(-25, -84), (-33, -66), (-34, -50)], 15, "even"), taper([(25, -84), (38, -96), (44, -114)], 15, "even")]
+        mitts = [(-34, -46), (45, -118)]
+    else:
+        arms = [taper([(s_ * 25, -84), (s_ * 33, -68), (s_ * 35, -50)], 15, "even") for s_ in (-1, 1)]
+        mitts = [(-35, -46), (35, -46)]
+    mitt_d = [spline([(x - 8, y - 4), (x - 2, y - 9), (x + 6, y - 7), (x + 9, y), (x + 4, y + 7), (x - 5, y + 7), (x - 9, y + 2)], closed=True) for x, y in mitts]
+    o = [E(0, 1, 42, 5, "#000000", op=.45, flt="blur2"), call(hair_back)]
+    body = legs + shoes + [torso] + arms + mitt_d
+    o.append(outline(body + [face], CHIBI_OUT * .5 + .4))
+    o.append("".join(P(d, bt["b"]) for d in legs) + crescent(legs, (6, 0), bt["s"], .9))
+    for d, sx in zip(shoes, (-13, 13)):
+        o.append(P(d, st["b"], stroke=LINE, sw=1.4) + E(sx - 2, -9, 6, 2.2, st["h"], op=.6) + tline([(sx - 12, -2), (sx + 12, -2)], 2.4, st["s"], "even", op=.8))
+    o.append(P(torso, tt["b"]) + clip_to(torso, crescent(torso, (9, 3), tt["s"], .92) + tline([(-27, -33), (0, -31), (27, -33)], 4, tt["o"], "even", op=.6)))
+    if O["trim"]:
+        o.append(clip_to(torso, tline([(0, -88), (0, -30)], 2.2, O["trim"], "even", op=.9)))
+    o.append(call(extra))
+    o.append(call(prop_back))
+    o.append("".join(P(d, tt["b"], stroke=LINE, sw=1.6) for d in arms) + crescent(arms, (5, 2), tt["s"], .9))
+    for d, (x, y) in zip(mitt_d, mitts):
+        o.append(P(d, ht["b"], stroke=LINE, sw=1.6) + E(x - 2.5, y - 3, 3.5, 2.5, light(ht["b"], .35), op=.6))
+    o.append(rim_light(body, L, op=.6, up=.2, half=10))
+    # head
+    o.append(P(face, sk["b"]) + clip_to(face, crescent(face, (8, 2), sk["s"], .9) + E(-14, -150, 22, 14, sk["h"], op=.35, flt="blur6")))
+    if blush:
+        o.append(E(-27, -104, 8, 4.4, "#ff8a8a", op=.4, flt="blur2") + E(27, -104, 8, 4.4, "#ff8a8a", op=.4, flt="blur2"))
+    o.append(rim_light([face], L, op=.6, up=.2, half=10))
+    o.append(P(face, stroke=LINE, sw=CHIBI_OUT * .6))
+    o.append(chibi_eye(-19, -118, eyes, iris, -1, hl, glow) + chibi_eye(19, -118, eyes, iris, 1, hl, glow))
+    o.append(chibi_mouth(mouth, 0, -97))
+    o.append(call(hair_front))
+    o.append(call(prop))
     return "".join(o)
