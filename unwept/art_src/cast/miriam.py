@@ -11,7 +11,7 @@ import math, random
 from art import *
 from cast.kit import *
 
-READY = False
+READY = True
 VARIANTS = [None]
 
 # ------------------------------------------------------------------ palette
@@ -211,7 +211,7 @@ def _features(F, sk, L, X, Pm):
         o.append(P(spline([(-7, my + dy), (0, my + dy + 1.0), (7, my + dy), (4, my + dy + 4.4), (0, my + dy + 5.2), (-4, my + dy + 4.4)], closed=True),
                    mix(sk["b"], "#c8565e", .34), op=.6))
         o.append(E(-1.5, my + dy + 2.6, 2.4, .9, "#ffffff", op=.35))
-    o.append(mouth(m, F, sk, L, 1.0))
+    o.append(mouth(m, F, sk, L, 1.32 if (m == 'smile' and X.get('_smile')) else 1.0))
     if X.get("sludge"):
         cx, cy = mouth_corner(m, F, 1.0, 1)
         o.append(sludge(cx - 1, cy + 1, 26, side=1))
@@ -254,7 +254,7 @@ def _expr(expr):
 def _eye_pm(X):
     Pm = eye_params("soft", **EYE)
     if X.get("_smile"):  # smiling eyes: the lower lid rises, the upper lid relaxes
-        Pm.update(hl=Pm["hl"] * .76, lid=Pm["lid"] + .05)
+        Pm.update(hl=Pm["hl"] * .62, lid=Pm["lid"] + .13)
     return Pm
 
 
@@ -720,83 +720,3 @@ def figure(variant=None, expr=None, lit=None, rim="#9a7bff"):
     Hp = _head_parts(X, L, body=False, tilt=FIG_TILT)
     o = [_hf(J, Hp["back"]), _hf(J, Hp["nback"]), _fig_lower(J, X, L, Hp["sk"]), _hf(J, Hp["nfront"]), _fig_upper(J, X, L, Hp["sk"]), _hf(J, Hp["face"])]
     return "".join(o), .97
-
-
-# ------------------------------------------------------------------ chibi
-CHIBI_MOODS = {"default": dict(eyes="normal", mouth="smile"), "happy": dict(eyes="closed", mouth="cat"),
-               "dead": dict(eyes="dead", mouth="flat", hl=False), "shock": dict(eyes="wide", mouth="o")}
-
-
-def _chibi_pencil(L, x, y, rot):
-    b = tint(PENCIL, L, .4)
-    g = (P("M -34.5,-3.6 H 16 L 34.5,0 L 16,3.6 H -34.5 Z", LINE, stroke=LINE, sw=1.6) + R(-24, -2.4, 40, 4.8, b) + R(-24, .4, 40, 2, dark(b, .25), op=.7)
-         + R(-29.5, -2.4, 5.5, 4.8, tint(FERRULE, L, .4)) + R(-33, -2.4, 3.6, 4.8, tint(ERASER, L, .4), rx=1.6)
-         + P("M 16,-2.4 L 28,-.9 L 28,.9 L 16,2.4 Z", tint(WOOD, L, .4)) + P("M 27,-1.2 L 33,0 L 27,1.2 Z", LEAD))
-    return G(g, x, y, rot=rot)
-
-
-def _chibi_hair(front):
-    """Chibi hair: a round dark-brown dome with a side-swept fringe and two loose locks; the bun sits on the
-    crown with the pencil stuck through it."""
-    def draw(H):
-        L = H["L"]
-        hr = hair_tones(HAIR, L, HAIR_HI)
-        bx, by = 15, -190
-        if not front:
-            dome = spline([(-48, -104), (-54, -140), (-43, -174), (0, -188), (43, -174), (54, -140), (48, -104), (30, -118), (-30, -118)], closed=True)
-            return outline([dome], 1.9) + P(dome, hr["o"]) + rim_light([dome], L, op=.8, half=10 * L["rim_side"])
-        mass = spline([(-50, -126), (-53, -154), (-40, -177), (0, -188), (40, -177), (53, -154), (50, -126), (40, -146), (14, -160), (-8, -164), (-34, -150)], closed=True)
-        bangs = [_cl((-14, -178), (47, -122), 27, .22, -.08, belly=.4), _cl((-8, -178), (-47, -126), 21, .2, -.06, belly=.4)]
-        locks = [_cl((45, -138), (47, -90), 10, .12, -.2), _cl((-46, -138), (-46, -88), 9, .12, -.22)]
-        bun = spline([(bx - 20, by + 4), (bx - 17, by - 8), (bx - 3, by - 15), (bx + 12, by - 12), (bx + 20, by + 1), (bx + 15, by + 12), (bx - 2, by + 15), (bx - 15, by + 12)], closed=True)
-        tuft = [_cl((bx + 9, by - 9), (bx + 23, by - 16), 8, .3, -.4), _cl((bx - 13, by - 7), (bx - 26, by - 9), 7, -.3, .3)]
-        wrap = spline([(bx - 6, by - 14), (bx + 3, by - 15), (bx + 8, by - 2), (bx + 5, by + 13), (bx - 5, by + 14), (bx - 9, by)], closed=True)
-        bun_fill = P(bun, hr["b"]) + clip_to(bun, crescent(bun, (4, 3), hr["s"], .9) + tline([(bx - 15, by + 3), (bx - 6, by - 8), (bx + 12, by - 4)], 2, hr["o"], op=.7)
-                                             + E(bx - 7, by - 9, 7, 3, hr["ring"], op=.4))
-        allc = bangs + locks
-        o = [outline([mass, bun] + [c.d for c in allc + tuft], 1.7), hair_layer(tuft, hr["b"], 1.2, 0, shadow=hr["s"], full=True), P(mass, hr["b"]),
-             hair_layer(locks, hr["b"], 1.3, 0, shadow=hr["s"], edge=(2.5, 3), full=True),
-             hair_layer(bangs, hr["b"], 1.3, 0, shadow=hr["s"], edge=(3.5, 4), full=True),
-             clip_to([mass] + [c.d for c in bangs], tline([(-40, -160), (-24, -170), (-6, -173)], 4.5, hr["ring"], op=.3)
-                     + "".join(tline([(x - 4, y + 2), (x + 4, y - 3)], 2.2, hr["ring"], op=.6) for x, y in ((-30, -163), (-14, -169), (30, -160), (40, -152)))),
-             P(bun, stroke=LINE, sw=1.5), bun_fill, _chibi_pencil(L, bx, by - 1, 17), clip_to(wrap, bun_fill),
-             tline([(bx - 7, by - 11), (bx - 9.4, by), (bx - 6, by + 11)], 1.6, LINE) + tline([(bx + 4, by - 13), (bx + 8.4, by - 2), (bx + 6, by + 10)], 1.6, LINE),
-             rim_light([mass, bun] + [c.d for c in allc], L, op=.8, half=10 * L["rim_side"])]
-        return "".join(o)
-    return draw
-
-
-def _chibi_extra(L):
-    """Shirt strip + cardigan bands, the pendant, and the ink smudge on her cheek (drawn before the head)."""
-    st = cloth_tones(SHIRT, L, .15)
-    rib = tint(CARDI_RIB, L)
-    return (P("M -9,-91 L 9,-91 L 11,-30 L -11,-30 Z", st["b"]) + P("M -9,-91 Q 0,-80 9,-91", stroke=mix(st["b"], st["s"], .6), sw=2)
-            + P("M -9,-91 L -11,-30 M 9,-91 L 11,-30", stroke=LINE, sw=1.5)
-            + P("M -12,-90 L -14.5,-30 M 12,-90 L 14.5,-30", stroke=rib, sw=3.6)
-            + C(15, -62, 1.8, tint(BUTTON, L, .4), stroke=LINE, sw=.7) + C(16, -44, 1.8, tint(BUTTON, L, .4), stroke=LINE, sw=.7))
-
-
-def _chibi_heart(L, mood):
-    """The glowing pixel heart from her game, hugged to her chest."""
-    col = tint(HEART, L, .2)
-    u = 5.4
-    rows = ("0110110", "1111111", "1111111", "0111110", "0011100", "0001000")
-    px = lambda sel: "".join(f"M{num((c - 3.5) * u)},{num(-56 + (r - 3) * u)}h{num(u)}v{num(u)}h{num(-u)}z"
-                             for r, row in enumerate(rows) for c, ch in enumerate(row) if sel(r, c, ch))
-    full = px(lambda r, c, ch: ch == "1")
-    return (C(0, -57, 24, "#ff8a70", op=.4, flt="blur6") + P(full, LINE, stroke=LINE, sw=3.4) + P(full, col)
-            + P(px(lambda r, c, ch: ch == "1" and 1 <= r <= 2 and 2 <= c <= 4), light(col, .3)) + P(px(lambda r, c, ch: (r, c) == (1, 1)), "#ffffff", op=.85)
-            + "".join(P(f"M{x},{y - 3.4}v6.8M{x - 3.4},{y}h6.8", stroke="#fff1c9", sw=1.4, op=.95) for x, y in ((-37, -80), (36, -86), (40, -38))))
-
-
-@svg_scope
-def chibi(variant=None, mood="default"):
-    """Chibi frame (feet at (0,0), ~205 tall with the bun): Miriam hugging the glowing pixel heart from her
-    game in her sweater paws, pencil through her bun, ink on her cheek."""
-    M = dict(CHIBI_MOODS.get(mood, CHIBI_MOODS["default"]))
-    L = norm_lit()
-    ink = tint(INK, L, .4)
-    smudge = (tline([(-38, -103), (-32, -100), (-26, -100.5)], 3.2, ink, "brush", op=.6) + tline([(-36, -99), (-31, -96.6), (-27, -97)], 1.6, ink, "tail", op=.5))
-    return chibi_body(SKIN, dict(top=CARDI, bottom=JEANS, shoes=FLAT, hands=CARDI_RIB), iris=IRIS, pose="hug",
-                      hair_back=_chibi_hair(False), hair_front=lambda H: smudge + _chibi_hair(True)(H),
-                      extra=_chibi_extra(L), prop_back=_chibi_heart(L, mood), **M)

@@ -12,7 +12,7 @@ from art import *
 from cast.kit import *
 from cast.miriam import _cl, _nrm, _pixel_heart, _paw_cuff, _paw_hand, _bust_fade
 
-READY = False
+READY = True
 VARIANTS = [None]
 
 # ------------------------------------------------------------------ palette
@@ -116,7 +116,7 @@ def _hair_front(Hh, hr, L, X, occl=()):
     o.append(clump_strands(Hh["tail"][0], hr["strand"], (-.25, .3), .9, (.15, .85), .8))
     o.append(P(Hh["front"], hr["b"]))
     o.append(hair_layer(Hh["locks"], hr["b"], 1.05, 0, shadow=hr["s"], edge=(2.6, 3), span=(.1, 1)))
-    o.append(hair_layer(Hh["bangs"], hr["b"], 1.1, 0, shadow=hr["s"], edge=(3, 3.5), span=(.3, 1)))
+    o.append(hair_layer(Hh["bangs"], hr["b"], .9, 0, shadow=hr["s"], edge=(2.0, 2.4), span=(.3, 1)))
     o.append(hair_layer(Hh["loose"], hr["b"], .75, 0, span=(.1, 1)))
     gid = uid("hg")
     tx, ty = TIE_AT
@@ -166,11 +166,11 @@ def _features(F, sk, L, X, Pm):
         o.append(P(spline([(-6.4, my + dy), (0, my + dy + .9), (6.4, my + dy), (3.6, my + dy + 4.2), (0, my + dy + 4.9), (-3.6, my + dy + 4.2)], closed=True),
                    mix(sk["b"], "#d0606a", .34), op=.6))
         o.append(E(-1.4, my + dy + 2.4, 2.2, .8, "#ffffff", op=.4))
-    o.append(mouth(m, F, sk, L, .88 if not X.get("_pressed") else .78))
+    o.append(mouth(m, F, sk, L, .95 if not X.get("_pressed") else .92))
     if X.get("_pressed"):   # lips pressed together: tucked corners, a small dent above the chin
         ln = mix(LINE, sk["o"], .3)
         for s in (-1, 1):
-            o.append(tline([(s * 7.2, my - .8), (s * 8.4, my + .6), (s * 8.0, my + 2.2)], 1.2, ln, "tail", op=.85))
+            o.append(tline([(s * 7.4, my - .4), (s * 8.2, my + .5)], .9, ln, "tail", op=.5))
         o.append(tline([(-4, my + 9.4), (0, my + 8.6), (4, my + 9.4)], 1.6, sk["s"], op=.5))
     if X.get("sludge"):
         cx, cy = mouth_corner(m, F, .88, 1)
