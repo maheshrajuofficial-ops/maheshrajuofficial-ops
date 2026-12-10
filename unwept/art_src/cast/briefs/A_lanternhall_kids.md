@@ -1,6 +1,6 @@
 # Group A: June and Otto (the heart and the hype man)
 
-Modules: `cast/june.py`, `cast/otto.py`. Each needs `head`, `figure`, `chibi`, `READY`, `VARIANTS=[None]`.
+Modules: `cast/june.py`, `cast/otto.py`. Each needs `head`, `figure`, `READY`, `VARIANTS=[None]`.
 
 ## Juniper "June" Calloway: 13, Wren's little sister, engineer
 * **One-line read:** a fearless little mechanic who loves her brother more than anything.
@@ -19,7 +19,6 @@ Modules: `cast/june.py`, `cast/otto.py`. Each needs `head`, `figure`, `chibi`, `
   * grin with blush;
   * a sobbing hug face (tears, sob mouth, worried brows, half eyes): it should break hearts;
   * a sharp "studying his face" look (sharp brow, look right, flat mouth).
-* **Chibi:** goggles pulled down over her eyes, holding a wrench bigger than she is, grinning.
 * **Story note:** her brother cried at everything. This one doesn't. She knows from the first hug.
 
 ## Otto Wexley: 16, Wren's roommate, future founder of the Order of the Hush
@@ -40,4 +39,3 @@ Modules: `cast/june.py`, `cast/otto.py`. Each needs `head`, `figure`, `chibi`, `
   * fainting (closed eyes, o mouth);
   * "THE HUSH!!" (wide eyes, smile, blush).
 * **Glasses:** always drawn over the eyes with a lens glint; the eyes must stay readable through them.
-* **Chibi:** star-eyed, holding up a crayon drawing of the Hush.

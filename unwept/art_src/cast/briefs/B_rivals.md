@@ -1,6 +1,6 @@
 # Group B: Solenne and Dorian (the rivals)
 
-Modules: `cast/solenne.py`, `cast/dorian.py`. Each needs `head`, `figure`, `chibi`, `READY`, `VARIANTS=[None]`.
+Modules: `cast/solenne.py`, `cast/dorian.py`. Each needs `head`, `figure`, `READY`, `VARIANTS=[None]`.
 
 ## Solenne Holloway, "the Ice Lantern": 16, top student, rival then partner
 * **One-line read:** flawless, icy, beautiful, and secretly lonely. She is the heroine; readers must fall for her.
@@ -19,7 +19,6 @@ Modules: `cast/solenne.py`, `cast/dorian.py`. Each needs `head`, `figure`, `chib
   * "looking through you" (half eyes, tiny mouth);
   * "Nobody gets exactly sixty." (sharp brow, eyes looking right);
   * "...It tripped." (hl=False, flat mouth, the deadpan she catches from Wren).
-* **Chibi:** arms crossed, cheeks puffed in a pout, ponytail bristling.
 
 ## Dorian Ashgrave: 17, golden boy, bully, later a loyal knight
 * **One-line read:** a handsome, arrogant prince of the school; you love to hate him, then you forgive him.
@@ -38,4 +37,3 @@ Modules: `cast/solenne.py`, `cast/dorian.py`. Each needs `head`, `figure`, `chib
   * picking a target (smirk, half eyes);
   * losing (gritted teeth, angry brows);
   * lunch with Otto (pin eyes, o mouth, utterly flustered).
-* **Chibi:** smug, tiny flaming sword held up, cape flapping; or sulking after a loss.

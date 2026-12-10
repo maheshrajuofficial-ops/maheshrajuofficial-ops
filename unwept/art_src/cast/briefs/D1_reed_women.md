@@ -1,6 +1,6 @@
 # Group D1: Miriam, Lily at 17, and Maren (the warmth of the story)
 
-Modules: `cast/miriam.py` (head, figure, chibi), `cast/lily17.py` (head, chibi; a figure is optional), `cast/maren.py` (head, chibi; a figure is optional). Each needs `READY`, `VARIANTS=[None]`.
+Modules: `cast/miriam.py` (head, figure), `cast/lily17.py` (head only; a figure is optional), `cast/maren.py` (head only; a figure is optional). Each needs `READY`, `VARIANTS=[None]`.
 
 Family rule: Miriam, Lily and Jonah share warm brown eyes and the same eye shape language. Look at Jonah (`cast.wren.head('earth')`) and at Lily aged 4 (`cast/lily4.py`, drawn by another artist at the same time; coordinate through the brief: light-brown hair `#a77a52`, eyes `#7a5a3e`, red hair ties).
 
@@ -17,7 +17,6 @@ Family rule: Miriam, Lily and Jonah share warm brown eyes and the same eye shape
 * **Signature pose:** holding a sketchbook against her hip with one hand, the other tucking hair behind her ear (or holding a mug), head tilted.
 * **Endearing detail:** the pencil in the bun (it is even in her 12×11 pixel sprite), and cardigan sleeves pulled over her palms.
 * **Sheet expressions:** smile; "Bugs are secret doors." (smile, half eyes, playful).
-* **Chibi:** hugging a glowing pixel heart, pencil in bun.
 
 ## Lily Reed at 17: Jonah's sister on Earth
 * **One-line read:** the little sister he raised, now nearly grown, waiting for a text back that will never come.
@@ -29,7 +28,6 @@ Family rule: Miriam, Lily and Jonah share warm brown eyes and the same eye shape
 * **Palette:** hair `#a77a52`, eyes `#7a5a3e`, skin `#f3dccb`.
 * **Signature default expression:** soft and a little worried, lips pressed together.
 * **Sheet expression:** flat mouth with worried brows.
-* **Chibi:** hugging her phone, cheeks puffed, a "..." speech-dot above her drawn as three small circles.
 
 ## Maren Adair: a baker in a red scarf (Ch 10)
 * **One-line read:** the kind neighbor who feeds everyone.
@@ -38,4 +36,3 @@ Family rule: Miriam, Lily and Jonah share warm brown eyes and the same eye shape
   * A red scarf, a flour-dusted apron over a simple dress, rosy cheeks.
 * **Palette:** hair `#5a3a2a`, eyes `#6a4a36`, skin `#eed2bc`, scarf `#b8322c`.
 * **Signature default expression:** a big motherly smile.
-* **Chibi:** holding a basket of bread rolls bigger than her head.

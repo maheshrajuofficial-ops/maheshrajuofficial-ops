@@ -209,23 +209,12 @@ at first glance and know who they are from one image.
   bandaged finger, a crooked pin, a pencil in a bun.
 * **Villains are charismatic**, not ugly. Severin is serene and beautiful in a
   frightening way; Dorian is the handsome bully you later forgive.
-* Never trade away the dark, elegant manhwa look for cuteness in the main art.
-  The cute register lives in the chibi.
+* Never trade away the dark, elegant manhwa look for cuteness.
 
-### Chibi contract (new, required for every human character)
+### No chibis
 
-```python
-def chibi(variant=None, mood="default") -> str
-```
-
-* Chibi frame: origin (0,0) at feet center on the ground, total height about
-  200 units, about 2.3 heads tall, x within ±90. Sheet viewBox:
-  `-100 -215 200 230`.
-* Build it with the kit's chibi builder (see KIT.md) so all chibis match: thick
-  clean outline, big sparkly eyes, mitten hands, the main model's palette and
-  hair shape simplified to 5–8 big clumps.
-* It shows the character's funniest or sweetest self, with a prop (the brief
-  suggests one).
+The user does not want chibi versions. Do not draw them, and ignore the chibi
+builder in the kit.
 
 ### Family resemblance
 
@@ -243,8 +232,7 @@ each call must stay small:
 | `head(body=False)` | 60 KB |
 | `figure` | 160 KB |
 | `back_head` | 50 KB |
-| `chibi` | 30 KB |
 
 Use the kit's path output (few true bezier segments, 1-decimal numbers), never
 dense resampled polylines. Check with `python3 -c "import cast.<name> as m;
-print(len(m.head()), len(m.figure()[0]), len(m.chibi()))"` before you finish.
+print(len(m.head()), len(m.figure()[0]))"` before you finish.

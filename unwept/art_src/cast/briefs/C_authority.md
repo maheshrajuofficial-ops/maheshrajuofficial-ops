@@ -1,6 +1,6 @@
 # Group C: Iona and Severin (the adults in power)
 
-Modules: `cast/iona.py`, `cast/severin.py`. Each needs `head`, `figure`, `chibi`, `READY`, `VARIANTS=[None]`.
+Modules: `cast/iona.py`, `cast/severin.py`. Each needs `head`, `figure`, `READY`, `VARIANTS=[None]`.
 
 ## Commander Iona Strand: 46, veteran commander, signed Wren's exile, later his mentor
 * **One-line read:** the toughest person in the room, who carries everyone's guilt for them.
@@ -20,7 +20,6 @@ Modules: `cast/iona.py`, `cast/severin.py`. Each needs `head`, `figure`, `chibi`
   * on duty (flat);
   * seeing Wren alive (wide eyes, o mouth);
   * "The price was too high." (half eyes, frown).
-* **Chibi:** arms crossed (one brass), a tiny lantern-glaive, a stern face with one small sweat drop; or patting a head with the brass hand.
 
 ## High Tallier Severin Ashgrave: 300+, looks about 60, the main antagonist
 * **One-line read:** a serene, beautiful saint whose calm is the most frightening thing in the story.
@@ -39,4 +38,3 @@ Modules: `cast/iona.py`, `cast/severin.py`. Each needs `head`, `figure`, `chibi`
   * Yield 100% (flat, hl False);
   * "NULL RETURNED." (sharp brow);
   * almost a smile (smirk).
-* **Chibi:** hands clasped, eyes closed in a serene smile, tiny sparkles, holding a teacup in white gloves.

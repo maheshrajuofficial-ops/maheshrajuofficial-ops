@@ -1,6 +1,6 @@
 # Group D2: Lily at 4 and Jonah at 11 (the funeral)
 
-Modules: `cast/lily4.py`, `cast/jonah11.py`. Each needs `head`, `figure`, `chibi`, `READY`, `VARIANTS=[None]`.
+Modules: `cast/lily4.py`, `cast/jonah11.py`. Each needs `head`, `figure`, `READY`, `VARIANTS=[None]`.
 
 These two open Chapter 1, at their mother's funeral in the rain. They carry the emotional hook of the whole series, so they must be heartbreakingly sweet. The Chapter 1 panels use them like this (check with `python3 cast/preview.py --panels 3,4,5 --out cast/_preview/d2_panels.png`; you may not edit panels.py):
 
@@ -21,7 +21,6 @@ Family rule: both have their mother's warm brown eyes (`#7a5a3e` for Lily, `#6b4
 * **Signature default expression:** wide curious eyes, a small open mouth.
 * **Signature pose:** one hand reaching up (to hold her brother's hand), the other hugging a small stuffed rabbit; toes turned in.
 * **wet=True:** pigtails drooping, droplets on the raincoat.
-* **Chibi:** splashing in a puddle in her red boots, laughing.
 
 ## Jonah Reed at 11
 * **One-line read:** a small boy in a suit that is too big, holding perfectly still so his sister doesn't fall apart.
@@ -33,4 +32,3 @@ Family rule: both have their mother's warm brown eyes (`#7a5a3e` for Lily, `#6b4
 * **Proportions:** 6 heads, figure scale 0.74. Face archetype: child or young teen.
 * **Signature default expression:** blank, lips pressed, eyes that are holding everything in. With hl=False the eyes go flat, but he must still look like a child you want to hug, never creepy.
 * **Signature pose:** standing very straight, one hand held slightly out to the side and down (holding Lily's hand), the other a small fist at his side.
-* **Chibi:** holding an umbrella far too big for him, deadpan.
