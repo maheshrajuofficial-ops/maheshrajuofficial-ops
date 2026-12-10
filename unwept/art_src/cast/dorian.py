@@ -10,7 +10,7 @@ import math, random
 from art import *
 from cast.kit import *
 
-READY = False
+READY = True
 VARIANTS = [None]
 
 # ------------------------------------------------------------------ palette
@@ -34,7 +34,7 @@ PROFILE = dict(name="Dorian Ashgrave", palette=dict(skin=SKIN, hair=HAIR, eyes=I
                notes="Hoop in his LEFT ear (viewer right). Half-cape on his RIGHT shoulder (viewer left). Sword hilt over "
                      "his left shoulder (viewer right). Loose lock falls toward the viewer-left eye. Smirk lifts on the viewer right.")
 
-EYE = dict(w=31, hu=11.4, hl=5.8, slant=3.0, r=10.9, lid=.14, lash=3.6, crease=4.4, flick=4.4)
+EYE = dict(w=31.5, hu=12.6, hl=6.4, slant=3.0, r=12.0, lid=.14, lash=3.6, crease=4.4, flick=4.4)
 SWORD_ANG = 28.0                  # blade leans this many degrees off vertical (tip to the viewer's lower left)
 SWORD_AT = (116.5, 77.5)          # guard centre in the head frame
 
@@ -482,3 +482,214 @@ def head(variant=None, expr=None, lit=None, body=True, part="all"):
         return back
     front = (H["sword"] + H["nback"] + H["neck"] + H["torso"] + H["nfront"] if body else "") + H["face"]
     return front if part == "front" else back + front
+
+
+# ------------------------------------------------------------------ figure
+def _lf(a, b, t):
+    return a + (b - a) * t
+
+
+def _hf(J, svg):
+    return G(svg, J["head"][0], J["head"][1], J["hs"])
+
+
+def _ang(a, b):
+    return -math.degrees(math.atan2(b[0] - a[0], b[1] - a[1]))
+
+
+def _set_in(T, side, content):
+    """Clip a sleeve below the torso's shoulder line so a set-in sleeve continues the shoulder."""
+    pts = T["right"] if side > 0 else T["left"]
+    A, D = pts[2], pts[3]
+    dv = vsub(D, A)
+    A2, D2 = vsub(A, vmul(dv, 3)), vadd(D, vmul(dv, 3))
+    region = f"M {A2[0]:.1f},{A2[1]:.1f} L {D2[0]:.1f},{D2[1]:.1f} L {D2[0]:.1f},{D2[1] + 1400:.1f} L {A2[0]:.1f},{A2[1] + 1400:.1f} Z"
+    return clip_to(region, content)
+
+
+def _prof_from(prof, u0, k, ease):
+    w0 = prof[0][1]
+    for (ua, wa), (ub, wb) in zip(prof, prof[1:]):
+        if ua <= u0 <= ub:
+            w0 = wa + (wb - wa) * (u0 - ua) / (ub - ua)
+    return [(u0, w0 * k + ease)] + [(u, w * k + ease) for u, w in prof if u > u0 + .03]
+
+
+def _across(S, u, wo, wi, side):
+    a, n = S["axis"](u), vperp(S["tangent"](u))
+    return vadd(a, vmul(n, -side * wo)), vadd(a, vmul(n, side * wi))
+
+
+def _boot(J, side, L):
+    """Tall black riding boot: shaped shaft from below the knee, crimson-lined folded cuff, gold ankle strap."""
+    bk, cr, g_ = _black(L), _crim(L), _gold(L)
+    hip, kn, an = J["hip"][side], J["knee"][side], J["ankle"][side]
+    u0, s = 1.04, 1.25
+    gy = 965 + (J["H"] * .025 if side != J["weight"] else 0)
+    ax = an[0] + side * 3
+    po = [q for q in _prof_from(LEG_OUT, u0, .95, 3.5) if q[0] < 1.9] + [(2, 12.6)]
+    pi = [q for q in _prof_from(LEG_IN, u0, .95, 3.5) if q[0] < 1.8] + [(2, 12.0)]
+    S = limb([hip, kn, (ax, gy - 36 * s - 6)], po, pi, side)
+    foot = shoe(ax, gy - 36 * s, side, "boot", mix(BOOT, "#4a3238", .35), s, L, height=0)
+    o = [foot]
+    det = [crescent(S["d"], (8, 0), bk["o"], .95),
+           tline([S["axis"](u0 + .1), vadd(S["axis"](1.3), (-side * 5, 0)), vadd(S["axis"](1.85), (-side * 2, 0))], 5.0, bk["hh"], "lens", op=.7),
+           fold(vadd(kn, (-13, 6)), vadd(kn, (11, 10)), 2.0, bk["o"], .12, .8),
+           fold(vadd(an, (-12, -38)), vadd(an, (10, -30)), 2.4, bk["o"], .15, .85), fold(vadd(an, (12, -24)), vadd(an, (-8, -16)), 2.2, bk["o"], -.15, .7)]
+    o.append(P(S["d"], bk["b"], stroke=LINE, sw=2) + clip_to(S["d"], "".join(det)))
+    a0, a1 = _across(S, 1.95, 13.0, 12.4, side)
+    o.append(tline([a0, vadd(lerp(a0, a1, .5), (0, 2)), a1], 4.0, g_["b"], "even") + tline([vadd(a0, (0, 2)), vadd(lerp(a0, a1, .5), (0, 4)), vadd(a1, (0, 2))], 1.1, g_["s"], "even")
+             + C(lerp(a0, a1, .3)[0], lerp(a0, a1, .3)[1] + 1.4, 2.1, g_["h"], stroke=LINE, sw=.8))
+    t0 = _across(S, u0 - .13, 24.5, 0, side)[0]
+    t1 = _across(S, u0 + .03, 0, 21.6, side)[1]
+    b0, b1 = _across(S, u0 + .08, 23.6, 21.2, side)
+    cuff = spline([t0, vadd(lerp(t0, t1, .5), (0, -3)), t1, b1, vadd(lerp(b0, b1, .5), (0, 3)), b0], closed=True, corners=(0, 2, 3, 5))
+    o.append(P(cuff, cr["b"], stroke=LINE, sw=1.9) + clip_to(cuff, crescent(cuff, (7, 0), cr["s"], .9)
+             + _trim([vadd(t0, (0, 3.6)), vadd(lerp(t0, t1, .5), (0, .8)), vadd(t1, (0, 3.6))], L, 3.6)))
+    return "".join(o), [S["d"], cuff]
+
+
+def _fig_sword(J, L):
+    """Cinderbrand across his back: hilt over his left shoulder (viewer right), blade down behind him to the viewer's lower left."""
+    hs = J["hs"]
+    shR = J["sh"][1]
+    gx, gy = shR[0] - 14 * hs, shR[1] - 47 * hs
+    sg = hs / .85 * 1.3
+    blade = 575 / sg
+    u = (-math.sin(math.radians(SWORD_ANG)), math.cos(math.radians(SWORD_ANG)))
+    anchors = [(gx + u[0] * d + dx, gy + u[1] * d + dy, h) for d, dx, dy, h in
+               ((150, 12, 0, 70), (215, 10, 4, 84), (285, 12, 2, 92), (350, 10, 0, 86), (415, 12, 2, 80), (480, 10, 0, 70), (540, 8, 2, 58),
+                (180, -14, 4, 52), (320, -14, 4, 58), (450, -12, 4, 50), (60, 18, 0, 48), (100, -10, 0, 44))]
+    return _flames(anchors, seed=4) + G(_sword(L, blade=blade), gx, gy, sg, rot=SWORD_ANG) + _flames(anchors[:6:2], seed=9, halo=False, lean=-.3), (gx, gy)
+
+
+def _fig_body(J, X, L, sk):
+    H = J["H"]
+    bk, cr, g_ = _black(L), _crim(L), _gold(L)
+    lw = tint(LEATHER, L, .5)
+    px, py = J["pit"]
+    o = []
+    hem_y = J["crotch"][1] + H * .2
+    T = torso_shape(J, ease=3, k=1.0, waist_k=.9, hem_y=hem_y, hem_flare=7)
+    cx_w = (J["waist"][-1][0] + J["waist"][1][0]) / 2
+    cx_h = (J["hip"][-1][0] + J["hip"][1][0]) / 2
+    wy = (J["waist"][-1][1] + J["waist"][1][1]) / 2
+    # --- legs
+    legs, boots, bsv = [], [], []
+    for side in (-1, 1):
+        TL = trouser_leg(J["hip"][side], J["knee"][side], J["ankle"][side], side, k=.96, ease=3.5, hem=17, end=1.9)
+        legs.append(TL["d"])
+        kn = J["knee"][side]
+        thigh = f"M -400,300 H 400 V {kn[1] + 30:.1f} H -400 Z"
+        det = [crescent(TL["d"], (9, 0), bk["o"], .9),
+               tline([vadd(TL["axis"](.2), (-side * 6, 0)), vadd(TL["axis"](.9), (-side * 5, 0))], 5, bk["h"], "lens", op=.6),
+               tline([vadd(TL["axis"](.1), (side * 18, 0)), vadd(TL["axis"](.9), (side * 14, 0))], 3.4, cr["b"], "even", op=.95),
+               fold(vadd(kn, (-12, -24)), vadd(kn, (10, -4)), 2.4, bk["o"], .12, .8), fold(vadd(TL["axis"](.3), (-side * 6, -6)), vadd(TL["axis"](.62), (side * 4, 6)), 2.2, bk["s"], .1, .7)]
+        o.append(clip_to(thigh, P(TL["d"], bk["b"], stroke=LINE, sw=2) + clip_to(TL["d"], "".join(det))))
+    for side in (-1, 1):
+        b, ds = _boot(J, side, L)
+        o.append(b)
+        boots += ds
+    o.append(rim_light(boots + legs, L, op=.9, up=.15, half=J["hip"][1][0]))
+    # --- arm geometry
+    hs_ = .9
+    shL, shR = J["sh"][-1], J["sh"][1]
+    wrL = (shL[0] - 9, shL[1] + 262)
+    elL = (shL[0] - 16, shL[1] + 154)
+    wrR = (J["waist"][1][0] + 30, J["waist"][1][1] + 6)
+    elR = (shR[0] + 74, shR[1] + 112)
+    SLv = {-1: sleeve(shL, elL, wrL, -1, k=.94, ease=2.8, cuff=12.5), 1: sleeve(shR, elR, wrR, 1, k=.94, ease=2.8, cuff=12.5)}
+    # --- coat
+    body = [P(T["d"], bk["b"]), crescent(T["d"], (22, 4), bk["o"], .9), soft_light(T["d"], L, (-150, 190, 300, 300), .16, .25, .1, .6)]
+    # crimson plastron with gold piping, down to the belt
+    pl = spline([(px - 17, py + 6), (px + 17, py + 6), (cx_w + 24, wy - 6), (cx_w - 24, wy - 6)], closed=True, corners=(0, 1, 2, 3), tension=.5)
+    body.append(P(pl, cr["b"]) + clip_to(pl, crescent(pl, (8, 2), cr["s"], .9) + tline([(px - 8, py + 20), (cx_w - 8, wy - 12)], 6, cr["h"], op=.3)
+                + tline([(px, py + 8), (cx_w, wy - 6)], 1.3, cr["o"], "even")))
+    body.append(_trim([(px - 17, py + 8), (cx_w - 24, wy - 6)], L, 2.8) + _trim([(px + 17, py + 8), (cx_w + 24, wy - 6)], L, 2.8))
+    # chest folds, side seams
+    body.append(fold((px - 34, py + 60), (cx_w - 26, wy - 30), 2.6, bk["s"], .08, .7) + fold((px + 38, py + 58), (cx_w + 28, wy - 26), 2.6, bk["o"], -.08, .6)
+                + fold((cx_w - 30, wy - 8), (cx_w - 10, wy - 28), 2.2, bk["s"], .1, .6) + fold((cx_w + 30, wy - 8), (cx_w + 10, wy - 26), 2.2, bk["o"], -.1, .5)
+                + tline([(T["right"][5][0] - 6, T["right"][5][1]), (cx_w + 34, wy)], 5, bk["h"], "lens", op=.35))
+    # skirt: split at the front, crimson lining flashing in the opening, gold hem
+    sk_top = wy + 8
+    for side in (-1, 1):
+        pe = J["pelvis"][side]
+        body.append(fold((pe[0] - side * 4, sk_top + 14), (pe[0] - side * 12, hem_y - 6), 3.2, bk["o"] if side > 0 else bk["s"], side * .06, .8)
+                    + fold((pe[0] + side * 22, sk_top + 10), (pe[0] + side * 30, hem_y - 8), 2.6, bk["s"], -side * .05, .6))
+    open_ = spline([(cx_h - 3, sk_top + 6), (cx_h + 3, sk_top + 6), (cx_h + 22, hem_y + 4), (cx_h - 22, hem_y + 4)], closed=True, corners=(0, 1, 2, 3), tension=.4)
+    body.append(P(open_, cr["s"]) + clip_to(open_, tline([(cx_h + 6, sk_top + 10), (cx_h + 12, hem_y)], 8, cr["o"], op=.8)))
+    body.append(tline([(cx_h - 3, sk_top + 6), (cx_h - 22, hem_y + 4)], 1.5, LINE, "even") + tline([(cx_h + 3, sk_top + 6), (cx_h + 22, hem_y + 4)], 1.5, LINE, "even"))
+    body.append(tline([(T["left"][-1][0] - 4, hem_y - 4), (cx_h - 22, hem_y - 3)], 3.6, cr["b"], "even", op=.9) + tline([(cx_h + 22, hem_y - 3), (T["right"][-1][0] + 4, hem_y - 4)], 3.6, cr["b"], "even", op=.9))
+    o.append(outline(T["d"], 1.3) + P(T["d"], bk["b"]) + clip_to(T["d"], "".join(body)) + P(T["d"], stroke=LINE, sw=2.1))
+    # lantern buttons on the plastron
+    o.append(tline([(px, py + 8), (cx_w, wy - 6)], 1.4, LINE, "even", op=.8))
+    for i in range(4):
+        t_ = (i + .55) / 4.2
+        o.append(_lantern_button(_lf(px, cx_w, t_) - 9.5, _lf(py + 14, wy - 12, t_), .6, L) + _lantern_button(_lf(px, cx_w, t_) + 9.5, _lf(py + 14, wy - 12, t_), .6, L))
+    # belt
+    belt = [(T["left"][6][0] - 4, wy + 2), (cx_w, wy + 8), (T["right"][6][0] + 4, wy + 3)]
+    o.append(tline(belt, 12.5, LINE, "even") + tline(belt, 9.8, lw, "even") + tline([(x, y - 3) for x, y in belt], 1.2, light(lw, .3), "even", op=.7))
+    o.append(G(R(-9, -8, 18, 16, g_["b"], rx=2, stroke=LINE, sw=1.5) + R(-4.8, -4, 9.6, 8, lw, rx=1) + P("M -7,-6 L -7,5", stroke=g_["h"], sw=1.1), cx_w, wy + 8))
+    # baldric
+    st = [(shR[0] - 6, shR[1] - 12), (px + 34, py + 52), (cx_w - 20, wy - 6), (J["pelvis"][-1][0] - 18, J["pelvis"][-1][1] + 18)]
+    o.append(clip_to(T["d"], tline(st, 14, LINE, "even") + tline(st, 11.6, lw, "even") + tline([(x - 2.6, y - 3) for x, y in st], 1.3, light(lw, .3), "even", op=.7)
+                     + seam([(x + 3, y + 3) for x, y in st], light(lw, .4), 1, "3 3", .7)))
+    o.append(G(R(-8, -6, 16, 12, g_["b"], rx=2, stroke=LINE, sw=1.3) + R(-4.4, -3, 8.8, 6, lw, rx=1), *lerp(st[1], st[2], .55), rot=-48))
+    # collar stays from the head frame (nfront drawn by the caller); epaulette on his left shoulder (viewer right)
+    ex, ey = shR[0] - 2, shR[1] - 6
+    ep = spline([(ex - 36, ey + 0), (ex - 6, ey - 1), (ex + 22, ey + 12), (ex + 24, ey + 24), (ex - 4, ey + 17), (ex - 36, ey + 12)], closed=True, corners=(0, 2, 3, 5), tension=.6)
+    ep_svg = (P(ep, cr["b"], stroke=LINE, sw=1.6) + clip_to(ep, crescent(ep, (6, 4), cr["s"], .9)) + _trim([(ex - 34, ey + 2), (ex - 6, ey + 1), (ex + 20, ey + 13)], L, 2.8)
+              + "".join(tline([(ex - 2 + i * 5.5, ey + 16 + i * 1.8), (ex - 1 + i * 5.5, ey + 25 + i * 1.8)], 2.0, g_["b"], "tail") for i in range(4)))
+    # --- arms
+    SL = SLv
+    for side in (-1, 1):
+        S = SL[side]
+        el, wr = (elL, wrL) if side < 0 else (elR, wrR)
+        lay = [P(S["d"], bk["b"], stroke=LINE, sw=2.0),
+               clip_to(S["d"], crescent(S["d"], (8, 2), bk["o"], .92)
+                       + tline([S["axis"](.15), S["axis"](.9), S["axis"](1.3)], 5, bk["h"], "lens", op=.5)
+                       + fold_fan(vadd(el, (-side * 6, -5)), -90 + side * 55, 3, 22, 34, bk["h"] if side < 0 else bk["s"], 2.0, seed=30 + side, op=.5)
+                       + fold(S["axis"](1.15), S["axis"](1.5), 2.0, bk["s"], .1, .7))]
+        c0, c1 = _across(S, 1.62, 15.6, 14.8, side)
+        d0, d1 = _across(S, 1.97, 12.4, 11.8, side)
+        cuff = spline([c0, c1, d1, d0], closed=True, tension=.4, corners=(0, 1, 2, 3))
+        lay.append(P(cuff, cr["b"], stroke=LINE, sw=1.7) + clip_to(cuff, crescent(cuff, (6, 2), cr["s"], .9) + _trim([lerp(c0, d0, .2), lerp(c1, d1, .2)], L, 2.8)))
+        lay.append(rim_light([S["d"], cuff], L, op=.9, up=.15, half=px) if side > 0 else "")
+        o.append(_set_in(T, side, "".join(lay)))
+    o.append(ep_svg)
+    angL = _ang(elL, wrL)
+    o.append(hand(wrL[0], wrL[1], "relaxed", -1, hs_, angL - 3, GLOVE, sk=sk, L=L, glove=True))
+    angR = _ang(elR, wrR)
+    o.append(hand(wrR[0], wrR[1], "fist", 1, hs_, angR - 10, GLOVE, sk=sk, L=L, glove=True))
+    # --- half-cape over his right shoulder (viewer left): crimson, fur along the collar and the front edge
+    cp = [(px - 10, py - 4), (px - 34, py - 12), (shL[0] - 4, shL[1] - 16), (shL[0] - 34, shL[1] + 2), (shL[0] - 52, shL[1] + 52), (shL[0] - 60, shL[1] + 130),
+          (shL[0] - 64, shL[1] + 196), (px - 70, py + 216), (px - 38, py + 222), (px - 26, py + 200), (px - 14, py + 120), (px - 6, py + 40)]
+    cd = spline(cp, closed=True, corners=(0, 6, 7, 8))
+    o.append(outline(cd, 1.2) + P(cd, cr["b"]) + clip_to(cd, crescent(cd, (14, 4), cr["s"], .85) + soft_light(cd, L, (-200, 90, 200, 300), .3, .3, .1, .7)
+             + fold((shL[0] - 20, shL[1] + 6), (shL[0] - 40, shL[1] + 190), 5, cr["s"], .05, .9) + fold((px - 38, py - 2), (px - 54, py + 210), 4, cr["s"], -.04, .8)
+             + fold((shL[0] - 44, shL[1] + 40), (shL[0] - 58, shL[1] + 176), 4.5, cr["o"], .06, .6) + fold((px - 22, py + 30), (px - 32, py + 190), 2.4, cr["h"], .03, .5))
+             + P(cd, stroke=LINE, sw=1.9))
+    o.append(_trim([(px - 68, py + 213), (px - 40, py + 219), (px - 30, py + 202)], L, 3.6))
+    fur, fd = _fur([(shL[0] - 36, shL[1] - 4), (shL[0] - 12, shL[1] - 20), (px - 36, py - 14), (px - 14, py + 8), (px - 20, py + 64), (px - 26, py + 140), (px - 34, py + 214)], 19, L, seed=5)
+    o.append(fur)
+    o.append(cord([(px - 18, py + 40), (px + 4, py + 60), (px + 28, py + 44), (shR[0] - 14, shR[1] + 4)], g_["b"], 1.9, g_["h"]))
+    o.append(C(px - 18, py + 40, 4.6, g_["b"], stroke=LINE, sw=1.1) + C(px - 19.2, py + 38.8, 1.5, g_["h"], op=.9))
+    o.append(rim_light([T["d"]] + [SL[1]["d"]], L, op=.9, up=.15, half=px + 20, occl=[]))
+    return "".join(o)
+
+
+@svg_scope
+def figure(variant=None, expr=None, lit=None, rim="#9a7bff"):
+    """Full figure (soles at y=965), 7.5 heads: weight on the viewer-left leg, fist on the viewer-right hip, chin lifted,
+    Cinderbrand's flaming hilt over his left shoulder. Returns (svg, 1.04)."""
+    X = _expr(expr)
+    L = norm_lit(lit, rim)
+    H0 = contrapposto(heads=7.5)["H"]
+    J = contrapposto(heads=7.5, weight=-1, tilt=5.0, sw=H0 * .68, hw=H0 * .52, head_tilt=-3.0)
+    Hp = _head_parts(X, L, body=False)
+    sw_, gpos = _fig_sword(J, L)
+    o = [_hf(J, Hp["back"]), sw_, _hf(J, Hp["nback"]), _hf(J, Hp["neck"])]
+    o.append(_fig_body(J, X, L, Hp["sk"]))
+    o.append(_hf(J, Hp["nfront"]))
+    o.append(_hf(J, Hp["face"]))
+    return "".join(o), 1.04
