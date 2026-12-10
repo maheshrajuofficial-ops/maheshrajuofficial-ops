@@ -30,3 +30,12 @@ briefs, reviews every render, integrates the work and commits it.
 cd unwept/art_src
 python3 build.py ../UNWEPT_Arc1_Ch1_Comic.html
 ```
+
+## Workflows
+
+The team runs as Claude Code workflows. The scripts are kept in `team/` so the
+same team can be run again for later chapters or new characters.
+
+| Script | What it runs |
+|---|---|
+| `team/cast_team.workflow.js` | For each group of characters: one artist per brief, then an art director who reviews and fixes. Pass the groups as `args.units`. |
