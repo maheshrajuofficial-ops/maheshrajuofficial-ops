@@ -183,3 +183,68 @@ amb_t=0, rim_w=3, key="#fff4e8"`. The chapter presets are in `cast/preview.py`
    * All expressions read at card size.
 4. Finish with: the files you wrote, the final preview PNG paths, and any known
    weaknesses, stated honestly.
+
+## 5. Appeal: make them likeable (user direction, highest priority)
+
+The user's verdict on the first redraw direction: "much much better" and "make it
+more likeable". Technical polish is not enough. A reader should like each person
+at first glance and know who they are from one image.
+
+* **One-line read.** Every character sheet must answer "who is this?" instantly:
+  silhouette, signature pose, signature prop and signature expression all say the
+  same thing. Each brief gives you the hook.
+* **Faces with life.**
+  * Eyes are generous: large iris, a clear catchlight, soft reflected light in
+    the lower iris.
+  * Cheeks are soft and jaws are clean. No gaunt hollows or carved eye-bags,
+    except where a brief asks for them.
+  * Skin is alive: a faint warm blush on the cheeks, nose and ear tips, even on
+    pale characters.
+* **Signature default expression.** When the caller gives no `eyes`/`mouth`/
+  `brow`, draw the character's own default (June's cheeky grin, Otto beaming,
+  Dorian's smirk, Wren's deadpan). Explicit keys always win.
+* **Poses with personality.** No one stands like a mannequin. Weight shift,
+  hands doing something characteristic, a tilt of the head.
+* **One endearing detail** per character that a fan would draw: a cowlick, a
+  bandaged finger, a crooked pin, a pencil in a bun.
+* **Villains are charismatic**, not ugly. Severin is serene and beautiful in a
+  frightening way; Dorian is the handsome bully you later forgive.
+* Never trade away the dark, elegant manhwa look for cuteness in the main art.
+  The cute register lives in the chibi.
+
+### Chibi contract (new, required for every human character)
+
+```python
+def chibi(variant=None, mood="default") -> str
+```
+
+* Chibi frame: origin (0,0) at feet center on the ground, total height about
+  200 units, about 2.3 heads tall, x within ±90. Sheet viewBox:
+  `-100 -215 200 230`.
+* Build it with the kit's chibi builder (see KIT.md) so all chibis match: thick
+  clean outline, big sparkly eyes, mitten hands, the main model's palette and
+  hair shape simplified to 5–8 big clumps.
+* It shows the character's funniest or sweetest self, with a prop (the brief
+  suggests one).
+
+### Family resemblance
+
+Jonah Reed, Lily Reed and Miriam Reed are one family: the same warm brown eyes
+and eye shape language. Wren's body is not Jonah's, but the deadpan is the same.
+
+## 6. Output size budget (hard rule)
+
+The book is one self-contained HTML file. Every model is embedded many times, so
+each call must stay small:
+
+| output | max `len(svg)` |
+|---|---|
+| `head(body=True)` | 90 KB |
+| `head(body=False)` | 60 KB |
+| `figure` | 160 KB |
+| `back_head` | 50 KB |
+| `chibi` | 30 KB |
+
+Use the kit's path output (few true bezier segments, 1-decimal numbers), never
+dense resampled polylines. Check with `python3 -c "import cast.<name> as m;
+print(len(m.head()), len(m.figure()[0]), len(m.chibi()))"` before you finish.

@@ -5,7 +5,7 @@ Every creature is built from closed bezier shapes with the same rendering recipe
   -> rim strip on the right edge (glow) -> ink outline -> hand-placed glints / seams / glows.
 Key light is upper-left, rim light on the viewer's right. All ids come from art.uid().
 """
-import math, random, re
+import functools, math, random, re
 from art import *
 
 INK = "#120c18"          # line colour (never pure black)
@@ -36,8 +36,8 @@ def _bb(d, sw=0):
 def _padf(inner, flt, box):
     p = 3 * _SIG[flt] + 3
     x0, y0, x1, y1 = box
-    return (f'<g filter="url(#{flt})"><rect x="{x0 - p:.1f}" y="{y0 - p:.1f}" width="{x1 - x0 + 2 * p:.1f}" '
-            f'height="{y1 - y0 + 2 * p:.1f}" fill="none"/>{inner}</g>')
+    return (f'<g filter="url(#{flt})"><rect x="{x0 - p:.0f}" y="{y0 - p:.0f}" width="{x1 - x0 + 2 * p + 1:.0f}" '
+            f'height="{y1 - y0 + 2 * p + 1:.0f}" fill="none"/>{inner}</g>')
 
 
 def P(d, fill="none", stroke=None, sw=None, op=None, flt=None, cap="round", extra=""):
@@ -61,7 +61,17 @@ def C(cx, cy, r, fill, op=None, flt=None, stroke=None, sw=None):
 
 
 def _n(v):
-    return f"{v:.1f}"
+    """compact 1-decimal number: 12.0 -> 12, 0.5 -> .5, -0.0 -> 0."""
+    s = f"{v:.1f}"
+    if s.endswith(".0"):
+        s = s[:-2]
+    if s == "-0":
+        return "0"
+    if s.startswith("0."):
+        return s[1:]
+    if s.startswith("-0."):
+        return "-" + s[2:]
+    return s
 
 
 def _mx(d):
@@ -133,25 +143,46 @@ def _strand(p0, p1, p2, p3, w0, w1=0.0, n=12, ease=1.0):
     return _ribbon(c, [w0 + (w1 - w0) * (i / (n - 1)) ** ease for i in range(n)])
 
 
-def _cres(d, dx, dy, col, op=None, flt=None, soft=None):
+def _ref(d):
+    """define path d once (in a <defs>) so it can be reused by <use>: returns (id, defs)."""
+    pid = uid("bp")
+    return pid, f'<defs><path id="{pid}" d="{d}"/></defs>'
+
+
+def _u(pid, fill="none", stroke=None, sw=None, op=None, extra=""):
+    """<use> of a path defined with _ref; mirrors art.P's attributes."""
+    s = f'<use href="#{pid}" fill="{fill}"'
+    if stroke:   # round caps and joins come from the wrapper <g> that every public call adds (_scoped)
+        s += f' stroke="{stroke}" stroke-width="{sw or 1}"'
+    if op is not None:
+        s += f' opacity="{op}"'
+    return s + (f" {extra}" if extra else "") + "/>"
+
+
+def _cres(d, dx, dy, col, op=None, flt=None, soft=None, ref=None):
     """crescent of shape d left over when a copy shifted by (dx,dy) is cut away.
-    (+,+) -> upper-left strip (specular); (-,-) -> lower-right strip (shadow); (-,0) -> right rim."""
+    (+,+) -> upper-left strip (specular); (-,-) -> lower-right strip (shadow); (-,0) -> right rim.
+    Pass ref (an id from _ref(d)) to reuse an already-defined path instead of repeating d."""
+    if ref is None:
+        ref, df = _ref(d)
+    else:
+        df = ""
     mid = uid("bm")
     sf = f' filter="url(#{soft})"' if soft else ""
-    m = (f'<defs><mask id="{mid}" maskUnits="userSpaceOnUse" x="-3000" y="-3000" width="6000" height="6000">'
-         f'<path d="{d}" fill="#fff"/><path d="{d}" fill="#000" transform="translate({_n(dx)},{_n(dy)})"{sf}/></mask></defs>')
-    a = f' opacity="{op}"' if op is not None else ""
-    body = f'<path d="{d}" fill="{col}" mask="url(#{mid})"{a}/>'
+    m = (f'<mask id="{mid}"><use href="#{ref}" fill="#fff"/>'
+         f'<use href="#{ref}" fill="#000" transform="translate({_n(dx)},{_n(dy)})"{sf}/></mask>')
+    body = _u(ref, col, op=op, extra=f'mask="url(#{mid})"')
     if flt:
         body = _padf(body, flt, _bb(d)) if flt in _SIG else f'<g filter="url(#{flt})">{body}</g>'
-    return m + body
+    return df + m + body
 
 
-def _clipg(d, inner, op=None, flt=None):
+def _clipg(d, inner, op=None, flt=None, ref=None):
     cid = uid("bc")
     a = f' opacity="{op}"' if op is not None else ""
     f = f' filter="url(#{flt})"' if flt else ""
-    return f'<defs><clipPath id="{cid}"><path d="{d}"/></clipPath></defs><g clip-path="url(#{cid})"{a}{f}>{inner}</g>'
+    shape = f'<use href="#{ref}"/>' if ref else f'<path d="{d}"/>'
+    return f'<clipPath id="{cid}">{shape}</clipPath><g clip-path="url(#{cid})"{a}{f}>{inner}</g>'
 
 
 def _outside(d, inner):
@@ -161,37 +192,66 @@ def _outside(d, inner):
             f'<g clip-path="url(#{cid})">{inner}</g>')
 
 
+_GC = None      # gradient cache of the public call in progress: identical gradients are defined once
+
+
+def _scoped(fn):
+    """give each public creature call its own gradient cache, so its output is self-contained."""
+    @functools.wraps(fn)
+    def wrap(*a, **k):
+        global _GC
+        old, _GC = _GC, {}
+        try:
+            return f'<g stroke-linecap="round" stroke-linejoin="round">{fn(*a, **k)}</g>'
+        finally:
+            _GC = old
+    return wrap
+
+
+def _grad(kind, stops, *geo):
+    key = (kind, tuple(stops), geo)
+    if _GC is not None and key in _GC:
+        return f"url(#{_GC[key]})", ""
+    gid = uid("bg" if kind == "l" else "br")
+    if _GC is not None:
+        _GC[key] = gid
+    st = [(o, c, a) for o, c, a in stops]
+    return f"url(#{gid})", (lin(gid, st, *geo) if kind == "l" else rad(gid, st, *geo))
+
+
 def _lg(stops, x1=0, y1=0, x2=0, y2=1):
-    gid = uid("bg")
-    return f"url(#{gid})", f"<defs>{lin(gid, [(o, c, a) for o, c, a in stops], x1, y1, x2, y2)}</defs>"
+    return _grad("l", stops, x1, y1, x2, y2)
 
 
 def _rg(stops, cx=.5, cy=.5, r=.5, fx=None, fy=None):
-    gid = uid("br")
-    return f"url(#{gid})", f"<defs>{rad(gid, [(o, c, a) for o, c, a in stops], cx, cy, r, fx, fy)}</defs>"
+    return _grad("r", stops, cx, cy, r, fx, fy)
 
 
 def _plate(d, base=OBS, hi=OBS_HI, shade=(-9, -7), spec=(2.6, 2.4), spec_op=.5, rim=None, rim_op=.9, rw=3.2,
            sw=2.2, ink=INK, deep=OBS_DK, shade_op=.8, extra=""):
     """glossy shaded plate: gradient fill, cel shadow, specular edge, rim strip, outline."""
     fill, gd = _lg([(0, hi, 1), (.28, mix(hi, base, .6), 1), (.55, base, 1), (1, mix(base, "#000000", .55), 1)], .1, 0, .8, 1)
-    out = gd + P(d, fill)
+    pid, df = _ref(d)
+    out = gd + df + _u(pid, fill)
     if shade:
-        out += _cres(d, shade[0], shade[1], deep, op=shade_op)
+        out += _cres(d, shade[0], shade[1], deep, op=shade_op, ref=pid)
     out += extra
     if spec:
-        out += _cres(d, spec[0], spec[1], SPEC, op=spec_op)
+        out += _cres(d, spec[0], spec[1], SPEC, op=spec_op, ref=pid)
     if rim:
-        out += _cres(d, -rw, 0, rim, op=rim_op, flt="glow")
+        out += _cres(d, -rw, 0, rim, op=rim_op, flt="glow", ref=pid)
     if sw:
-        out += P(d, stroke=ink, sw=sw)
+        out += _u(pid, stroke=ink, sw=sw)
     return out
 
 
 def _seam(d, col=VIO, w=1.7, op=1.0, halo=.5):
     """glowing seam line: soft halo plus bright core."""
-    out = P(d, stroke=col, sw=w * 4.5, op=round(halo * op, 2), flt="blur6") if halo else ""
-    return out + P(d, stroke=light(col, .55), sw=w, op=op, flt="glow")
+    pid, df = _ref(d)
+    out = df
+    if halo:
+        out += _padf(_u(pid, stroke=col, sw=w * 4.5, op=round(halo * op, 2)), "blur6", _bb(d, w * 4.5))
+    return out + _padf(_u(pid, stroke=light(col, .55), sw=w, op=op), "glow", _bb(d, w))
 
 
 def _glint(x, y, l, ang=-40, w=2.2, op=.85, col="#ffffff"):
@@ -210,6 +270,7 @@ def _limb(A, B, inner, L=None):
     return f'<g transform="translate({_n(A[0])},{_n(A[1])}) rotate({_n(ang)})">{inner}</g>'
 
 
+@_scoped
 def tendrils(x0, y0, x1, y1, n, length, col, seed=1, w=(10, 22), sway=40, op=1):
     """n hanging, tapering, S-curved tendrils whose roots are spread along (x0,y0)-(x1,y1)."""
     rnd = random.Random(seed)
@@ -228,6 +289,7 @@ def tendrils(x0, y0, x1, y1, n, length, col, seed=1, w=(10, 22), sway=40, op=1):
 
 # =================================================================== THE HUSH
 
+@_scoped
 def hush_mask(x, y, s=1, glow=True, crack=False):
     """smooth mouthless bone mask with two vertical violet eye-slits; centre (x,y), ~64 x 110 at s=1."""
     d = "M 0,-47 C 19,-47 32,-33 32,-8 C 32,17 22,40 0,63 C -22,40 -32,17 -32,-8 C -32,-33 -19,-47 0,-47 Z"
@@ -350,24 +412,26 @@ def _hush_mantle(seam):
     body = ("M -40,214 C -80,200 -120,198 -148,212 C -166,250 -172,300 -178,360 C -190,470 -202,580 -214,690"
             + hem + " C 202,580 190,470 178,360 C 172,300 166,250 148,212 C 120,198 80,200 40,214 Z")
     fill, gd = _lg([(0, "#09070f", 1), (.45, "#130e21", 1), (.8, "#1d1534", 1), (1, "#130e22", 1)])
-    out.append(gd + P(body, fill))
+    pid, df = _ref(body)
+    out.append(gd + df + _u(pid, fill))
     inner = ""
     # long soft folds fanning from the shoulders (lit ridge left, valley right)
     for x0, x1 in ((-122, -200), (-86, -136), (-44, -62), (44, 52), (86, 126), (122, 196)):
-        c = _bz((x0, 220), (x0 + (x1 - x0) * .3, 420), (x1 - 6, 600), (x1, 790), 14)
-        inner += P(_ribbon(c, [3 + 22 * math.sin(math.pi * i / 13) ** .7 for i in range(14)]), "#030207", op=.7)
-        c = _bz((x0 - 12, 240), (x0 - 12 + (x1 - x0) * .3, 430), (x1 - 18, 600), (x1 - 14, 760), 14)
-        inner += P(_ribbon(c, [1 + 6 * math.sin(math.pi * i / 13) for i in range(14)]), "#4a3a78", op=.3)
+        c = _bz((x0, 220), (x0 + (x1 - x0) * .3, 420), (x1 - 6, 600), (x1, 790), 9)
+        inner += P(_ribbon(c, [3 + 22 * math.sin(math.pi * i / 8) ** .7 for i in range(9)]), "#030207", op=.7)
+        c = _bz((x0 - 12, 240), (x0 - 12 + (x1 - x0) * .3, 430), (x1 - 18, 600), (x1 - 14, 760), 9)
+        inner += P(_ribbon(c, [1 + 6 * math.sin(math.pi * i / 8) for i in range(9)]), "#4a3a78", op=.3)
     # sheen and inner-edge shading along each tendril
     for c, ws in tips:
-        Lp, Rp = _edges(c[2:], [w * .5 for w in ws[2:]])
+        cc, ww = c[2::2] + [c[-1]], ws[2::2] + [ws[-1]]
+        Lp, Rp = _edges(cc, [w * .5 for w in ww])
         inner += P(_line([(x - 3, y) for x, y in Lp]), stroke="#5a4a8a", sw=1.4, op=.45)
-        inner += P(_ribbon([(x + ws[i + 2] * .22, y) for i, (x, y) in enumerate(c[2:])], [w * .35 * min(1, i / 3) for i, w in enumerate(ws[2:])]), "#040208", op=.6)
+        inner += P(_ribbon([(x + ww[i] * .22, y) for i, (x, y) in enumerate(cc)], [w * .35 * min(1, i / 1.5) for i, w in enumerate(ww)]), "#040208", op=.6)
     inner += E(0, 880, 190, 80, seam, op=.16, flt="blur14")
-    out.append(_clipg(body, inner))
-    out.append(_clipg("M 120,0 L 400,0 L 400,1000 L 120,1000 Z", _cres(body, -4, 0, seam, op=.7), flt="glow"))
-    out.append(_clipg("M -400,0 L -120,0 L -120,1000 L -400,1000 Z", _cres(body, 2.5, 2, "#6a5a9a", op=.4)))
-    out.append(P(body, stroke=INK, sw=2.4))
+    out.append(_clipg(body, inner, ref=pid))
+    out.append(_clipg("M 120,0 L 400,0 L 400,1000 L 120,1000 Z", _cres(body, -4, 0, seam, op=.7, ref=pid), flt="glow"))
+    out.append(_clipg("M -400,0 L -120,0 L -120,1000 L -400,1000 Z", _cres(body, 2.5, 2, "#6a5a9a", op=.4, ref=pid)))
+    out.append(_u(pid, stroke=INK, sw=2.4))
     # a few loose fraying wisps
     out.append(tendrils(-200, 760, 200, 760, 9, 150, "#0a0712", seed=9, w=(4, 8), sway=30, op=.85))
     return "".join(out)
@@ -657,6 +721,7 @@ def _hush_head(seam):
     return "".join(out)
 
 
+@_scoped
 def hush(seam=VIO, with_mist=True):
     """Full-body Hush, frame ~ x[-220,220] y[0,1000], feet at ~965."""
     out = []
@@ -717,16 +782,18 @@ def _spline(pts, k=6):
 def _flesh(d, base=FLESH, hi=FLESH_HI, rim=None, top_rim=True, sw=1.8, shade=(-8, -8), spec_op=.4, oil=True, extra=""):
     """oily, glossy wrack flesh: gradient, cel shadow, rim along the top edge, oil sheen."""
     fill, gd = _lg([(0, hi, 1), (.35, mix(hi, base, .55), 1), (.7, base, 1), (1, mix(base, "#000000", .5), 1)], .3, 0, .6, 1)
-    out = gd + P(d, fill)
-    out += _cres(d, shade[0], shade[1], FLESH_DK, op=.75)
+    pid, df = _ref(d)
+    out = gd + df + _u(pid, fill)
+    out += _cres(d, shade[0], shade[1], FLESH_DK, op=.75, ref=pid)
     out += extra
-    out += _cres(d, 2, 2.4, "#cbb8ff", op=spec_op)
+    if spec_op:
+        out += _cres(d, 2, 2.4, "#cbb8ff", op=spec_op, ref=pid)
     if oil:
-        out += _cres(d, 0, 4.5, OIL, op=.14)
+        out += _cres(d, 0, 4.5, OIL, op=.14, ref=pid)
     if rim:
-        out += _cres(d, 0, 3 if top_rim else 0, rim, op=.85, flt="glow") if top_rim else _cres(d, -3, 0, rim, op=.8, flt="glow")
+        out += (_cres(d, 0, 3, rim, op=.85, flt="glow", ref=pid) if top_rim else _cres(d, -3, 0, rim, op=.8, flt="glow", ref=pid))
     if sw:
-        out += P(d, stroke=INK, sw=sw)
+        out += _u(pid, stroke=INK, sw=sw)
     return out
 
 
@@ -773,130 +840,179 @@ def _mouth(x, y, s=1.0, ang=0, open_=.5, rim=VIO, glow=True):
     return G(g, x, y, s, rot=ang)
 
 
+@_scoped
 def murmur_skull(rim=VIO, jaw_open=6, mouths=True):
-    """eyeless elongated head facing -x; neck root near (-60,-110)."""
+    """eyeless hyena-like head facing -x, held low and forward as if sniffing; neck root near (-60,-110).
+    Heavy domed cranium, big round ears, a short blunt muzzle with a wet nose pad, a deep crushing jaw,
+    needle fangs, and two whispering mouths on the jaw."""
     out = []
-    # smoke mane trailing off the back of the skull
-    out.append(_wisps([(-72, -134), (-88, -140), (-60, -124)], seed=5, length=(22, 44), w=(8, 13), lean=(.1, .7), op=.7))
-    # lower jaw (drawn first, hinged under the cheek, drops by jaw_open)
-    jaw = "M -82,-92 C -108,-87 -148,-83 -178,-81 C -184,-80 -185,-75 -179,-74 C -150,-73 -116,-73 -92,-77 C -84,-80 -80,-86 -82,-92 Z"
-    j = _flesh(jaw, base="#0c0812", hi="#1e1628", rim=None, sw=1.6, shade=(-4, -5), spec_op=.12, oil=False)
-    j += P("M -170,-76 C -150,-75 -118,-75 -96,-78", stroke="#2a2036", sw=1)
-    lowt = "".join(f"M {x},-80 L {x + 1.6},{-86 - (i % 2) * 2} L {x + 3.4},-80 Z " for i, x in enumerate(range(-176, -150, 7)))
-    j = P(lowt, "#ddd3e6", stroke=INK, sw=.6) + j
-    # mouth interior with a faint glow (drawn behind the jaw and skull)
-    out.append(P("M -184,-84 C -150,-86 -110,-90 -84,-92 L -84,-74 C -120,-73 -160,-74 -184,-77 Z", "#07030c"))
-    out.append(E(-130, -82, 40, 5, rim, op=.35, flt="blur6"))
-    out.append(G(G(j, 80, 90), -80, -90, rot=-jaw_open * .75))
-    # skull: high domed cranium, long tapering snout, no eyes at all
-    sk = ("M -52,-106 C -50,-130 -66,-148 -94,-150 C -118,-151 -134,-140 -146,-126 C -158,-114 -176,-104 -190,-98 "
-          "C -198,-95 -200,-88 -196,-84 C -186,-82 -168,-83 -150,-84 C -126,-86 -96,-89 -72,-94 C -60,-97 -53,-101 -52,-106 Z")
-    extra = ""
-    # vestigial socket: skin stretched smooth over where an eye should be
-    extra += P("M -140,-122 C -130,-128 -116,-128 -106,-121 C -114,-117 -128,-115 -140,-122 Z", "#08050d", op=.55)
-    extra += P("M -138,-124 C -128,-131 -116,-130 -108,-124", stroke="#4a3a62", sw=1.2, op=.7)
-    # cheek plane and the hollow under the cranium
-    extra += P("M -66,-94 C -80,-90 -100,-86 -118,-84 C -104,-96 -84,-104 -60,-108 Z", "#05030a", op=.5)
-    # snout wrinkles (sniffing) and nostril slits
-    for i, x in enumerate((-170, -162, -154)):
-        extra += P(f"M {x},{-108 + i * 3} C {x - 3},{-103 + i * 2} {x - 2},{-98 + i * 2} {x + 2},{-94 + i * 2}", stroke="#2a2036", sw=1.2)
-    out.append(_flesh(sk, rim=rim, sw=2, shade=(-6, -9), extra=extra))
-    out.append(P("M -150,-85 C -128,-80 -104,-80 -84,-86 C -100,-77 -128,-75 -152,-79 Z", "#0e0914", stroke=INK, sw=1.2))
-    # needle overbite: upper teeth hanging past the lip line
-    upt = "".join(f"M {x},-85 Q {x + .3},{-85 + L * .6:.1f} {x + 1.4},{-85 + L} Q {x + 2.6 + L * .08:.1f},{-85 + L * .5:.1f} {x + 2.8 + L * .14:.1f},-85 Z "
-                  for x, L in ((-193, 15), (-186, 9), (-180.5, 12), (-174, 6.5), (-168.5, 10), (-162, 6), (-156.5, 8), (-151, 5)))
+    # smoke mane bristling off the back of the skull
+    out.append(_wisps([(-70, -152), (-82, -166), (-62, -134)], seed=5, length=(26, 50), w=(8, 13), lean=(.2, .9), op=.7))
+    # far ear, behind the skull
+    ear = "M -84,-156 C -80,-178 -84,-198 -96,-205 C -110,-212 -122,-200 -119,-182 C -117,-170 -110,-162 -102,-158 Z"
+    out.append(G(_flesh(ear, base="#07050b", hi="#191222", sw=1.8, shade=(-4, -4), spec_op=.15, oil=False), 15, 5))
+    # mouth interior with a faint glow
+    out.append(P("M -96,-98 C -130,-99 -170,-100 -196,-100 L -192,-78 C -160,-80 -124,-85 -96,-88 Z", "#07030c"))
+    out.append(E(-146, -90, 44, 6, rim, op=.35, flt="blur6"))
+    # lower jaw: deep and heavy, hinged far back under the ear; drops by jaw_open
+    jaw = ("M -92,-100 C -112,-98 -150,-97 -181,-96 C -193,-96 -198,-90 -196,-84 C -193,-75 -181,-70 -163,-70 "
+           "C -136,-70 -112,-74 -94,-80 C -82,-84 -80,-95 -92,-100 Z")
+    lowt = "".join(f"M {x},-92 Q {x + .3},{-92 - L * .6:.1f} {x + 1.3},{-92 - L} Q {x + 2.4 + L * .08:.1f},{-92 - L * .5:.1f} {x + 2.6 + L * .12:.1f},-92 Z "
+                   for x, L in ((-189, 6), (-184.5, 13), (-178, 6), (-172, 8), (-165, 5), (-158, 7), (-151, 5), (-144, 6), (-137, 4)))
+    j = P(lowt, "#ddd3e6", stroke=INK, sw=.6)
+    jx = P("M -190,-80 C -172,-73 -140,-73 -100,-80", stroke="#05030a", sw=1.6, op=.6)
+    jx += P("M -186,-90 C -160,-92 -130,-92 -100,-94", stroke="#2a2036", sw=1)
+    j += _flesh(jaw, base="#0e0a15", hi="#2a2038", rim=None, sw=1.8, shade=(-4, -6), spec_op=.25, oil=False, extra=jx)
+    j += _glint(-162, -77, 26, -3, 1.6, .45)
+    if mouths:     # whispering mouths along the jaw, below the lip line (never where eyes would be)
+        j += _mouth(-150, -80, .5, -2, .35, rim) + _mouth(-123, -82, .44, -6, .6, rim)
+    out.append(G(G(j, 92, 100), -92, -100, rot=-jaw_open * .9))
+    # strings of drool bridging the jaws
+    for x in (-166, -142, -118):
+        out.append(P(_strand((x, -98), (x - 1, -94), (x + 1, -90), (x, -86), 2.2, .8, 8), "#2a2036", op=.85))
+    # needle overbite: upper fangs hang past the lip (drawn under the skull so their roots are hidden)
+    upt = "".join(f"M {x},-102 Q {x + .3},{-102 + L * .6:.1f} {x + 1.4},{-102 + L} Q {x + 2.6 + L * .08:.1f},{-102 + L * .5:.1f} {x + 2.8 + L * .14:.1f},-102 Z "
+                  for x, L in ((-197, 9), (-192.5, 10), (-187.5, 22), (-180, 11), (-174, 14), (-167, 10), (-160.5, 13), (-153.5, 9),
+                               (-147, 11), (-140, 8), (-133.5, 9), (-127, 7)))
     out.append(P(upt, "#ece6f0", stroke=INK, sw=.7))
-    for x, y in ((-195, -91), (-186, -97)):
-        out.append(P(f"M {x},{y} C {x + 3},{y - 3} {x + 7},{y - 3} {x + 9},{y - 1} C {x + 6},{y} {x + 3},{y + 1} {x},{y} Z", "#050208"))
-    # oily highlights: long streak along the cranium, glints on the snout
-    out.append(_glint(-102, -144, 44, 2, 2.6, .8) + _glint(-164, -112, 26, 30, 1.8, .7) + _glint(-74, -134, 14, 40, 1.6, .5))
-    out.append(P("M -62,-134 C -80,-146 -110,-150 -134,-140", stroke=OIL, sw=1.2, op=.35))
-    if mouths:
-        # extra mouths low on the jowl, along the lip line (never up where eyes would be)
-        out.append(_mouth(-126, -94, .58, -3, .35, rim))
-        out.append(_mouth(-102, -96, .5, -8, .6, rim))
-    return "".join(out)
+    # skull: domed cranium with a crest, steep brow, short blunt muzzle; no eyes at all
+    sk = ("M -58,-104 C -54,-128 -60,-152 -80,-164 C -98,-175 -124,-175 -142,-164 C -154,-157 -162,-148 -170,-142 "
+          "C -180,-138 -192,-135 -199,-128 C -205,-121 -206,-109 -201,-101 C -197,-97 -188,-96 -178,-97 "
+          "C -152,-98 -122,-96 -96,-94 C -80,-93 -64,-96 -58,-104 Z")
+    ex = ""
+    # vestigial socket: skin stretched smooth over where an eye should be, under a heavy brow
+    ex += E(-146, -138, 16, 8, "#05030a", op=.5, flt="blur2", rot=-12)       # soft hollow, no lid, no slit
+    ex += P("M -166,-142 C -154,-153 -136,-155 -122,-148", stroke="#4a3a62", sw=1.6, op=.7)   # heavy brow ridge
+    ex += P("M -154,-134 C -150,-131 -145,-130 -140,-131 M -150,-129 C -146,-127 -142,-126 -138,-127", stroke="#2a2036", sw=.9, op=.6)
+    # zygomatic ridge, the hollow under it and the swollen jaw muscle
+    ex += P("M -150,-124 C -132,-129 -108,-129 -86,-122 C -98,-114 -124,-112 -150,-116 Z", "#05030a", op=.45)
+    ex += P("M -154,-127 C -132,-133 -106,-133 -84,-126", stroke="#4a3a62", sw=1.4, op=.6)
+    ex += P("M -126,-112 C -108,-117 -84,-114 -68,-104 C -78,-97 -96,-95 -118,-97 C -126,-101 -129,-107 -126,-112 Z", "#3a2c52", op=.35)
+    # sniffing wrinkles across the muzzle and a fold at the gape
+    for i, x in enumerate((-188, -181, -174)):
+        ex += P(f"M {x},{-133 + i * 1.5} C {x - 3},{-128 + i} {x - 2},{-122 + i} {x + 2},{-117 + i}", stroke="#2a2036", sw=1.3)
+    ex += P("M -112,-96 C -104,-101 -97,-103 -88,-100", stroke="#05030a", sw=1.5, op=.7)
+    ex += P("M -66,-122 C -72,-136 -74,-148 -80,-158", stroke="#05030a", sw=2, op=.5)
+    out.append(_flesh(sk, rim=rim, sw=2.2, shade=(-6, -9), extra=ex))
+    out.append(P("M -152,-99 C -128,-94 -104,-93 -86,-97 C -102,-90 -128,-89 -154,-94 Z", "#0e0914", op=.8))
+    # big wet nose pad on the blunt muzzle
+    nose = "M -206,-112 C -207,-122 -200,-129 -191,-128 C -186,-121 -187,-110 -193,-103 C -199,-101 -205,-105 -206,-112 Z"
+    out.append(P(nose, "#040207", stroke=INK, sw=1.4) + E(-198, -121, 3.4, 1.7, "#ffffff", op=.55)
+               + P("M -205,-109 C -202,-106 -199,-105 -195,-107", stroke="#3a2c52", sw=1.1))
+    # near ear: big, round, tilted back, a notch torn out of its rim
+    ear_n = "M -84,-156 C -80,-178 -84,-198 -94,-204 L -98,-198 L -102,-207 C -114,-209 -122,-198 -119,-182 C -117,-170 -110,-162 -102,-158 Z"
+    inner = P("M -90,-162 C -88,-178 -92,-194 -100,-198 C -108,-200 -114,-192 -112,-180 C -110,-170 -104,-164 -98,-162 Z", "#05030a", op=.85)
+    inner += P("M -96,-170 C -97,-180 -100,-188 -104,-191", stroke="#4a3a62", sw=1.1, op=.6)
+    out.append(_flesh(ear_n, rim=rim, top_rim=False, sw=2, shade=(-4, -5), spec_op=.45, oil=False, extra=inner))
+    # oily highlights: a long streak along the crest, glints on the brow and muzzle
+    out.append(_glint(-116, -168, 42, 3, 2.6, .8) + _glint(-189, -132, 16, 32, 1.8, .7) + _glint(-74, -146, 14, 60, 1.6, .5))
+    out.append(P("M -66,-152 C -88,-170 -120,-174 -148,-160", stroke=OIL, sw=1.2, op=.35))
+    # the whole head hangs low and forward from the neck root
+    return G(G("".join(out), 60, 110), -60, -110, rot=-18)
 
 
+@_scoped
 def murmur(s=1, facing=-1, chest=True, rim=VIO):
-    """hyena-like smoke beast in profile; origin at feet centre."""
-    out = []
+    """hyena-like smoke beast in profile: heavy high shoulders under a bristling smoke mane, a back that
+    slopes steeply down to small low hindquarters, thick jointed forelegs, crouched hind legs and the head
+    held low and forward, sniffing. Origin at feet centre; faces -x (facing=-1) or +x (facing=1)."""
     far, near = "#0a0710", FLESH
-    out.append(E(40, 0, 130, 7, "#000000", op=.55, flt="blur6"))
-    # far legs (darker, behind the body)
-    for pts, paw in (([(-8, -112, 34), (-16, -62, 20), (-20, -36, 14), (-18, -16, 9), (-20, -6, 8)], (-22, 0)),
-                     ([(128, -102, 42), (110, -60, 22), (134, -28, 10), (128, -6, 8)], (126, 0))):
-        c, ws = _spline(pts, 6)
-        out.append(_flesh(_ribbon(c, ws), base=far, hi="#1c1428", sw=1.5, shade=(-4, -4), spec_op=.2, oil=False))
-        out.append(_paw(*paw, far))
-    body = ("M -56,-128 C -48,-150 -30,-168 -6,-174 C 20,-178 50,-160 82,-140 C 102,-128 124,-118 140,-110 "
-            "C 152,-102 158,-86 152,-70 C 146,-58 132,-54 118,-58 C 104,-64 92,-76 76,-78 C 50,-74 24,-62 0,-56 "
-            "C -20,-52 -40,-54 -52,-64 C -62,-76 -70,-92 -74,-102 C -72,-114 -66,-124 -56,-128 Z")
-    legs, out = out, []
-    # smoke: ragged dark aura, a rising mane along the spine, a drooping smoke tail
-    out.append(G(P(body, "#0b0712", op=.85), 0, 0, flt="smoke2"))
-    back = [(-46, -152), (-28, -168), (-6, -176), (18, -172), (42, -160), (64, -148), (88, -134), (112, -122), (134, -112)]
-    out.append(_wisps(back, seed=7, length=(22, 52), w=(9, 16), lean=(.3, 1.0), op=.6))
-    tail = _strand((146, -106), (170, -104), (176, -80), (166, -54), 20, 0, 14, .9)
-    out.append(_flesh(tail, base="#0e0a16", sw=1.4, spec_op=.2, oil=False))
-    out.append(_wisps([(168, -60), (162, -80)], seed=8, length=(18, 34), w=(6, 10), lean=(-.2, .6), up=False, op=.7))
-    extra = ""
-    # starved ribs under the skin
-    for k in range(5):
-        x = 16 + k * 15
-        extra += P(f"M {x},{-166 + k * 6} C {x - 6},-136 {x - 6},-104 {x + 2},{-66 - k * 2}", stroke="#05030a", sw=3.2, op=.5)
-        extra += P(f"M {x - 3},{-164 + k * 6} C {x - 9},-134 {x - 9},-104 {x - 1},{-68 - k * 2}", stroke="#3a2c52", sw=1, op=.45)
-    # neck folds, shoulder blade and haunch masses
-    extra += P("M -58,-120 C -52,-108 -50,-96 -54,-80 M -46,-134 C -40,-120 -38,-106 -42,-90", stroke="#05030a", sw=2, op=.6)
-    extra += P("M -8,-168 C 6,-140 4,-100 -14,-60 C -28,-58 -40,-62 -48,-70 C -38,-104 -28,-140 -8,-168 Z", "#05030a", op=.35)
-    extra += P("M -12,-164 C -24,-136 -32,-104 -44,-74", stroke="#3a2c52", sw=1.4, op=.55)
-    extra += P("M 96,-136 C 124,-128 144,-108 142,-80 C 134,-94 118,-114 96,-136 Z", "#3a2c52", op=.35)
-    extra += P("M 92,-132 C 120,-124 140,-104 138,-76 C 130,-64 114,-62 100,-66", stroke="#05030a", sw=2.4, op=.7)
-    if chest:
-        # the Knot's light leaking out between the chest ribs: diffuse, never a hard disc
-        extra += E(-24, -104, 30, 34, rim, op=.4, flt="blur6")
-        extra += E(-22, -106, 9, 18, light(rim, .35), op=.5, flt="blur6")
-        for k in range(4):
-            extra += P(f"M {-44 + k * 10},-130 C {-48 + k * 10},-112 {-47 + k * 10},-92 {-40 + k * 10},-72", stroke="#06030b", sw=3.6, op=.85)
-    # near legs: long forelegs, crouched hind legs with a sharp hock
-    legs_near = []
-    for pts, paw in (([(-26, -112, 42), (-36, -70, 28), (-42, -40, 17), (-44, -16, 11), (-48, -6, 10)], (-50, 0)),
-                     ([(112, -106, 54), (92, -62, 28), (120, -28, 13), (114, -7, 10)], (112, 0))):
+    out = [E(40, 0, 140, 7, "#000000", op=.55, flt="blur6")]
+
+    def leg(pts, col, knobs=(), paw=None, paw_s=1.0, hi="#1c1428", rim_=None):
         c, ws = _spline(pts, 6)
         d = _ribbon(c, ws)
-        ex = P(_line([(x + 3, y) for x, y in c[3:-3]]), stroke="#3a2c52", sw=1.2, op=.5)
-        legs_near.append((d, ex, paw))
-    for d, ex, paw in legs_near:
-        legs.append(_flesh(d, rim=None, sw=1.7, shade=(-5, -3), extra=ex))
-        legs.append(_clipg(d, _cres(d, -2.6, 0, rim, op=.45)))
-        legs.append(_paw(*paw, near))
-    out.append(_flesh(body, rim=rim, sw=2, extra=extra))
-    out.append(P("M -34,-158 C -10,-176 24,-170 58,-152 C 82,-138 108,-124 130,-114", stroke="#ffffff", sw=2.2, op=.5))
-    out.append(P("M -30,-154 C -8,-171 22,-166 54,-149 C 78,-135 104,-121 124,-112", stroke=OIL, sw=1.3, op=.35))
-    out.append(_glint(10, -168, 30, 10, 2.4, .7) + _glint(132, -108, 16, 30, 1.8, .6))
-    # the whispering mouths along the flank
-    for x, y, sc, a, o in ((14, -114, .8, 8, .6), (38, -110, .72, 6, .3), (62, -104, .84, 4, .8), (86, -98, .68, 2, .45), (110, -92, .62, -4, .7)):
+        g = ""
+        for kx, ky, rx, ry in knobs:      # joint knobs bulging out behind the leg (elbow, wrist pad, hock)
+            g += E(kx, ky, rx, ry, col, stroke=INK, sw=1.4) + E(kx - rx * .25, ky - ry * .3, rx * .45, ry * .35, hi, op=.6)
+        ex = P(_line([(x + 3, y) for x, y in c[3:-3]]), stroke="#3a2c52", sw=1.2, op=.5) if col != far else ""
+        g += _flesh(d, base=col, hi=hi, rim=None, sw=1.7, shade=(-5, -3), spec_op=.35 if col != far else .15, oil=False, extra=ex)
+        if rim_:
+            g += _clipg(d, _cres(d, -2.6, 0, rim_, op=.45))
+        if paw:
+            g += G(_paw(0, 0, col), paw[0], paw[1], paw_s)
+        return g
+
+    # far legs (darker, behind the body)
+    out.append(leg([(2, -114, 38), (4, -84, 27), (1, -56, 20), (-2, -30, 15), (-7, -13, 14), (-13, -4, 13)], far,
+                   knobs=((14, -84, 9, 11), (5, -28, 5, 6)), paw=(-16, 0), paw_s=1.15))
+    out.append(leg([(108, -112, 34), (96, -86, 22), (88, -64, 13), (100, -44, 10), (112, -28, 8), (108, -12, 8), (104, -3, 7)], far,
+                   knobs=((115, -28, 4, 5),), paw=(100, 0), paw_s=.95))
+    # near legs: thick foreleg stepping forward, thinner crouched hind leg with a sharp hock
+    out.append(leg([(-28, -114, 44), (-30, -84, 31), (-34, -56, 22), (-38, -30, 16), (-44, -13, 15), (-50, -4, 14)], near,
+                   knobs=((-16, -84, 10, 13), (-28, -28, 6, 7)), paw=(-54, 0), paw_s=1.3, hi="#3a2c52", rim_=rim))
+    out.append(leg([(124, -112, 40), (112, -86, 26), (104, -64, 15), (116, -44, 11), (130, -28, 9), (126, -12, 8), (122, -3, 8)], near,
+                   knobs=((133, -28, 5, 6),), paw=(118, 0), paw_s=1.0, hi="#3a2c52", rim_=rim))
+    # short bushy tail hanging off the low rump
+    tail = _strand((150, -120), (168, -114), (176, -92), (170, -66), 20, 5, 14, .9)
+    out.append(_flesh(tail, base="#0e0a16", sw=1.4, spec_op=.2, oil=False))
+    out.append(_wisps([(170, -70), (166, -84)], seed=8, length=(18, 34), w=(6, 10), lean=(-.2, .6), up=False, op=.7))
+    # bristling mane: stiff smoke spikes from the back of the head over the withers, shortening down the back
+    rnd = random.Random(12)
+    top = [(-86, -162), (-72, -172), (-58, -180), (-44, -188), (-30, -196), (-16, -201), (-2, -205), (12, -206),
+           (26, -204), (40, -199), (54, -192), (68, -184), (82, -175), (96, -166)]
+    mane = ""
+    for i, (x, y) in enumerate(top):
+        t = i / (len(top) - 1)
+        L = (26 + 46 * math.sin(math.pi * min(1, t * 1.25)) ** .8) * rnd.uniform(.8, 1.15)
+        a = math.radians(-90 + 24 + 22 * t + rnd.uniform(-8, 8))
+        ex_, ey_ = x + math.cos(a) * L, y + 8 + math.sin(a) * L
+        d = _strand((x - 4, y + 10), (x + (ex_ - x) * .3, y + 2), (ex_ - 4, ey_ + L * .2), (ex_, ey_), rnd.uniform(11, 15), 0, 12, .8)
+        mane += _flesh(d, base="#120c1c", hi="#4a3a6e", rim=rim if i % 2 == 1 else None, top_rim=False, sw=1.3,
+                       shade=(-2, -2), spec_op=.4, oil=False)
+    out.append(mane)
+    out.append(_wisps(top[1::2], seed=7, length=(30, 60), w=(9, 16), lean=(.3, 1.0), op=.55))
+    # thick neck slung low from the shoulders into the back of the skull
+    neck = "M 8,-200 C -24,-202 -58,-186 -86,-166 C -104,-152 -106,-118 -98,-86 C -84,-76 -62,-78 -44,-92 C -36,-124 -16,-164 8,-200 Z"
+    nx = P("M -30,-188 C -56,-174 -76,-156 -86,-130", stroke="#3a2c52", sw=1.6, op=.6)
+    nx += P("M -52,-170 C -66,-150 -74,-126 -74,-100 M -34,-160 C -48,-140 -56,-118 -58,-94", stroke="#05030a", sw=2.2, op=.55)
+    out.append(_flesh(neck, rim=rim, sw=2, shade=(-6, -6), extra=nx))
+    # torso: towering shoulders, steep sloping back, small low rump, deep chest and a starved tuck-up
+    body = ("M -46,-146 C -36,-180 -14,-202 10,-206 C 44,-208 86,-174 124,-146 C 140,-134 156,-126 160,-110 "
+            "C 164,-94 154,-82 140,-82 C 126,-82 114,-90 102,-92 C 76,-94 46,-88 20,-84 "
+            "C -2,-80 -26,-82 -42,-94 C -54,-108 -54,-128 -46,-146 Z")
+    out.append(G(P(body, "#0b0712", op=.85), 0, 0, flt="smoke2"))
+    ex = ""
+    # shoulder blade and the heavy muscle in front of it
+    ex += P("M 20,-200 C 34,-166 30,-126 10,-96 C -4,-92 -18,-94 -30,-100 C -14,-130 0,-168 20,-200 Z", "#05030a", op=.35)
+    ex += P("M 16,-198 C 2,-166 -10,-130 -26,-102", stroke="#3a2c52", sw=1.4, op=.55)
+    # starved ribs behind the shoulder
+    for k in range(4):
+        x = 36 + k * 15
+        ex += P(f"M {x},{-178 + k * 9} C {x - 6},-150 {x - 6},-118 {x + 2},{-90 - k}", stroke="#05030a", sw=3, op=.5)
+        ex += P(f"M {x - 3},{-176 + k * 9} C {x - 9},-148 {x - 9},-118 {x - 1},{-92 - k}", stroke="#3a2c52", sw=1, op=.45)
+    # small haunch, and smoky blotches like a hyena's spots
+    ex += P("M 104,-150 C 130,-136 150,-118 148,-92 C 138,-110 124,-128 104,-150 Z", "#3a2c52", op=.35)
+    ex += P("M 100,-146 C 126,-132 146,-112 144,-86 C 136,-80 120,-82 108,-88", stroke="#05030a", sw=2.4, op=.7)
+    for x, y, r in ((6, -150, 7), (28, -128, 6), (58, -150, 5.5), (84, -130, 5), (-18, -126, 6), (112, -114, 4.5), (46, -104, 5)):
+        ex += E(x, y, r * 1.3, r, "#05030a", op=.35, flt="blur2")
+    if chest:     # the Knot's light leaking out between the chest ribs: diffuse, never a hard disc
+        ex += E(-22, -118, 26, 30, rim, op=.4, flt="blur6")
+        ex += E(-20, -120, 8, 16, light(rim, .35), op=.5, flt="blur6")
+        for k in range(3):    # ribs curving down and back around the glow, like a cage seen through skin
+            ex += P(f"M {-44 + k * 8},{-150 + k * 4} C {-30 + k * 10},{-136 + k * 2} {-16 + k * 12},{-116 + k * 2} {-10 + k * 14},{-94}",
+                    stroke="#06030b", sw=3, op=.8)
+    out.append(_flesh(body, rim=rim, sw=2.2, extra=ex))
+    out.append(P("M -30,-184 C -10,-204 22,-206 52,-188 C 78,-172 104,-154 132,-136", stroke="#ffffff", sw=2.2, op=.5))
+    out.append(P("M -26,-180 C -6,-200 20,-202 48,-185 C 74,-169 100,-151 126,-134", stroke=OIL, sw=1.3, op=.35))
+    out.append(_glint(6, -196, 30, 10, 2.4, .7) + _glint(136, -130, 16, 40, 1.8, .6) + _glint(-38, -132, 22, -80, 1.8, .5))
+    # the whispering mouths along the flank, following the slope of the back
+    for x, y, sc, a, o in ((22, -140, .8, 14, .6), (46, -132, .74, 12, .3), (70, -124, .82, 10, .8), (94, -116, .68, 8, .45), (116, -108, .6, 4, .7)):
         out.append(_mouth(x, y, sc, a, o, rim))
-    # neck: thick, slung low from the shoulders into the back of the skull (drawn under the lifted torso)
-    neck = ("M -4,-176 C -30,-176 -54,-160 -66,-140 C -74,-128 -80,-112 -84,-96 C -74,-90 -62,-84 -50,-78 "
-            "C -40,-96 -26,-118 -8,-128 Z")
-    nx = P("M -30,-168 C -50,-156 -62,-138 -70,-118", stroke="#3a2c52", sw=1.6, op=.6)
-    nx += P("M -44,-150 C -54,-136 -60,-120 -62,-100 M -28,-150 C -40,-134 -48,-116 -52,-94", stroke="#05030a", sw=2.2, op=.55)
-    nk = _wisps([(-24, -176), (-44, -166), (-60, -150)], seed=11, length=(20, 44), w=(9, 14), lean=(.2, .8), op=.6)
-    nk += _flesh(neck, rim=rim, sw=2, shade=(-6, -6), extra=nx)
-    out = legs + [nk, G("".join(out), 0, -14)]
-    out.append(_wisps([(-40, -22), (120, -30), (-18, -20)], seed=9, length=(14, 26), w=(5, 8), lean=(.3, 1.0), up=False, op=.6))
-    out.append(murmur_skull(rim))
-    out.append(particles(-150, -220, 300, 90, n=14, color="#c9a5ff", rmax=1.8, seed=3, op=.7))
+    out.append(_wisps([(-40, -22), (120, -30), (-10, -20)], seed=9, length=(14, 26), w=(5, 8), lean=(.3, 1.0), up=False, op=.6))
+    out.append(G(G(murmur_skull(rim), 60, 110, .9), -60, -110))     # head a touch smaller on the body
+    out.append(particles(-150, -240, 320, 110, n=14, color="#c9a5ff", rmax=1.8, seed=3, op=.7))
     return G("".join(out), 0, 0, s, sx=-facing * s)
 
 
 def _paw(x, y, col):
-    """small clawed paw facing -x, sole on y."""
-    d = f"M {x + 8},{y - 12} C {x + 10},{y - 4} {x + 8},{y} {x + 2},{y} L {x - 12},{y} C {x - 16},{y - 2} {x - 14},{y - 8} {x - 6},{y - 12} Z"
+    """clawed paw facing -x, sole on y: knuckled toes and hooked claws."""
+    d = f"M {x + 9},{y - 13} C {x + 11},{y - 4} {x + 8},{y} {x + 2},{y} L {x - 12},{y} C {x - 17},{y - 2} {x - 15},{y - 9} {x - 7},{y - 13} Z"
     out = P(d, col, stroke=INK, sw=1.4)
+    out += P(f"M {x - 4},{y - 1} C {x - 4},{y - 5} {x - 3},{y - 8} {x - 1},{y - 10} M {x + 2},{y - 1} C {x + 2},{y - 5} {x + 3},{y - 8} {x + 5},{y - 11}",
+             stroke="#05030a", sw=1, op=.7)
     for k in range(3):
-        cx_ = x - 10 + k * 4
+        cx_ = x - 10 + k * 4.5
         out += P(f"M {cx_},{y - 3} C {cx_ - 4},{y - 2} {cx_ - 7},{y} {cx_ - 8},{y + 1} C {cx_ - 5},{y + 1} {cx_ - 2},{y} {cx_ + 1},{y - 1} Z", "#d8cfe0", stroke=INK, sw=.6)
     return out
 
@@ -932,6 +1048,7 @@ def _wail_mask(glow=VIO):
     return g
 
 
+@_scoped
 def wail(s=1):
     """heron-necked horse with a white screaming mask; origin feet centre, faces left."""
     out = []
@@ -977,14 +1094,17 @@ def wail(s=1):
     nx = P(_line([(x + 4, y) for x, y in c[3:-2]]), stroke="#3a2c52", sw=1.4, op=.55)
     nx += "".join(P(f"M {x - 8:.0f},{y:.0f} C {x - 3:.0f},{y + 3:.0f} {x + 3:.0f},{y + 3:.0f} {x + 8:.0f},{y:.0f}", stroke="#05030a", sw=1.4, op=.5)
                   for x, y in c[6:-3:3])
-    out.append(_flesh(neck, base=near, sw=2, rim=VIO, top_rim=False, extra=nx))
+    nx += _clipg(neck, E(-100, -420, 12, 60, "#4a3a6e", op=.45, flt="blur6"))          # lit front of the throat
+    out.append(_flesh(neck, base=near, hi="#5a4a80", sw=2, rim=VIO, top_rim=False, extra=nx))
+    out.append(_clipg(neck, _cres(neck, -5, 0, light(VIO, .25), op=.85, flt="glow")))   # strong rim down the back of the neck
+    out.append(_glint(-98, -380, 40, -84, 2.2, .7) + _glint(-90, -470, 22, -60, 1.8, .6))
     extra = ""
     for k in range(6):   # starved ribs
         x = -34 + k * 14
         yb = -226 - k * 6
         extra += P(f"M {x},-340 C {x - 8},-310 {x - 8},-270 {x + 2},{yb}", stroke="#05030a", sw=3, op=.5)
         extra += P(f"M {x - 3},-338 C {x - 11},-308 {x - 11},-270 {x - 1},{yb - 2}", stroke="#3a2c52", sw=1, op=.5)
-    extra += E(-56, -286, 26, 22, VIO, op=.35, flt="blur6")
+    extra += _clipg(body, E(-62, -278, 30, 36, "#5a4a80", op=.6, flt="blur6") + E(-56, -286, 26, 22, VIO, op=.3, flt="blur6"))   # lighter chest
     extra += P("M 60,-328 C 94,-322 114,-304 112,-276 C 102,-294 86,-310 60,-328 Z", "#3a2c52", op=.4)
     extra += P("M 64,-268 C 56,-290 60,-312 74,-326", stroke="#05030a", sw=2.4, op=.6)   # hip bone
     extra += P("M -70,-330 C -60,-310 -58,-284 -66,-256", stroke="#05030a", sw=2.4, op=.6)
@@ -992,8 +1112,10 @@ def wail(s=1):
     out.append(stilt((-58, -240), (-30, -170), (-60, -112), near, lifted=True, w=(24, 10, 6)))
     out.append(stilt((78, -284), (96, -130), (70, -4), near, w=(28, 10, 6)))
     out.append("".join(E(x, y, 4.5, 5, "#1a1424", stroke=INK, sw=1.1) for x, y in ((-40, -348), (-24, -349), (-8, -345), (8, -341), (24, -337), (40, -334))))   # vertebral knobs, half sunk
-    out.append(_flesh(body, base=near, sw=2, rim=VIO, extra=extra))
-    out.append(P("M -72,-334 C -44,-352 10,-344 52,-334 C 80,-330 98,-330 108,-318", stroke="#ffffff", sw=2, op=.45))
+    out.append(_flesh(body, base=near, hi="#5e4c86", sw=2, rim=VIO, extra=extra))
+    out.append(_clipg(body, _cres(body, -5, 3, light(VIO, .25), op=.8, flt="glow")))     # rim along the back and rump
+    out.append(P("M -72,-334 C -44,-352 10,-344 52,-334 C 80,-330 98,-330 108,-318", stroke="#ffffff", sw=2, op=.55))
+    out.append(_glint(-64, -326, 34, -24, 2.8, .85) + _glint(-84, -270, 30, -80, 2.2, .6) + _glint(96, -306, 22, 40, 2, .5))
     # back plumes: long thin fronds laid along the spine, draping back and down over the flank
     for k in range(6):
         x0, y0 = -30 + k * 16, -338 + k * 1.5
@@ -1001,7 +1123,7 @@ def wail(s=1):
         c = _bz((x0, y0), (x0 + 70, y0 - 12), (x0 + 120 - k * 6, y0 + 20), (x0 + 136 - k * 10 + rnd.uniform(-8, 8), y0 + L * .75), 18)
         wmax = rnd.uniform(7, 9)
         d = _ribbon(c, [wmax * min(1, i / 4) * (1 - i / 17) ** .9 for i in range(18)])
-        out.append(_flesh(d, base="#0f0a17", hi="#3a2c56", sw=1.1, shade=(-2, -2), spec_op=.55, oil=False))
+        out.append(_flesh(d, base="#0f0a17", hi="#4a3a6e", rim=VIO if k % 2 else None, sw=1.1, shade=(-2, -2), spec_op=.6, oil=False))
     out.append(_wisps([(20, -250), (60, -256), (110, -190), (126, -164)], seed=15, length=(18, 36), w=(6, 10), lean=(.4, 1.0), up=False, op=.55))
     out.append(_wisps([(-96, -380), (-80, -440), (-90, -480)], seed=16, length=(16, 30), w=(6, 9), lean=(.6, 1.2), op=.5))
     # head: dark skull behind the mask with two long nape plumes streaming back
@@ -1094,6 +1216,7 @@ def _ribcage(cx, cy):
     return "".join(out)
 
 
+@_scoped
 def dirge(s=1):
     """hulking sludge giant with a cage-ribcage; origin feet centre."""
     out = []
@@ -1183,7 +1306,8 @@ THREAD = "#a8343a"
 def _water(d, base=WATER, hi=WATER_HI, sw=2, rim=VIO, extra="", streaks=None):
     """black water: cool sheen, vertical flow streaks, rim on the right."""
     fill, gd = _lg([(0, hi, 1), (.3, mix(hi, base, .6), 1), (.65, base, 1), (1, "#04030a", 1)], .2, 0, .7, 1)
-    out = gd + P(d, fill)
+    pid, df = _ref(d)
+    out = gd + df + _u(pid, fill)
     inner = extra
     if streaks:
         rnd = random.Random(streaks[0])
@@ -1194,16 +1318,17 @@ def _water(d, base=WATER, hi=WATER_HI, sw=2, rim=VIO, extra="", streaks=None):
             L = rnd.uniform(80, 260)
             inner += P(f"M {x:.1f},{ya:.1f} C {x + rnd.uniform(-6, 6):.1f},{ya + L * .4:.1f} {x + rnd.uniform(-8, 8):.1f},{ya + L * .7:.1f} {x + rnd.uniform(-6, 6):.1f},{ya + L:.1f}",
                        stroke="#8aa0d8" if rnd.random() < .5 else "#02010a", sw=rnd.uniform(1, 2.4), op=round(rnd.uniform(.2, .45), 2))
-    out += _clipg(d, inner)
-    out += _cres(d, -8, -6, "#02010a", op=.7)
-    out += _cres(d, 2.2, 2.4, "#c8d4ff", op=.35)
+    out += _clipg(d, inner, ref=pid)
+    out += _cres(d, -8, -6, "#02010a", op=.7, ref=pid)
+    out += _cres(d, 2.2, 2.4, "#c8d4ff", op=.35, ref=pid)
     if rim:
-        out += _cres(d, -3, 0, rim, op=.75, flt="glow")
+        out += _cres(d, -3, 0, rim, op=.75, flt="glow", ref=pid)
     if sw:
-        out += P(d, stroke=INK, sw=sw)
+        out += _u(pid, stroke=INK, sw=sw)
     return out
 
 
+@_scoped
 def lament(s=1):
     """towering veiled weeping figure of black water; origin feet centre."""
     out = []
@@ -1292,83 +1417,175 @@ def lament(s=1):
     return G("".join(out), 0, 0, s)
 
 
-def _puff(cx, cy, r, n, seed, spike=0.0, jitter=.12):
-    """scalloped cloud outline: n bumps around a circle (flatter bottom)."""
+def _fluff(cx, cy, rx, ry, n, seed, bump=.18, jitter=.05, belly=.92):
+    """fluffy scalloped outline: n soft bumps around an ellipse, the belly a little flatter."""
     rnd = random.Random(seed)
     pts = []
     for i in range(n):
         a = -math.pi / 2 + i * math.tau / n
-        rr = r * (1 + rnd.uniform(-jitter, jitter))
-        if math.sin(a) > .55:       # flatter belly
-            rr *= .9
-        pts.append((cx + math.cos(a) * rr, cy + math.sin(a) * rr * .94))
+        j = 1 + rnd.uniform(-jitter, jitter)
+        k = belly if math.sin(a) > .6 else 1
+        pts.append((cx + math.cos(a) * rx * j, cy + math.sin(a) * ry * j * k))
     d = f"M {_n(pts[0][0])},{_n(pts[0][1])}"
+    r = (rx + ry) / 2
     for i in range(n):
         p, q = pts[i], pts[(i + 1) % n]
         mx_, my_ = (p[0] + q[0]) / 2, (p[1] + q[1]) / 2
         ox, oy = mx_ - cx, my_ - cy
         l = math.hypot(ox, oy) or 1
-        bulge = r * (.22 + spike)
-        d += f" Q {_n(mx_ + ox / l * bulge)},{_n(my_ + oy / l * bulge)} {_n(q[0])},{_n(q[1])}"
+        bl = r * bump * rnd.uniform(.8, 1.2)
+        d += f" Q {_n(mx_ + ox / l * bl)},{_n(my_ + oy / l * bl)} {_n(q[0])},{_n(q[1])}"
     return d + " Z"
 
 
-def crumb(s=1, scared=False):
-    """palm-sized puff of black mist: two white dot eyes, four stubby legs; scared = shivering, eyes wide."""
+CRUMB = "#1d1529"         # Crumb's mist
+CRUMB_HI = "#5a4884"
+BLUSH = "#ff8ab4"
+
+
+def _crumb_eye(x, y, rx, ry, look=(0, 0)):
+    """big glossy eye: pale lavender-white marble with a deeper lower half and two crisp catchlights."""
+    fill, gd = _rg([(0, "#ffffff", 1), (.5, "#ece6ff", 1), (.85, "#b7a2f2", 1), (1, "#9278dc", 1)], .42, .3, .75)
+    g = E(x, y, rx + 1.8, ry + 1.8, "#ffffff", op=.3, flt="blur2")
+    g += gd + E(x, y, rx, ry, fill, stroke=INK, sw=.9)
+    g += E(x + look[0] * .6, y + ry * .45, rx * .62, ry * .26, "#8a6ee0", op=.35)
+    g += E(x - rx * .34 + look[0], y - ry * .38 + look[1], rx * .36, ry * .3, "#ffffff")
+    g += C(x + rx * .36 + look[0] * .5, y + ry * .3, max(.5, rx * .13), "#ffffff")
+    return g
+
+
+def _sparkle(x, y, r, col="#ffffff", op=.9):
+    """tiny four-point twinkle."""
+    q = r * .22
+    return P(f"M {x},{y - r} Q {x + q},{y - q} {x + r},{y} Q {x + q},{y + q} {x},{y + r} Q {x - q},{y + q} {x - r},{y} Q {x - q},{y - q} {x},{y - r} Z", col, op=op)
+
+
+@_scoped
+def crumb(s=1, scared=False, mood=None):
+    """Crumb, the series mascot: a palm-sized puff of black mist, round and fluffy, with big glossy white
+    eyes, a hint of blush, stubby paws and a tiny tail-wisp. Origin at the feet centre; fits about
+    x +-36, y -52..+3 at s=1 and reads at s=0.5.
+    scared=True: cowering, bristling, wide eyes with tiny pupils, shivering ("mip"). It wins over mood.
+    mood: None, "happy" (closed-arc eyes, open smile, sparkles), "sleepy" (lidded eyes, slumped, a tiny z),
+    "curious" (head tilted, one eye bigger, tuft curled like a question mark)."""
+    if scared:
+        mood = "scared"
     out = []
-    cy = -27
-    out.append(E(0, 1, 22, 3.6, "#000000", op=.55, flt="blur2"))
-    # stubby plush legs with round paws and toe notches; the back pair sits higher (further away) and darker
-    leg = "M -3,-11 C -3.4,-6 -4.1,-3.2 -4.1,-1.6 C -4.1,.7 -2.2,1.5 0,1.5 C 2.2,1.5 4.1,.7 4.1,-1.6 C 4.1,-3.2 3.4,-6 3,-11 Z"
-    spread = 1.2 if scared else 1
-    for x, y, rot, col, rim in ((-13.5, -3, 9, "#0b0812", .35), (13.5, -3, -9, "#0b0812", .45),
-                                (-6.5, -.4, 3, "#1c1527", .55), (6.5, -.4, -3, "#1c1527", .8)):
-        g = P(leg, col) + _cres(leg, -1.2, 0, VIO, op=rim) + P(leg, stroke=INK, sw=1.1)
-        g += P("M -1.4,1.3 L -1.4,-.3 M 1.4,1.3 L 1.4,-.3", stroke=INK, sw=.7)
-        out.append(G(g, x * spread, y, 1, rot=(rot * 1.6 if scared else rot)))
-    shiver = (lambda g: G(g, -1.6, 0, op=.35) + G(g, 1.6, 0, op=.35)) if scared else (lambda g: "")
-    body = _puff(0, cy, 21 if not scared else 22.5, 9 if not scared else 13, seed=6, spike=0 if not scared else .1, jitter=.08 if not scared else .16)
-    # soft smoky aura and a few drifting puffs around the edge
-    out.append(shiver(P(body, "#1c1428")))
-    out.append(P(body, "#1a1226", op=.75, flt="blur2"))
+    # body proportions per mood: cowering and slumping squash the ball
+    cy, rx, ry = {"scared": (-23, 24, 19.5), "sleepy": (-22.5, 24.5, 19.5), "happy": (-25, 23.5, 21)}.get(mood, (-25, 23, 21.5))
+    out.append(E(0, 1, 24, 3.6, "#000000", op=.55, flt="blur2"))
+    # tiny tail-wisp curling up behind the body (viewer right)
+    tail = _strand((13, -9), (23, -7), (29, -13), (27, -20), 7.5, 2.6, 12, .9)
+    out.append(C(27, -21, 3.6, "#241a34", op=.5, flt="blur2") + P(tail, CRUMB, stroke=INK, sw=1.1)
+               + P("M 27.4,-21 C 25,-23.4 22.4,-22 23.4,-19.6", stroke=INK, sw=1.1) + P("M 21,-10.4 C 24,-10.6 26,-12.6 26.6,-15", stroke=CRUMB_HI, sw=.9, op=.6))
+    # back paws peeking out, darker and higher (further away)
+    paw = "M -4.3,-5 C -4.9,-1.2 -2.8,1.6 0,1.6 C 2.8,1.6 4.9,-1.2 4.3,-5 Z"
+    tuck = .8 if mood == "scared" else 1
+    for x in (-15.5, 15.5):
+        out.append(G(P(paw, "#0c0812", stroke=INK, sw=1), x * tuck, -2.6))
+    # the body group (tilted for "curious")
+    b = []
+    bristle = mood == "scared"
+    body = _fluff(0, cy, rx, ry, 20 if bristle else 15, seed=6, bump=.26 if bristle else .17, jitter=.12 if bristle else .045)
+    if bristle:   # shiver ghosts
+        b.append(G(P(body, CRUMB), -1.8, 0, op=.3) + G(P(body, CRUMB), 1.8, 0, op=.3))
+    # the tuft on top: a fluffy cowlick growing from behind the crown (pinned flat, hidden, when scared)
+    top = cy - ry
+    if mood != "scared":
+        t_ = top - 2.5
+        tuft = (f"M -7,{t_ + 4} C -8,{t_ - 2} -3,{t_ - 4} -1,{t_ - 1} C 0,{t_ - 7} 7,{t_ - 7} 6,{t_} "
+                f"C 9,{t_ - 1} 10,{t_ + 3} 8,{t_ + 6} Z")
+        b.append(P(tuft, "#2a203c", stroke=INK, sw=1.1) + P(f"M -4,{t_ + 2} C -3,{t_} -1,{t_ - .5} 0,{t_ + 1}", stroke=CRUMB_HI, sw=.9, op=.8))
+    # soft fluff halo and a few loose wisps of mist around the edge
+    b.append(P(body, "#1a1226", op=.75, flt="blur2"))
     rnd = random.Random(8)
     for k in range(6):
-        a = math.radians(-165 + k * 30 + rnd.uniform(-6, 6))
-        r = 19 + rnd.uniform(0, 2)
-        out.append(C(math.cos(a) * r, cy + math.sin(a) * r, rnd.uniform(5, 7), "#21182f", op=.5, flt="blur2"))
-    fill, gd = _rg([(0, "#4a3a66", 1), (.35, "#241a34", 1), (.8, "#120c1a", 1), (1, "#0b0711", 1)], .36, .3, .7)
-    inner = E(8, cy + 12, 20, 12, "#05030a", op=.55, flt="blur2")
-    inner += E(-8, cy - 10, 9, 6, "#8a74c0", op=.35, flt="blur2")
-    out.append(gd + P(body, fill) + _clipg(body, inner))
-    out.append(_cres(body, -2.2, 0, VIO, op=.75, flt="glow"))
-    out.append(P(body, stroke=INK, sw=1.5))
-    # a fluffy tuft on top, with a couple of tiny smoke puffs drifting off it
-    tuft = f"M -7,{cy - 17} C -8,{cy - 23} -3,{cy - 25} -1,{cy - 22} C 0,{cy - 28} 7,{cy - 28} 6,{cy - 21} C 9,{cy - 22} 10,{cy - 18} 8,{cy - 15} Z"
-    out.append(P(tuft, "#1d1529", stroke=INK, sw=1.1))
-    out.append(P(f"M -4,{cy - 19} C -3,{cy - 21} -1,{cy - 21.5} 0,{cy - 20}", stroke="#5a4a80", sw=.9, op=.8))
-    for px, py, pr, po in ((4, cy - 33, 2.6, .55), (8, cy - 38, 1.7, .4), (10.5, cy - 42, 1.1, .3)):
-        out.append(C(px, py, pr, "#3a2c52", op=po, flt="blur2") + C(px, py, pr * .6, "#4a3a66", op=po))
-    out.append(_glint(-10, cy - 12, 8, -35, 2, .7))
-    if scared:
+        a = math.radians(-160 + k * 28 + rnd.uniform(-6, 6))
+        r = (rx + ry) / 2 - 1
+        b.append(C(math.cos(a) * r, cy + math.sin(a) * r, rnd.uniform(4.5, 6.5), "#241a34", op=.45, flt="blur2"))
+    pid, df = _ref(body)
+    fill, gd = _rg([(0, "#6a58a0", 1), (.3, "#33264a", 1), (.75, "#170f22", 1), (1, "#0c0812", 1)], .36, .28, .72)
+    inner = E(7, cy + 13, 20, 11, "#05030a", op=.5, flt="blur2") + E(-8, cy - 10, 10, 7, "#9a86d0", op=.3, flt="blur2")
+    # fur: short tapered tufts just inside the edge, light on the lit upper left, dark lower right
+    for k in range(6):     # a few soft lit fluff curls along the upper-left edge
+        a = math.radians(-200 + k * 22 + rnd.uniform(-4, 4))
+        x0, y0 = math.cos(a) * (rx - 4), cy + math.sin(a) * (ry - 4)
+        tx, ty = -math.sin(a), math.cos(a)
+        f = _strand((x0 - tx * 2, y0 - ty * 2), (x0, y0), (x0 + tx * 1.2 + math.cos(a), y0 + ty * 1.2 + math.sin(a)),
+                    (x0 + tx * 2.4 + math.cos(a) * 2, y0 + ty * 2.4 + math.sin(a) * 2), 1.5, 0, 8)
+        inner += P(f, "#8a78c0", op=.35)
+    b.append(df + gd + _u(pid, fill) + _clipg(body, inner, ref=pid))
+    b.append(_cres(body, -2.2, 0, VIO, op=.75, flt="glow", ref=pid))
+    b.append(_u(pid, stroke=INK, sw=1.6))
+    b.append(_glint(-11, cy - 11, 9, -38, 2.2, .75))
+    # face: eyes sit low on the ball, blush under them
+    ey = cy + 1.5
+    blush_op = {"happy": .6, "scared": 0, "sleepy": .4}.get(mood, .45)
+    if blush_op:
         for sx in (-1, 1):
-            out.append(E(sx * 8.5, cy - 1, 6.2, 7.4, "#ffffff", op=.35, flt="blur2"))
-            out.append(E(sx * 8.5, cy - 1, 5.4, 6.6, "#ffffff", stroke=INK, sw=.8))
-            out.append(C(sx * 8.5 + sx * .4, cy, 1.4, "#120c18"))
-            out.append(C(sx * 8.5 - 1.8, cy - 3.2, .9, "#ffffff"))
-        # shiver marks and a bead of sweat
+            b.append(E(sx * 15.6, ey + 7.4, 4.6, 2.6, BLUSH, op=blush_op, flt="blur2"))
+            b.append(P(f"M {sx * 14 - 1.2},{ey + 6.4} L {sx * 14 - 2.2},{ey + 8.4} M {sx * 16.6 - 1.2},{ey + 6.4} L {sx * 16.6 - 2.2},{ey + 8.4}",
+                       stroke="#ffc2d8", sw=.7, op=round(blush_op * .9, 2)))
+    if mood == "happy":
+        for sx in (-1, 1):
+            x = sx * 8.8
+            b.append(P(f"M {x - 4.8},{ey + 1.6} C {x - 3.2},{ey - 4.2} {x + 3.2},{ey - 4.2} {x + 4.8},{ey + 1.6}", stroke="#ffffff", sw=4.4, op=.3, flt="blur2"))
+            b.append(P(f"M {x - 4.8},{ey + 1.6} C {x - 3.2},{ey - 4.2} {x + 3.2},{ey - 4.2} {x + 4.8},{ey + 1.6}", stroke="#ffffff", sw=2.4))
+        b.append(P(f"M -3.6,{ey + 5.2} C -3,{ey + 10} 3,{ey + 10} 3.6,{ey + 5.2} Z", "#2a0f2a", stroke=INK, sw=.8)
+                 + P(f"M -1.8,{ey + 8} C -1,{ey + 6.4} 1,{ey + 6.4} 1.8,{ey + 8} C 1,{ey + 9} -1,{ey + 9} -1.8,{ey + 8} Z", "#ff8ab4"))
+    elif mood == "sleepy":
+        for sx in (-1, 1):
+            x = sx * 8.8
+            lid = f"M {x - 5.4},{ey + .6} C {x - 3},{ey + 6.8} {x + 3},{ey + 6.8} {x + 5.4},{ey + .6} C {x + 2.6},{ey + 2} {x - 2.6},{ey + 2} {x - 5.4},{ey + .6} Z"
+            b.append(P(lid, "#ffffff", op=.3, flt="blur2") + P(lid, "#e2d8ff", stroke=INK, sw=.8))
+            b.append(P(f"M {x - 5.8},{ey + .4} C {x - 2.6},{ey + 2.4} {x + 2.6},{ey + 2.4} {x + 5.8},{ey + .4}", stroke=INK, sw=1.5))
+            b.append(C(x - 1.6, ey + 3.2, .7, "#ffffff"))
+        b.append(E(0, ey + 7.6, 1.5, 1.8, "#2a0f2a", stroke=INK, sw=.6))
+    elif mood == "scared":
+        for sx in (-1, 1):
+            x = sx * 9
+            b.append(E(x, ey - 1, 7, 8.2, "#ffffff", op=.35, flt="blur2"))
+            b.append(E(x, ey - 1, 6.2, 7.4, "#ffffff", stroke=INK, sw=.9))
+            b.append(C(x + sx * .5, ey, 1.5, INK) + C(x - 2, ey - 3.6, .9, "#ffffff"))
+        b.append(P(f"M -3.4,{ey + 8} C -2,{ey + 6.2} -1,{ey + 9.4} 0,{ey + 7.6} C 1,{ey + 9.4} 2,{ey + 6.2} 3.4,{ey + 8}", stroke="#cbb8ff", sw=.9))
+    else:
+        big = mood == "curious"
+        b.append(_crumb_eye(-8.8, ey - (1 if big else 0), 6.6 if big else 5.6, 8 if big else 6.8, look=(.6, 0) if big else (0, 0)))
+        b.append(_crumb_eye(8.8, ey + (1 if big else 0), 4.8 if big else 5.6, 5.8 if big else 6.8, look=(.6, 0) if big else (0, 0)))
+        if big:
+            b.append(E(0, ey + 8.4, 1.4, 1.7, "#2a0f2a", stroke=INK, sw=.6))
+        else:
+            b.append(P(f"M -2.6,{ey + 7.4} C -1.8,{ey + 9} -.5,{ey + 9} 0,{ey + 7.6} C .5,{ey + 9} 1.8,{ey + 9} 2.6,{ey + 7.4}", stroke="#d6c8ff", sw=.9, op=.85))
+    body_g = "".join(b)
+    if mood == "curious":
+        body_g = G(G(body_g, 0, 4), 0, -4, rot=-12)
+    out.append(body_g)
+    # stubby front paws, in front of the belly
+    for sx in (-1, 1):
+        x = sx * 7.2 * tuck
+        g = P(paw, "#231a32") + _cres(paw, -1, 0, VIO, op=.6) + P(paw, stroke=INK, sw=1.1)
+        g += P("M -1.3,1.4 L -1.3,0 M 1.3,1.4 L 1.3,0", stroke=INK, sw=.7) + E(-1.4, -3, 1.3, .9, CRUMB_HI, op=.7)
+        out.append(G(g, x, -.4))
+    # extras per mood
+    if mood == "scared":
         for sx in (-1, 1):
             for k in range(3):
-                x = sx * (29 + k * 3.4)
-                out.append(P(f"M {x},{cy - 8 + k * 2} C {x + sx * 1.6},{cy - 3 + k * 2} {x - sx * 1.6},{cy + 2 + k * 2} {x},{cy + 7 + k * 2}",
+                x = sx * (28 + k * 3.2)
+                out.append(P(f"M {x},{cy - 9 + k * 2} C {x + sx * 1.6},{cy - 4 + k * 2} {x - sx * 1.6},{cy + 1 + k * 2} {x},{cy + 6 + k * 2}",
                              stroke="#cdbcff", sw=1.1, op=round(.85 - k * .22, 2)))
-        out.append(P(f"M 17,{cy - 17} C 15,{cy - 13} 15,{cy - 10} 17.5,{cy - 9.5} C 20,{cy - 10} 20,{cy - 13} 17,{cy - 17} Z", "#bfe6ff", stroke=INK, sw=.7))
+        out.append(P(f"M 18,{cy - 16} C 16,{cy - 12} 16,{cy - 9} 18.5,{cy - 8.5} C 21,{cy - 9} 21,{cy - 12} 18,{cy - 16} Z", "#bfe6ff", stroke=INK, sw=.7))
+    elif mood == "sleepy":
+        out.append(P("M 17,-44 L 22,-44 L 17,-39.5 L 22,-39.5 M 24,-50.5 L 27.5,-50.5 L 24,-47.2 L 27.5,-47.2",
+                     stroke="#d6c8ff", sw=1.1, op=.85))
     else:
-        for sx in (-1, 1):
-            out.append(E(sx * 8, cy, 4.8, 5.6, "#ffffff", op=.35, flt="blur2"))
-            out.append(E(sx * 8, cy, 3.5, 4.3, "#ffffff"))
+        for px, py, pr, po in ((5, -51, 2.4, .5), (9, -55, 1.5, .36)):
+            out.append(C(px, py, pr, "#3a2c52", op=po, flt="blur2") + C(px, py, pr * .6, "#4a3a66", op=po))
+        if mood == "happy":
+            out.append(_sparkle(-27, -40, 3.2) + _sparkle(28, -44, 2.4, "#e6d4ff") + _sparkle(-31, -26, 1.8, "#e6d4ff", .7))
     return G("".join(out), 0, 0, s)
 
 
+@_scoped
 def human_silhouette(h=500, col="#2a2440"):
     """flat silhouette of a standing person for scale and crowds: head top at -h, soles at about y = 0.
     Teen proportions (~7.5 heads), tousled hair, a short jacket; relaxed contrapposto (weight on the

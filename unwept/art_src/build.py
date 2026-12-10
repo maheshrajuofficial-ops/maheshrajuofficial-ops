@@ -76,14 +76,36 @@ def palette(cols):
     return '<div class="pal">' + "".join(f'<span style="--s:{c}"><i></i>{esc(n)}</span>' for n, c in cols) + "</div>"
 
 
-def sheet(no, name, alias, role, color, stage_svg, bust_svg, exprs, pal, notes, quote=None, wide=False):
+def chibi_card(key, caption, mood="default"):
+    """Small SD drawing of a cast v2 character; empty string until the module provides chibi()."""
+    import cast as _cast
+    impl = _cast.chibi_impl(key)
+    if not impl:
+        return ""
+    body = rglow(0, -100, 130, "#2a2440", .9) + E(0, 2, 62, 9, "#000", op=.55, flt="blur6") + impl(mood=mood)
+    return f'<figure class="chibi">{svg("-100 -215 200 230", body)}<figcaption>{esc(caption)}</figcaption></figure>'
+
+
+def raw_card(vb, body, caption, cls="chibi"):
+    return f'<figure class="{cls}">{svg(vb, body)}<figcaption>{esc(caption)}</figcaption></figure>'
+
+
+def facts(rows):
+    return '<dl class="facts">' + "".join(f"<div><dt>{esc(k)}</dt><dd>{v}</dd></div>" for k, v in rows) + "</dl>"
+
+
+def sheet(no, name, alias, role, color, stage_svg, bust_svg, exprs, pal, notes, quote=None, wide=False, chibis=(), fact_rows=()):
     ex = "".join(exprs)
     nt = "".join(f"<li>{n}</li>" for n in notes)
     q = f'<blockquote>{esc(quote)}</blockquote>' if quote else ""
+    ch = "".join(c for c in chibis if c)
+    fun = ""
+    if ch or fact_rows:
+        fun = f'<div class="sh-fun{"" if ch else " nochibi"}">{f"""<div class="sh-chibi">{ch}</div>""" if ch else ""}{facts(fact_rows) if fact_rows else ""}</div>'
     return f'''<article class="sheet{' wide' if wide else ''}" style="--c:{color}" id="cs-{no}">
 <header class="sh-h"><span class="sh-no">{no:02d}</span><div><h3>{esc(name)}{f" <small>{esc(alias)}</small>" if alias else ""}</h3><p class="sh-role">{role}</p></div></header>
 <div class="sh-grid"><div class="sh-stage">{stage_svg}</div>
-<div class="sh-side"><div class="sh-bust">{bust_svg}</div><div class="sh-info"><div class="sh-ex">{ex}</div>{pal}<ul class="sh-notes">{nt}</ul>{q}</div></div></div></article>'''
+<div class="sh-side"><div class="sh-bust">{bust_svg}</div><div class="sh-info"><div class="sh-ex n{len(exprs)}">{ex}</div>{fun}{pal}<ul class="sh-notes">{nt}</ul>{q}</div></div></div></article>'''
 
 
 def cast():
@@ -102,7 +124,10 @@ def cast():
                     "Outside the Pale: a tattered exile tunic, the iron tag WREN CALLOWAY · UNLIT, and mud-cracked skin leaking violet light.",
                     "Earth: short black hair, brown eyes, dark circles, gray hoodie and over-ear headset.",
                     "Lanternhall: charcoal-navy high-collar coat, brass lantern buttons, gray Null patch on the left shoulder. Usually holding bread."],
-                   "Somebody had to be still. So I was.", wide=True))
+                   "I didn't cry, because somebody had to be still.", wide=True,
+                   chibis=[chibi_card("wren", "Wren, guarding the bread"), chibi_card("jonah", "Stillwater, mid-run")],
+                   fact_rows=[("Likes", "Bread. Quiet. A clean run."), ("Dislikes", "Being noticed. Being asked how he feels."),
+                              ("Quirk", "Scores <b>exactly 60.00</b> on every test, on purpose."), ("Can't", "Cry. Not since he was eleven.")]))
     S.append(sheet(2, "THE HUSH", "Riptide Stalker form", "Jonah's monster self · 3 m · first seen in public in Ch 9 · class: Silent", "#b48cff",
                    stage([(hush(), 1.0, "3 m"), (G(human_silhouette(560, "#2a2440"), 0, 965), 1.0, "WREN · 1.7 m")], w_each=440),
                    svg("-120 -110 240 240", rglow(0, 0, 150, "#8a5cff", .55) + P("M -96,120 C -110,0 -70,-96 0,-100 C 70,-96 110,0 96,120 Z", "#07050c") + hush_mask(0, 10, 1.4), "bust"),
@@ -112,7 +137,9 @@ def cast():
                    ["Glossy black plating like wet obsidian, with glowing violet seams.",
                     "A smooth white bone mask with <b>no mouth</b> and two vertical violet eye-slits.",
                     "A tattered mantle of shadow-tendrils, like a drowned cloak. Long four-clawed hands.",
-                    "The mist goes perfectly still around him. <b>He never makes a sound</b>, so letter his fights with silence: no SFX."], wide=True))
+                    "The mist goes perfectly still around him. <b>He never makes a sound</b>, so letter his fights with silence: no SFX."], wide=True,
+                   fact_rows=[("Likes", "Stillness."), ("Dislikes", "Noise. Wracks. Being worshipped."),
+                              ("Rumor", "Otto says he is an exiled prince on step four of a nine-step plan."), ("Truth", "There is no plan.")]))
     S.append(sheet(3, "JUNIPER “JUNE” CALLOWAY", None, "13 · Kindle, Lv 14 · Wren's little sister · engineer · first to see through him", "#ff9a3a",
                    stage([fig_entry("june", "june", "13", rim="#ffb35a")], w_each=420, glow="#ff8a3a"),
                    bust("june", dict(), dict(rim="#ffb35a"), "#ff8a3a"),
@@ -122,7 +149,11 @@ def cast():
                    ["A short, messy copper-red bob with brass welding goggles pushed up on her forehead.",
                     "Freckles, amber eyes, bandaged fingertips.",
                     "An oversized, grease-stained olive work jacket with rolled sleeves, plus a tool belt.",
-                    "Her brother cried at everything. This one doesn't. <b>She knows from the first hug.</b>"]))
+                    "Her brother cried at everything. This one doesn't. <b>She knows from the first hug.</b>"],
+                   quote="Real wick. Brass cage. It won't crack if you drop it. I tested that. A lot.",
+                   chibis=[chibi_card("june", "Goggles down, wrench up")],
+                   fact_rows=[("Likes", "Machines. Taking things apart. Her big brother."), ("Dislikes", "The machine that graded her brother worthless."),
+                              ("Quirk", "Fixes things nobody asked her to fix.")]))
     S.append(sheet(4, "OTTO WEXLEY", None, "16 · Tinder, Lv 6 · roommate · future founder of the Order of the Hush", "#7ee08a",
                    stage([fig_entry("otto", "otto", "16", rim="#7ee08a")], w_each=420, glow="#3a8a5a"),
                    bust("otto", dict(mouth="smile"), dict(rim="#7ee08a"), "#3a8a5a"),
@@ -132,17 +163,25 @@ def cast():
                    ["Tall and broad, with a round face, curly chestnut hair, thick round glasses and permanently flushed cheeks.",
                     "His Lanternhall collar is always unbuttoned. His satchel is stuffed with notebooks and sketches of the Hush.",
                     "A handmade pin: a black circle with a white finger over the lips.",
-                    "Yield 9%: he feels everything, <b>loudly</b>."]))
+                    "Yield 9%: he feels everything, <b>loudly</b>."],
+                   quote="Anyway. I'm really glad you're not dead.",
+                   chibis=[chibi_card("otto", "Fan art, volume 12")],
+                   fact_rows=[("Likes", "The Hush. Notebooks. Theories."), ("Dislikes", "Quiet lunches."),
+                              ("Quirk", "Every theory is wrong. His spy network works anyway."), ("Doesn't know", "He shares a room with the Hush.")]))
     S.append(sheet(5, "SOLENNE HOLLOWAY", '"the Ice Lantern"', "16 · Beacon, Lv 63 · rival → investigator → partner", "#8fd0ff",
                    stage([fig_entry("solenne", "solenne", "16", rim="#bfe6ff")], w_each=420, glow="#4aa3ff"),
                    bust("solenne", dict(), dict(rim="#bfe6ff", shade="#2a3a6a"), "#4aa3ff"),
-                   [expr_card("solenne", "Looking through you", dict(eyes="half", mouth="tiny")), expr_card("solenne", '"Nobody gets exactly sixty."', dict(brow="sharp", look=(3, 0))),
+                   [expr_card("solenne", "Looking through you", dict(eyes="half", mouth="tiny")), expr_card("solenne", '"Nobody gets exactly sixty by accident."', dict(brow="sharp", look=(3, 0))),
                     expr_card("solenne", '"...It tripped."', dict(eyes="normal", hl=False, mouth="flat"))],
                    palette([("hair", "#e7ebf3"), ("eyes", "#8fd0ff"), ("uniform", "#f3f1ec"), ("gold", "#d4a640"), ("ribbon", "#0d0d10")]),
                    ["Long, straight silver-white hair in a high ponytail tied with a black ribbon.",
                     "Pale ice-blue eyes and a small beauty mark under her left eye.",
                     "White-and-gold Beacon honors uniform with a short white shoulder cape.",
-                    "<b>Matins</b>: a slender white-gold rapier with a lantern-shaped guard. She fights with blades and lances of hard white light."]))
+                    "<b>Matins</b>: a slender white-gold rapier with a lantern-shaped guard. She fights with blades and lances of hard white light."],
+                   quote="Nobody gets exactly sixty by accident.",
+                   chibis=[chibi_card("solenne", "Not sulking. Calculating.")],
+                   fact_rows=[("Likes", "Precision. Hard light. Problems that have answers."), ("Dislikes", "Variables."),
+                              ("Quirk", "Counts everything. Wren is the one number that won't add up.")]))
     S.append(sheet(6, "DORIAN ASHGRAVE", None, "17 · Lantern, Lv 44 · enemy #1 (for now)", "#ff5a4a",
                    stage([fig_entry("dorian", "dorian", "17", rim="#ff8a4a")], w_each=480, glow="#c03a2a"),
                    bust("dorian", dict(mouth="smirk"), dict(rim="#ff8a4a", shade="#4a1a1a"), "#c03a2a"),
@@ -152,7 +191,11 @@ def cast():
                    ["Tall and sharp-jawed, with slicked-back golden-blond hair, amber-gold eyes and a gold hoop in his left ear.",
                     "Black-and-crimson Lantern uniform with a fur-lined half-cape.",
                     "<b>Cinderbrand</b>: a greatsword wreathed in orange flame, carried across his back.",
-                    "From Ch 27: loose hair, a scar through his left brow, and dented plain steel armor."]))
+                    "From Ch 27: loose hair, a scar through his left brow, and dented plain steel armor."],
+                   quote="Fluke. You're in my sunlight.",
+                   chibis=[chibi_card("dorian", "Winning (for now)")],
+                   fact_rows=[("Likes", "Winning. His grandfather's approval."), ("Dislikes", "Losing. Flukes."),
+                              ("Quirk", "Lost a Stakefire and owes Otto one lunch a week. Keeps showing up long after it expires.")]))
     S.append(sheet(7, "COMMANDER IONA STRAND", None, "46 · Beacon, Lv 79 (capped by choice) · signed Wren's exile", "#5ac08a",
                    stage([fig_entry("iona", "iona", "46", rim="#ffd27a")], w_each=420, glow="#2a6a4a"),
                    bust("iona", dict(), dict(rim="#ffd27a", shade="#1a2a2a"), "#2a6a4a"),
@@ -162,7 +205,11 @@ def cast():
                    ["Tall and muscular, with dark brown skin, close-cropped iron-gray hair and a long scar along her jaw.",
                     "Her left arm is brass and mechanical, with glowing lantern-glass joints.",
                     "A deep green Vigil longcoat with silver lantern insignia.",
-                    "<b>Last Watch</b>: a lantern-headed glaive."]))
+                    "<b>Last Watch</b>: a lantern-headed glaive."],
+                   quote="You're either a miracle or a monster. I haven't decided which.",
+                   chibis=[chibi_card("iona", "Commander, off duty")],
+                   fact_rows=[("Likes", "Everyone coming home."), ("Dislikes", "The orders she signs."),
+                              ("Quirk", "Capped her own level at 79. She could feel what 80 would take.")]))
     S.append(sheet(8, "HIGH TALLIER SEVERIN ASHGRAVE", None, "300+ · Pyre, Lv 99 · the main antagonist (a white glove in Ch 5)", "#ffd56b",
                    stage([fig_entry("severin", "severin", "300+", rim="#ffe9a8")], w_each=460, glow="#a8802a"),
                    bust("severin", dict(mouth="flat"), dict(rim="#ffe9a8", shade="#4a4a5a"), "#a8802a"),
@@ -172,18 +219,30 @@ def cast():
                    ["Tall and gaunt, appearing about 60. Long straight white hair tied at the nape.",
                     "Colorless pale-gray eyes and a thin gold circlet.",
                     "Immaculate white high-collared robes embroidered with gold Tally sigils.",
-                    "<b>White gloves that never come off.</b> Arc 1 shows only the gloved hand."]))
-    S.append(sheet(9, "MIRIAM & LILY REED", None, "Jonah's mother (the game designer) · Jonah's little sister (4 at the funeral, 17 now)", "#f2c230",
-                   stage([fig_entry("miriam", "miriam", "MIRIAM · late 30s", rim="#ffd56b"), fig_entry("lily4", "lily4", "LILY · 4")], w_each=400, glow="#a8802a"),
-                   bust("miriam", dict(mouth="smile"), dict(rim="#ffd56b", shade="#4a3a2a"), "#a8802a"),
-                   [expr_card("lily4", '"Are you crying?"', dict(welling=True, mouth="o", brow="worried"), panels.RAIN),
+                    "<b>White gloves that never come off.</b> Arc 1 shows only the gloved hand."],
+                   quote="Nothing doesn't score sixty five times.",
+                   chibis=[chibi_card("severin", "Perfectly calm")],
+                   fact_rows=[("Likes", "Order. Silence. Clean gloves."), ("Dislikes", "Feeling."),
+                              ("Quirk", "Yield 100% for three hundred years. He believes feeling ended the world.")]))
+    S.append(sheet(9, "THE REED FAMILY", "Earth", "Miriam, the game designer · Jonah at 11 · Lily at 4 (and at 17, still waiting for a text back)", "#f2c230",
+                   stage([fig_entry("miriam", "miriam", "MIRIAM · late 30s", rim="#ffd56b"), fig_entry("jonah11", "jonah11", "JONAH · 11", rim="#9fb2d6"),
+                          fig_entry("lily4", "lily4", "LILY · 4", rim="#ffd56b")], w_each=380, glow="#a8802a"),
+                   bust("miriam", None, dict(rim="#ffd56b", shade="#4a3a2a"), "#a8802a"),
+                   [expr_card("lily4", '"Jojo... are you crying?"', dict(welling=True, mouth="o", brow="worried", look=(0, -4)), panels.RAIN),
+                    expr_card("jonah11", "Somebody had to be still", dict(wet=True, hl=False), panels.RAIN),
                     expr_card("lily17", "Lily · 17 (Earth)", dict(mouth="flat", brow="worried")),
                     expr_card("miriam", '"Bugs are secret doors."', dict(mouth="smile", eyes="half"))],
-                   palette([("Miriam hair", "#3b2a21"), ("cardigan", "#d9ccb2"), ("pencil", "#e7b84a"), ("Lily hair", "#a77a52"), ("raincoat", "#f2c230")]),
+                   palette([("Miriam hair", "#3b2a21"), ("cardigan", "#d9ccb2"), ("pencil", "#e7b84a"), ("Lily hair", "#a77a52"), ("raincoat", "#f2c230"), ("family eyes", "#7a5236")]),
                    ["Miriam: warm brown eyes, dark hair in a loose bun with a pencil stuck through it, an oversized oatmeal cardigan and an ink smudge on one cheek.",
                     "In the game's pixel art she's a 12×11 sprite, and <b>the pencil is in that sprite too</b>.",
-                    "Lily at 4: light-brown pigtails with red ties and a yellow raincoat, the only warm color at the funeral.",
-                    "Lily at 17: on Earth, holding an unread text."], wide=True))
+                    "Jonah at 11: a black suit one size too big. He holds Lily's hand and does not cry.",
+                    "Lily at 4: light-brown pigtails with red ties and a yellow raincoat, <b>the only warm color at the funeral</b>.",
+                    "Lily at 17: on Earth, holding an unread text."],
+                   "Be nice to the bugs. Bugs are secret doors.", wide=True,
+                   chibis=[chibi_card("miriam", "Just one more level"), chibi_card("lily4", "Puddle inspector"), chibi_card("jonah11", "Holding the umbrella"),
+                           chibi_card("lily17", "Typing...")],
+                   fact_rows=[("Miriam likes", "Pencils. Unfinished games. Her kids."), ("Lily likes", "Puddles. Her brother's hand."),
+                              ("Jonah likes", "Finishing Mom's levels without getting hit.")]))
     beasts = [(G(human_silhouette(400, "#2a2440"), 0, 965), 1.0, "HUMAN · 1.7 m"), (G(murmur(1.0), 0, 965), 1.2, "MURMUR"), (G(wail(1.0), 0, 965), 1.1, "WAIL"),
               (G(dirge(1.0), 0, 965), 1.35, "DIRGE"), (G(lament(1.0), 0, 965), 1.0, "LAMENT")]
     S.append(sheet(10, "WRACKS & CRUMB", "bestiary", "Monsters of the Spill: they hunt feeling, not sight · plus one very small friend", "#c9a5ff",
@@ -197,7 +256,9 @@ def cast():
                     "<b>Wail</b> (about Kindle): a heron-necked pack hunter with a white screaming mask.",
                     "<b>Dirge</b> (about Taper to Lantern): a sludge giant with a cage-ribcage and dangling hands. It kills whole squads.",
                     "<b>Lament</b> (about Beacon): a veiled weeping tower of black water with a faded red thread at its throat. Hint for Ch 10.",
-                    "<b>Crumb</b>: a palm-sized puff of black mist with two white dot eyes and four stubby legs. Afraid of everything."], wide=True))
+                    "<b>Crumb</b>: a palm-sized puff of black mist with two white dot eyes and four stubby legs. Afraid of everything."], wide=True,
+                   chibis=[chibi_card("maren", "Maren's morning batch")],
+                   fact_rows=[("Crumb likes", "Wren's coat pocket. Crumbs."), ("Crumb dislikes", "Everything else."), ("Crumb says", "mip.")]))
     return '<section id="cast" class="cast"><h2 class="sec-h">CHARACTER DESIGN · ARC 1 CAST</h2><p class="sec-sub">Every character, creature and prop below is drawn in code as vector art. Colors and features match the series bible.</p>' + "".join(S) + "</section>"
 
 # ------------------------------------------------------------------ chapter

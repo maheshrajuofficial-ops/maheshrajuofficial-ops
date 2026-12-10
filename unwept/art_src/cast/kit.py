@@ -93,10 +93,14 @@ def tint(col, L, k=1.0):
 def skin_tones(base, L):
     """Skin ramp under light L -> dict b (base), s (cel shadow), o (occlusion), h (highlight),
     ln (feature line), lip, blush. Shadows are warm-shifted so skin never goes gray."""
-    b = tint(base, L)
-    warm = mix(b, "#c4584c", .16)
-    s = mix(warm, L["shade"], .27)
-    o = mix(warm, L["shade"], .48)
+    # ambient light only half-tints skin and a warm undertone is put back, so faces never go mask-gray
+    b = tint(base, L, .5)
+    if L.get("amb") and L.get("amb_t"):
+        b = mix(b, mix(base, "#e8a08a", .35), .18)
+    warm = mix(b, "#c4584c", .18)
+    sh = mix(L["shade"], "#7a3248", .35)
+    s = mix(warm, sh, .27)
+    o = mix(warm, sh, .48)
     h = mix(b, L["key"], .55)
     ln = mix(LINE, mix(o, "#6a2c30", .35), .38)
     return dict(b=b, s=s, o=o, h=h, ln=ln, lip=mix(b, "#c8606a", .22), blush="#ff6f80")
@@ -460,6 +464,9 @@ FACE_ARCH = {
                        (16, 62.5), (0, 66.5)], eye_y=8, ix=9, brow=-9, nose=35, mouth=50,
                   ear=(48, -2, 30), neck=16.5, cheek=(45.5, 22), jaw=(31, 51)),
 }
+FACE_ARCH["soft_m"] = dict(pts=[(0, -75), (31.5, -69), (45.5, -50), (48.5, -26), (48.6, -6), (48, 12), (45.6, 28), (40, 43),
+                                  (29.5, 56.5), (15.5, 66.5), (0, 69.5)], eye_y=4, ix=8.8, brow=-14, nose=35, mouth=52.5,
+                             ear=(47.4, -7, 30), neck=21.5, cheek=(46.5, 18), jaw=(38, 46))  # young adult, full cheeks, soft jaw
 FACE_ARCH["teen_male"], FACE_ARCH["teen_female"] = FACE_ARCH["teen_m"], FACE_ARCH["teen_f"]
 FACE_ARCH["adult_male"], FACE_ARCH["adult_female"] = FACE_ARCH["adult_m"], FACE_ARCH["adult_f"]
 FACE_ARCH["young_teen"] = FACE_ARCH["young"]
@@ -593,7 +600,7 @@ def bust_base(F, sk, L, build="m", nw=None, skin=True, neck_svg=None, neck_d=Non
 # =================================================================== eyes
 EYE_PRESETS = {
     "sleepy": dict(w=27, hu=9.0, hl=5.0, slant=.8, r=9.6, lid=.30, lash=3.1, crease=4.4, flick=4.6),
-    "tired": dict(w=27, hu=8.8, hl=5.2, slant=.3, r=9.3, lid=.36, lash=2.9, crease=4.2, flick=3.8, bags=.7),
+    "tired": dict(w=28, hu=9.8, hl=5.6, slant=.5, r=10.2, lid=.32, lash=3.2, crease=4.2, flick=4.2, bags=.7),
     "sharp": dict(w=28, hu=8.8, hl=4.6, slant=3.6, r=8.8, lid=.1, lash=3.3, crease=4.8, flick=5.2),
     "narrow": dict(w=26, hu=6.4, hl=3.8, slant=2.4, r=7.8, lid=.22, lash=2.7, crease=4.0, flick=4.2),
     "soft": dict(w=26, hu=10.6, hl=7.0, slant=.6, r=10.0, lid=.06, lash=3.0, crease=5.0, flick=3.4),
@@ -668,8 +675,9 @@ def eye(side, Pm, x, y, iris="#8a8f9e", mode="normal", look=(0, 0), glow=None, h
             icy = ylo + ri * .1 - ri + look[1] * .6
         rx_ = ri * Pm.get("rx", .88)
         inner = []
-        if glow:
-            out.append(E(w * .52, -hu * .15, w * .8, (hu + hl_) * .95, glow, op=.5, flt="blur6"))
+        if glow:  # light spilling from the iris: tight halo around the eye, brightest at the iris
+            out.append(E(icx, icy, rx_ * 2.0, ri * 1.5, glow, op=.28, flt="blur6"))
+            out.append(E(icx, icy, rx_ * 1.25, ri * 1.1, light(glow, .3), op=.3, flt="blur2"))
         inner.append(P(opening, tint(sclera, L, .6)))
         inner.append(P(f"M {fmt(up[0])} C {fmt(up[1])} {fmt(up[2])} {fmt(up[3])} L {w + 2},{-sl + 3.5} "
                        f"C {fmt(vadd(up[2], (0, 3.6 + hu * .22)))} {fmt(vadd(up[1], (0, 3.6 + hu * .22)))} -2,{4.6} Z",
@@ -706,10 +714,13 @@ def eye(side, Pm, x, y, iris="#8a8f9e", mode="normal", look=(0, 0), glow=None, h
             inner.append(E(icx, icy, rx_, ri, "none", stroke=dark(base, .6), sw=1.0))
             if glow:
                 inner.append(E(icx, icy + ri * .35, rx_ * .7, ri * .42, light(glow, .55), op=.65, flt="glow"))
+            # soft reflected light pooling in the lower iris (kept even with hl=False, so dead eyes stay alive-looking)
+            inner.append(E(icx, icy + ri * .5, rx_ * .62, ri * .34, light(base, .62), op=.42 if hl else .26, flt="blur2"))
             if hl:
-                hx, hy = icx - ri * .36 * side, icy - ri * .42
-                inner.append(E(hx, hy, ri * .3, ri * .24, "#ffffff", op=.97, rot=-25 * side))
-                inner.append(C(icx + ri * .4 * side, icy + ri * .34, ri * .11, "#ffffff", op=.85))
+                hx, hy = icx - ri * .34 * side, max(icy - ri * .4, yup + ri * .34)  # stays below a heavy lid
+                inner.append(E(hx, hy, ri * .29, ri * .23, "#ffffff", op=.98, rot=-25 * side))
+                inner.append(C(icx + ri * .42 * side, icy + ri * .36, ri * .12, "#ffffff", op=.85))
+                inner.append(C(hx + ri * .3 * side, hy - ri * .02, ri * .07, "#ffffff", op=.8))
             if welling:
                 inner.append(C(icx + ri * .05 * side, icy + ri * .62, ri * .09, "#ffffff", op=.95))
                 inner.append(C(icx - ri * .5 * side, icy + ri * .5, ri * .07, "#ffffff", op=.9))
@@ -749,9 +760,10 @@ def eye(side, Pm, x, y, iris="#8a8f9e", mode="normal", look=(0, 0), glow=None, h
             out.append(tline(cpts, 1.0, crease_col, op=.85))
         if welling:
             out.append(tline(loc[2:11], 1.6, "#d6efff", op=.9) + C(loc[6][0], loc[6][1] - .6, 1.2, "#ffffff", op=.95))
-        if Pm.get("bags", 0):
+        if Pm.get("bags", 0):  # soft tired shadow under the eye: a blurred gradient, never a carved line
             b = Pm["bags"]
-            out.append(tline([vadd(p, (0, 3.4)) for p in loc[2:11]], 3.2 * b, mix(sk["o"], "#4a3a66", .25), op=.45 * b))
+            mid = loc[6]
+            out.append(E(mid[0], mid[1] + 4.5, w * .36, 3.6, mix(sk["o"], "#5a4470", .3), op=.28 * b, flt="blur2"))
     tr = f"translate({x:.1f},{y:.1f}) scale({side},1)"
     return f'<g transform="{tr}">{"".join(out)}</g>'
 
@@ -1271,11 +1283,34 @@ def sleeve(sh, el, wr, side=1, k=1.0, ease=5.0, cuff=13.0, start=0.0, end=2.0):
     return limb([sh, el, wr], pro, pin, side)
 
 
-def trouser_leg(hip, kn, an, side=1, k=1.0, ease=4.0, hem=17.0, flare=0.0):
-    """Trouser leg over a leg: straight-ish, eased, with a hem half-width `hem`."""
+def ragged_limb(Lm, n=4, amp=9.0, seed=1):
+    """Closed d of a limb/sleeve/trouser contour (dict from limb/sleeve/trouser_leg, usually with an
+    `end` before the wrist/ankle) whose end is torn into jagged tongues along the limb direction."""
+    rnd = random.Random(seed)
+    a, b = Lm["outer"][-1], Lm["inner"][-1]
+    t = vnorm(vsub(lerp(a, b, .5), lerp(Lm["outer"][-2], Lm["inner"][-2], .5)))
+    pts = []
+    for i in range(1, n * 2):
+        p = lerp(a, b, i / (n * 2))
+        dv = amp * rnd.uniform(.5, 1.2) if i % 2 else rnd.uniform(-1.5, 2.5)
+        pts.append(vadd(p, vmul(t, dv)))
+    poly = Lm["outer"] + pts + Lm["inner"][::-1]
+    k = len(Lm["outer"])
+    corners = tuple(range(k - 1, k + len(pts) + 1))
+    return spline(poly, closed=True, corners=corners)
+
+
+def trouser_leg(hip, kn, an, side=1, k=1.0, ease=4.0, hem=17.0, flare=0.0, end=2.0):
+    """Trouser leg over a leg: straight-ish, eased, with a hem half-width `hem`. end < 2 stops it
+    above the ankle (cropped / torn trousers - see ragged_limb)."""
     pro = [(0, 36), (.3, 31), (.8, 25), (1.0, 23), (1.4, 21), (1.9, hem + flare), (2, hem + flare)]
-    pin = [(0, 27), (.4, 23), (.9, 21), (1.0, 20), (1.4, 19), (1.9, hem), (2, hem)]
-    return limb([hip, kn, an], [(u, w * k + ease) for u, w in pro], [(u, w * k + ease) for u, w in pin], side)
+    pin = [(0, 44), (.12, 36), (.4, 25), (.9, 21), (1.0, 20), (1.4, 19), (1.9, hem), (2, hem)]
+    pro = [(u, w * k + ease) for u, w in pro if u <= end]
+    pin = [(u, w * k + ease) for u, w in pin if u <= end]
+    if end < 2:
+        pro.append((end, pro[-1][1]))
+        pin.append((end, pin[-1][1]))
+    return limb([hip, kn, an], pro, pin, side)
 
 
 def torso_shape(J, ease=0.0, k=1.0, waist_k=1.0, hem_y=None, hem_flare=0.0, neck_w=None):
@@ -1314,51 +1349,59 @@ def torso_shape(J, ease=0.0, k=1.0, waist_k=1.0, hem_y=None, hem_flare=0.0, neck
 
 
 # =================================================================== hands
-_FINGERS = {  # relaxed hand, side=+1 (viewer-right arm): wrist (0,0), hand hangs toward +y. joints MCP..tip
+_FINGERS = {  # side=+1 (viewer-right arm), back of the hand toward the viewer: wrist (0,0), hand hangs toward +y.
+    # fingers listed little -> index (index next to the thumb, toward -x); each = joints MCP..tip
     "relaxed": dict(
-        palm=[(-11.5, 0), (-13.5, 18), (-12.5, 38), (-8.5, 47), (1, 49), (8, 47.5), (13.5, 41), (15, 22), (12, 0)],
-        fingers=[[(12, 39), (13.6, 52), (13.2, 61), (11.6, 67)], [(7, 44), (7.6, 61), (6, 73), (3.6, 81)],
-                 [(.5, 46), (.2, 65), (-2.4, 78), (-5.2, 86)], [(-6.5, 43.5), (-8.4, 60), (-11, 71), (-13, 78.5)]],
-        widths=[[8.8, 8, 7.2, 6.4], [9.6, 8.8, 8, 7], [10, 9.2, 8.4, 7.4], [9.8, 9, 8.2, 7.2]],
-        thumb=[(-10, 8), (-17.5, 28), (-20, 42), (-19, 53)], thumb_w=[14, 11.5, 10, 8.2]),
+        palm=[(-10, 0), (-13, 12), (-14.5, 27), (-12.5, 39), (-7.5, 45.5), (1, 48), (8.5, 46.5), (13.5, 40.5), (14, 22), (10.5, 0)],
+        fingers=[[(12, 38), (14, 51), (13.6, 60), (11.4, 66.5)], [(6.8, 43), (8.2, 59), (7.6, 71), (5.4, 78.5)],
+                 [(.5, 45), (.8, 62), (-.4, 75), (-2.6, 83.5)], [(-6.4, 42.5), (-7.6, 58), (-7, 70), (-4.4, 77.5)]],
+        widths=[[8.6, 8, 7.4, 6.6], [9.6, 9, 8.2, 7.2], [10, 9.4, 8.6, 7.6], [9.8, 9.2, 8.4, 7.4]],
+        thumb=[(-6, 9), (-14, 24), (-17.5, 38), (-16.5, 50)], thumb_w=[15, 12, 10, 8.4]),
     "fist": dict(
-        palm=[(-12, 0), (-15, 18), (-15, 36), (-12, 47), (0, 51), (10, 49), (15.5, 42), (16, 20), (12.5, 0)],
+        palm=[(-11, 0), (-14, 16), (-15, 33), (-12, 45), (0, 50), (10, 48.5), (15, 42), (15, 20), (11.5, 0)],
         fingers=[[(12.5, 41), (16, 48), (14, 55)], [(7, 46), (10, 55), (7, 61)], [(.5, 48), (3, 58), (0, 63.5)], [(-6.5, 46), (-4.5, 57), (-7.5, 62)]],
         widths=[[8.4, 8, 7], [9.4, 9, 8], [9.8, 9.4, 8.4], [9.6, 9.2, 8.2]],
-        thumb=[(-11, 10), (-17, 30), (-11.5, 46), (-2.5, 52)], thumb_w=[14, 12, 10, 8.4]),
+        thumb=[(-7, 12), (-15, 28), (-11, 44), (-1, 51)], thumb_w=[14, 12, 10, 8.4]),
     "hold": dict(
         palm=[(-12, 0), (-14.5, 18), (-14.5, 36), (-11, 46), (0, 49.5), (10, 48), (15, 41), (15.5, 20), (12.5, 0)],
-        fingers=[[(12.5, 40), (17.5, 49), (15.5, 59), (10, 62)], [(7, 45), (12.6, 56), (9.5, 67), (3, 69)],
-                 [(.5, 47), (5, 60), (1, 71), (-5.5, 72)], [(-6.5, 45), (-3.5, 59), (-8, 69), (-14, 69.5)]],
+        fingers=[[(12.5, 40), (17, 49), (15.5, 58), (11, 62)], [(7, 45), (12, 56), (10, 66.5), (4.5, 70)],
+                 [(.5, 47), (4.6, 60), (2.4, 71), (-2.5, 74)], [(-6.5, 45), (-4, 59), (-6, 69.5), (-10, 72.5)]],
         widths=[[8.4, 7.8, 7.2, 6.4], [9.4, 8.8, 8, 7], [9.8, 9.2, 8.4, 7.4], [9.6, 9, 8.2, 7.2]],
-        thumb=[(-11, 9), (-18.5, 28), (-17, 44), (-9, 53)], thumb_w=[14, 11.6, 10, 8.4]),
+        thumb=[(-7, 10), (-16, 26), (-14, 40), (-7.5, 48)], thumb_w=[14, 11.5, 9.6, 8]),
     "open": dict(
         palm=[(-12, 0), (-15, 18), (-15, 38), (-11, 48), (0, 51), (10, 49), (15, 42), (15, 20), (12.5, 0)],
         fingers=[[(12.5, 41), (16, 56), (17.5, 66), (18.6, 73)], [(6.5, 46.5), (8, 66), (8.8, 78), (9.4, 86)],
                  [(.2, 48), (-.6, 69), (-1, 82), (-1.2, 91)], [(-7, 46), (-10, 65), (-12, 77), (-13.4, 85)]],
         widths=[[8.6, 7.8, 7.2, 6.4], [9.6, 8.8, 8, 7], [10, 9.2, 8.4, 7.4], [9.8, 9, 8.2, 7.2]],
-        thumb=[(-11, 8), (-21, 26), (-28, 38), (-32, 48)], thumb_w=[14, 11.6, 10, 8.2]),
+        thumb=[(-7, 8), (-19, 24), (-26, 36), (-30, 46)], thumb_w=[14, 11.6, 10, 8.2]),
 }
 
 
-def _finger(pts, ws, fill, sk_s, line_w):
-    c = spline_pts(pts, n=5)
-    c = resample(c, 14)
-    wl = []
+def _finger_geo(pts, ws):
+    """Finger tube: returns (d, left, right, axis, widths). Rounded tip; the base is meant to hide
+    inside the palm."""
+    c = resample(spline_pts(pts, n=5), 14)
     m = len(c) - 1
+    wl = []
     for i in range(m + 1):
         t = i / m * (len(ws) - 1)
         j = min(int(t), len(ws) - 2)
         wl.append(ws[j] + (ws[j + 1] - ws[j]) * (t - j))
-    # rounded tip: extend with a cap
     tipd = vnorm(vsub(c[-1], c[-2]))
     ns = _normals(c)
     left = [vadd(p, vmul(n, w / 2)) for p, n, w in zip(c, ns, wl)]
     right = [vsub(p, vmul(n, w / 2)) for p, n, w in zip(c, ns, wl)]
     capp = vadd(c[-1], vmul(tipd, wl[-1] * .45))
     poly = left + [capp] + right[::-1]
-    d = spline(poly, closed=True, corners=(0, len(poly) - 1))
-    return d
+    return spline(poly, closed=True, corners=(0, len(poly) - 1)), left, right, c, wl
+
+
+def _finger(pts, ws, fill=None, sk_s=None, line_w=None):
+    return _finger_geo(pts, ws)[0]
+
+
+def _finger_axis(pts):
+    return resample(spline_pts(pts, n=5), 10)
 
 
 def hand(x, y, pose="relaxed", side=1, s=1.0, ang=0.0, col="#f0dccd", sk=None, L=None, glove=False, cuff=None,
@@ -1367,44 +1410,76 @@ def hand(x, y, pose="relaxed", side=1, s=1.0, ang=0.0, col="#f0dccd", sk=None, L
     `ang` degrees; side=+1 for the viewer-right arm (mirrored for -1). pose: relaxed|fist|hold|open|pocket.
     prop_under: svg (in hand-local coords) drawn behind the fingers - e.g. a handle for 'hold'.
     glove=True treats col as glove leather (seams, sheen). Returns svg. Grip point for 'hold' is
-    hand_grip(x, y, side, s, ang)."""
+    hand_grip(x, y, side, s, ang). Line work: one clean silhouette, finger separations as tapered lines."""
     L = L or LIT_DEFAULTS
     if pose == "pocket":
         return ""
-    H = _FINGERS[pose]
+    Hd = _FINGERS[pose]
     if glove:
         tn = cloth_tones(col, L, .3)
         b, sh, o, hi = tn["b"], tn["s"], tn["o"], tn["h"]
+        sep = mix(LINE, hi, .55)
     else:
         sk = sk or skin_tones(col, L)
         b, sh, o, hi = sk["b"], sk["s"], sk["o"], sk["h"]
+        sep = sk.get("ln", LINE)
     out = []
-    fds = [_finger(f, w, b, sh, line_w) for f, w in zip(H["fingers"], H["widths"])]
-    palm = spline(H["palm"], closed=True)
-    th = _finger(H["thumb"], H["thumb_w"], b, sh, line_w)
-    order = list(range(4))
-    if pose in ("fist", "hold"):
-        out.append(outline([palm] + fds + [th], line_w * .6))
-        out.append(P(palm, b) + form_shadow(palm, sh, 6, 10))
+    geo = [_finger_geo(f, w) for f, w in zip(Hd["fingers"], Hd["widths"])]
+    fds = [g_[0] for g_ in geo]
+    palm = spline(Hd["palm"], closed=True)
+    th, tl, tr_, tax, tw = _finger_geo(Hd["thumb"], Hd["thumb_w"])
+    curled = pose in ("fist", "hold")
+    lw = line_w
+
+    def seps():
+        g = []
+        for i in range(3):
+            A, B = geo[i][3], geo[i + 1][3]
+            mid = [lerp(p, q, .5) for p, q in zip(A, B)]
+            j0, j1 = (3, 11) if not curled else (4, 12)
+            g.append(tline(mid[j0:j1], lw * .8, sep, "tail"))
+        if curled:  # middle-joint creases across the curled fingers
+            for g_ in geo:
+                A, wl = g_[3], g_[4]
+                k = len(A) // 2
+                n = vperp(vnorm(vsub(A[k + 1], A[k - 1])))
+                g.append(tline([vadd(A[k], vmul(n, -wl[k] * .32)), vadd(A[k], vmul(n, wl[k] * .32))], lw * .6, sep, "lens", op=.6))
+        else:  # nails
+            for g_ in geo:
+                A, wl = g_[3], g_[4]
+                d_ = vnorm(vsub(A[-1], A[-2]))
+                n = vperp(d_)
+                c = vsub(A[-1], vmul(d_, wl[-1] * .3))
+                g.append(tline([vadd(c, vmul(n, -wl[-1] * .24)), vadd(c, vmul(d_, 1.4)), vadd(c, vmul(n, wl[-1] * .24))], .9, hi, op=.55))
+        return "".join(g)
+
+    if curled:
+        out.append(outline([palm, th], lw * .75))
+        out.append(P(palm, b) + clip_to(palm, crescent(palm, (6, 2), sh, .9)))
         out.append(prop_under)
-        for i in order:
-            out.append(P(fds[i], b) + form_shadow(fds[i], sh, 3, 70) + P(fds[i], stroke=LINE, sw=line_w * .8))
-        out.append(P(palm, stroke=LINE, sw=line_w * .8))
+        out.append(outline(fds, lw * .75))
+        out.append("".join(P(f, b) for f in fds))
+        out.append(clip_to(fds, crescent(fds, (2, 4.5), sh, .9)))
+        out.append(seps())
     else:
-        out.append(outline([palm] + fds + [th], line_w * .6))
-        for i in order:
-            out.append(P(fds[i], b) + form_shadow(fds[i], sh, 3, 10) + P(fds[i], stroke=LINE, sw=line_w * .8))
-        out.append(P(palm, b) + form_shadow(palm, sh, 6, 10) + P(palm, stroke=LINE, sw=line_w * .8))
+        out.append(outline([palm, th] + fds, lw * .75))
+        out.append("".join(P(f, b) for f in fds) + P(palm, b))
+        out.append(clip_to([palm] + fds, crescent([palm] + fds, (5, 2.5), sh, .9)))
+        out.append(seps())
         out.append(prop_under)
     # knuckle / tendon hints on the back of the hand
-    out.append(clip_to(palm, tline([(-4, 14), (-6, 40)], 1.4, sh, op=.45) + tline([(5, 14), (6, 40)], 1.4, sh, op=.4)
-                       + tline([(-9, 42), (2, 45), (12, 40)], 2.2, hi, op=.45)))
-    out.append(P(th, b) + form_shadow(th, sh, 3.4, 20) + P(th, stroke=LINE, sw=line_w * .8))
+    out.append(clip_to(palm, tline([(-3, 14), (-5, 38)], 1.2, sh, op=.35) + tline([(5, 14), (6, 38)], 1.2, sh, op=.3)
+                       + tline([(-8, 40), (2, 43.5), (12, 38.5)], 2.2, hi, op=.4)))
+    # thumb: no line at its root (it grows out of the palm), a thin line where it overlaps the hand
+    out.append(P(th, b) + clip_to(th, crescent(th, (3.2, 1.5), sh, .85)))
+    k0 = len(tr_) * 2 // 5
+    out.append(tline(tr_[k0:], lw * .8, LINE, "tail" if False else "head"))
     if glove:
-        out.append(clip_to(palm, tline([(-3, 6), (-4, 36)], 1, light(b, .25), op=.6) + tline([(5, 6), (6, 36)], 1, light(b, .25), op=.6)))
+        out.append(clip_to(palm, tline([(-3, 6), (-4, 34)], 1, light(b, .25), op=.6) + tline([(5, 6), (6, 34)], 1, light(b, .25), op=.6)))
         out.append(tline([(-11, 4), (0, 2), (12, 4)], 2.6, hi, op=.5))
+        out.append(clip_to(fds, "".join(tline(g_[3][3:10], 2.0, hi, op=.3) for g_ in geo)))
     if cuff:
-        out.append(P(f"M -13,-6 Q 0,-2 13,-6 L 13.5,3 Q 0,7 -13.5,3 Z", cuff, stroke=LINE, sw=line_w))
+        out.append(P("M -13,-6 Q 0,-2 13,-6 L 13.5,3 Q 0,7 -13.5,3 Z", cuff, stroke=LINE, sw=lw))
     tr = f"translate({x:.1f},{y:.1f}) rotate({ang:.1f}) scale({side * s:.3f},{s:.3f})"
     return f'<g transform="{tr}">{"".join(out)}</g>'
 
@@ -1454,12 +1529,18 @@ def shoe(x, y, side=1, kind="sneaker", col="#efede8", s=1.0, L=None, sole="#dcd8
             o.append(tline([(-6, 22), (-2, 27), (3, 25)], .8, mix(mud_c, "#000000", .4), op=.8) + tline([(8, 21), (12, 26)], .8, mix(mud_c, "#000000", .4), op=.8))
         if kind == "wrapped":
             wt = cloth_tones(wrap, L)
-            bands = [[(-14, -4), (0, -1), (13.5, -6)], [(-14, 6), (0, 10), (15, 3)], [(-15.5, 15), (2, 19.5), (20, 12)], [(-15, 23), (4, 25.5), (23, 20)]]
+            bands = [[(-13.5, -8), (0, -5), (13, -9)], [(-13, 2), (0, 5.5), (13.5, 0)], [(-12.5, 8), (2, 10), (17, 15)],
+                     [(-15, 17), (0, 12.5), (15, 9)], [(-16, 22.5), (4, 21.5), (23.5, 23)]]
             for i, bd in enumerate(bands):
-                bdp = taper(bd, 7.4, "brush")
-                o.append(P(bdp, wt["b"] if i % 2 == 0 else wt["s"], stroke=LINE, sw=line_w * .6))
-                o.append(tline([vadd(p, (0, 1.6)) for p in bd], 1, wt["o"], op=.6))
-            o.append(tline([(12, -6), (16, 10), (13, 22)], 3, wt["s"], op=.8))
+                bdp = taper(bd, 6.4 if i else 7.2, "even" if i in (0, 1) else "brush")
+                o.append(clip_to(foot if i > 1 else spline([(-20, -14), (20, -14), (20, 30), (-20, 30)], closed=True),
+                                 P(bdp, wt["b"] if i % 2 == 0 else mix(wt["b"], wt["s"], .5))))
+                o.append(clip_to(foot if i > 1 else spline([(-20, -14), (20, -14), (20, 30), (-20, 30)], closed=True),
+                                 P(bdp, "none", stroke=LINE, sw=line_w * .55) + tline([vadd(p, (0, 2)) for p in bd], 1.2, wt["o"], op=.55)
+                                 + tline([vadd(p, (0, -2)) for p in bd[:2]], 1.0, wt["h"], op=.5)))
+            if mud:
+                o.append(clip_to(foot, E(4, 18, 20, 8, mix("#3a2e2a", L["shade"], .2), op=.35, flt="blur2")))
+            o.append(tline([(13, -6), (19, 4), (17, 14)], 2.6, wt["s"], "tail", op=.9))
     else:
         t = cloth_tones(col, L, .35)
         if kind == "sneaker":
@@ -1477,11 +1558,12 @@ def shoe(x, y, side=1, kind="sneaker", col="#efede8", s=1.0, L=None, sole="#dcd8
             o.append(P(so, st["b"], stroke=LINE, sw=line_w * .9) + tline([(-16, 33.4), (29, 33.2)], 1, st["s"], op=.8))
         else:  # boot / shoe
             top = -max(6.0, height)
-            up = spline([(-13.5, top), (12.5, top), (13, -2), (17, 8), (25, 17), (29.5, 26), (28.5, 31), (-16, 31), (-15.5, 14), (-13.8, 0)], closed=True,
-                        corners=(0, 1))
+            up = spline([(-13.5, top), (12.5, top), (13.5, -2), (16.5, 8), (22, 16), (27, 22.5), (28.5, 28.5), (24, 32), (-14, 32), (-16.5, 24), (-15.5, 12), (-13.8, 0)],
+                        closed=True, corners=(0, 1))
             o.append(P(up, t["b"], stroke=LINE, sw=line_w) + form_shadow(up, t["s"], 7, 20))
             o.append(clip_to(up, tline([(-8, top + 4), (-9, -2), (-2, 8)], 2.4, t["h"], op=.55) +
-                             tline([(6, 9), (18, 16), (26, 22)], 2.4, t["h"], op=.6)))
+                             tline([(4, 12), (14, 17), (22, 22)], 3.2, t["h"], op=.7) + E(16, 24, 7, 3.2, light(t["h"], .3), op=.45) +
+                             tline([(-15, 22), (0, 19.5), (14, 21), (27, 26)], 1.2, t["o"], op=.8)))
             if height > 10:
                 o.append(tline([(-13.2, top + 4), (12.6, top + 4)], 1.2, t["o"], op=.9))
                 o.append(tline([(1, top + 6), (2.6, -4)], 1.0, t["o"], op=.8))
@@ -1546,7 +1628,7 @@ def ragged_edge(a, b, n=9, amp=10, seed=4, down=True):
     rnd = random.Random(seed)
     pts = [a]
     for i in range(1, n * 2):
-        t = i / (n * 2)
+        t = (i + rnd.uniform(-.35, .35)) / (n * 2)
         p = lerp(a, b, t)
         if i % 2:
             p = (p[0] + rnd.uniform(-2, 2), p[1] + (amp * rnd.uniform(.5, 1.25) if down else -amp))

@@ -9,14 +9,14 @@ import importlib, os
 # legacy key -> (module name, variant)
 HEADS = {
     "wren": ("wren", "lanternhall"), "wren_tunic": ("wren", "tunic"), "jonah": ("wren", "earth"),
-    "jonah11": ("jonah11", None), "lily4": ("lily", "4"), "lily17": ("lily", "17"),
+    "jonah11": ("jonah11", None), "lily4": ("lily4", None), "lily17": ("lily17", None),
     "june": ("june", None), "otto": ("otto", None), "solenne": ("solenne", None), "dorian": ("dorian", None),
     "iona": ("iona", None), "severin": ("severin", None), "miriam": ("miriam", None), "maren": ("maren", None),
 }
 # legacy figure key -> (module name, variant)
 FIGS = {
     "wren": ("wren", "lanternhall"), "wren_exile": ("wren", "tunic"), "jonah": ("wren", "earth"),
-    "jonah11": ("jonah11", None), "lily4": ("lily", "4"), "june": ("june", None), "otto": ("otto", None),
+    "jonah11": ("jonah11", None), "lily4": ("lily4", None), "june": ("june", None), "otto": ("otto", None),
     "solenne": ("solenne", None), "dorian": ("dorian", None), "iona": ("iona", None), "severin": ("severin", None),
     "miriam": ("miriam", None),
 }
@@ -66,3 +66,14 @@ def back_head_impl(key):
     if not m or not hasattr(m, "back_head"):
         return None
     return lambda **kw: m.back_head(variant=variant, **kw)
+
+
+def chibi_impl(key):
+    """key is a legacy head key; returns a callable(mood=...) or None."""
+    if key not in HEADS:
+        return None
+    name, variant = HEADS[key]
+    m = _mod(name)
+    if not m or not hasattr(m, "chibi"):
+        return None
+    return lambda **kw: m.chibi(variant=variant, **kw)
