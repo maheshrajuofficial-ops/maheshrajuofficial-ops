@@ -11,7 +11,7 @@ import math, random
 from art import *
 from cast.kit import *
 
-READY = False
+READY = True
 VARIANTS = [None]
 
 # ------------------------------------------------------------------ palette
@@ -833,95 +833,3 @@ def figure(variant=None, expr=None, lit=None, rim="#9a7bff"):
     o.append(_fig_body(J, X, L, Hp["sk"]))
     o.append(_hf(J, Hp["neck"]) + _hf(J, Hp["nfront"]) + _hf(J, Hp["face"]))
     return "".join(o), 1.04
-
-
-# ------------------------------------------------------------------ chibi
-CHIBI_MOODS = {"default": dict(eyes="normal", mouth="frown"), "happy": dict(eyes="closed", mouth="cat"),
-               "dead": dict(eyes="dead", mouth="flat", hl=False), "shock": dict(eyes="wide", mouth="o")}
-
-
-def _chibi_hair(front, mood):
-    def draw(H):
-        L = H["L"]
-        hr = hair_tones(HAIR, L, HAIR_HI)
-        if not front:
-            dome = spline([(-44, -126), (-48, -148), (-40, -172), (0, -184), (40, -172), (48, -148), (44, -126), (0, -134)], closed=True)
-            return outline([dome], 1.9) + P(dome, hr["o"])
-        outer = [(-45.5, -133), (-49.5, -150), (-43, -170), (-38, -178), (-33.5, -176), (-22, -186), (-15, -183.5), (-2, -190), (6, -187), (18, -189),
-                 (25, -185), (36, -180), (42, -172), (49.5, -150), (45.5, -133)]
-        inner = [(41.5, -136), (40, -146), (31, -156.5), (0, -160.5), (-31, -156.5), (-40, -146), (-41.5, -136)]
-        cap = spline(outer + inner, closed=True, corners=(0, 4, 6, 8, 10, 14, 15, 17, 19, 21))
-        o = [outline([cap], 1.7), P(cap, hr["b"])]
-        o.append(clip_to(cap, crescent(cap, (7, 3), hr["s"], .9) + tline([(-40, -152), (-28, -170), (-6, -178), (14, -177)], 6, hr["ring"], op=.45)
-                         + "".join(tline([(x, y), (x + (1.5 if x < 0 else -1.5), y + 11)], 2.4, hr["s"], "tail")
-                                   for x, y in ((-33, -175), (-14.5, -183), (6.5, -186.5), (25.5, -184)))
-                         + "".join(tline([(s_ * 47, -148), (s_ * 44, -134)], 5, mix(hr["s"], SKIN, .5), op=.6) for s_ in (-1, 1))))
-        o.append(P(cap, stroke=LINE, sw=1.5))
-        # the jaw scar, stern brows
-        o.append(clip_to(H["face_d"], tline([(-41, -112), (-38, -101), (-29, -92.5), (-20, -89.5)], 2.2, SCAR)))
-        if mood in ("default", "dead"):
-            o.append("".join(tline([(s_ * 29, -136.5), (s_ * 19, -134.5), (s_ * 9.5, -130.5)], 3.6, BROW, "brush") for s_ in (-1, 1)))
-        elif mood == "shock":
-            o.append("".join(tline([(s_ * 28, -139), (s_ * 19, -142), (s_ * 10, -140)], 3, BROW, "brush") for s_ in (-1, 1)))
-        o.append(rim_light([cap], L, op=.8, half=10))
-        return "".join(o)
-    return draw
-
-
-def _chibi_glaive(L):
-    """Tiny Last Watch leaning in the crook of the brass arm."""
-    mt = _metal(L)
-    st = cloth_tones(STEEL, L, .5)
-    g = [C(0, -160, 20, GLOW, op=.32, flt="blur6"),
-         P("M 0,2 V -150", stroke=LINE, sw=6.4) + P("M 0,1 V -150", stroke=tint(WOOD, L), sw=3.6),
-         P("M -3.4,-1 H 3.4 L 0,6 Z", mt["b"], stroke=LINE, sw=1.2),
-         P("M -4,-176 C -11,-190 -8,-204 1,-213 C 4,-202 6,-196 5,-190 L 11,-187 L 5,-183 L 4,-176 Z", st["b"], stroke=LINE, sw=1.8),
-         P("M -2,-180 C -6,-190 -5,-200 0,-208", stroke="#ffffff", sw=1.4, op=.8),
-         P("M -8,-150 H 8 L 9,-172 H -9 Z", GLOW, stroke=LINE, sw=1.7), E(0, -161, 3.6, 7, "#fffbe6", flt="glow"),
-         P("M -3,-150 L -3.4,-172 M 3,-150 L 3.4,-172", stroke=mt["o"], sw=1.2),
-         P("M -10.5,-146 H 10.5 L 9,-151 H -9 Z M -11.5,-171 H 11.5 L 5,-179 H -5 Z", mt["b"], stroke=LINE, sw=1.4)]
-    return G("".join(g), 39, 0, 1, rot=8)
-
-
-@svg_scope
-def chibi(variant=None, mood="default"):
-    """Chibi frame (feet at (0,0), ~200 tall): arms crossed (one brass), a tiny lantern-glaive in the crook of
-    her arm, a stern face with one small sweat drop."""
-    M = dict(CHIBI_MOODS.get(mood, CHIBI_MOODS["default"]))
-    L = norm_lit()
-    ct, fc = cloth_tones(COAT, L, .2), cloth_tones(COAT_FACE, L, .22)
-    mt = _metal(L)
-    sv = tint(SILVER, L, .45)
-    sk = skin_tones(SKIN, L)
-
-    def clothes(H):
-        g = [P("M -9,-90 H 9 L 11,-31 H -11 Z", tint(UNIFORM, L)), P("M 0,-88 V -32", stroke=LINE, sw=1.2),
-             P("M -27,-41 Q 0,-37 27,-41", stroke=LINE, sw=6.4) + P("M -27,-41 Q 0,-37 27,-41", stroke=tint(BELT, L), sw=4),
-             R(-5, -44.5, 10, 9.5, sv, rx=1.5, stroke=LINE, sw=1.2) + R(-1.4, -42, 2.8, 4.4, GLOW)]
-        for s_ in (-1, 1):
-            g.append(P(f"M {s_ * 9},-90 L {s_ * 23},-86 L {s_ * 15},-62 L {s_ * 10.5},-46 Z", fc["b"], stroke=LINE, sw=1.5))
-            g.append(P(f"M {s_ * 30},-37 L {s_ * 11},-34 L {s_ * 13},-13 L {s_ * 31},-17 Z", ct["b"], stroke=LINE, sw=1.6)
-                     + P(f"M {s_ * 14},-31 L {s_ * 15.5},-15", stroke=sv, sw=1, op=.7))
-            g.append(P(f"M {s_ * 7},-90 L {s_ * 12},-101 L {s_ * 27},-93 L {s_ * 20},-83 Z", fc["b"], stroke=LINE, sw=1.6))
-        g.append(_lantern_pin(-15.5, -74, .48, L, rot=-8))
-        return "".join(g)
-
-    def arms(H):
-        la = taper([(-25, -84), (-35, -69), (-25, -57), (8, -53)], 16, "even")
-        ra = taper([(25, -84), (38, -69), (26, -60), (-7, -61)], 16, "even")
-        mit = lambda x, y: spline([(x - 8, y - 4), (x - 2, y - 9), (x + 6, y - 7), (x + 9, y), (x + 4, y + 7), (x - 5, y + 7), (x - 9, y + 2)], closed=True)
-        g = [outline([la, ra], 1.6), P(la, ct["b"], stroke=LINE, sw=1.6) + clip_to(la, crescent(la, (4, 3), ct["s"], .9)),
-             P(mit(13, -52), sk["b"], stroke=LINE, sw=1.6),
-             P(ra, mt["b"], stroke=LINE, sw=1.6) + clip_to(ra, crescent(ra, (4, 3), mt["s"], .9) + tline([(26, -82), (34, -72), (25, -63.5), (0, -63.5)], 2, mt["hh"], op=.8)
-                                                           + P("M 12,-68 V -53 M 2,-68 V -53", stroke=mt["o"], sw=1.3)),
-             P(mit(-12, -61), mt["b"], stroke=LINE, sw=1.6) + C(-13, -63, 1.6, GLOW, flt="glow"),
-             C(36, -68, 4.6, mt["o"], stroke=LINE, sw=1.2) + C(36, -68, 3, GLOW, flt="glow"),
-             E(17, -57.5, 2.6, 1.8, mt["o"], rot=10) + P("M 14.6,-56 Q 17,-54.4 19.6,-56.4", stroke=mt["hh"], sw=1),   # the dent
-             rim_light([ra], L, op=.7, up=.2)]
-        if mood in ("default", "shock"):
-            g.append(sweat(37, -166, .62))
-        return "".join(g)
-
-    return chibi_body(SKIN, dict(top=COAT, bottom=TROUSER, shoes=BOOT, trim=None), iris=IRIS_DRAW, pose="hug",
-                      hair_back=_chibi_hair(False, mood), hair_front=_chibi_hair(True, mood), extra=clothes,
-                      prop_back=_chibi_glaive(L), prop=arms, **M)

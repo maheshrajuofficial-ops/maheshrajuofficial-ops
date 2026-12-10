@@ -555,12 +555,19 @@ def _fig_sword(J, L):
     shR = J["sh"][1]
     gx, gy = shR[0] - 14 * hs, shR[1] - 47 * hs
     sg = hs / .85 * 1.3
-    blade = 575 / sg
-    u = (-math.sin(math.radians(SWORD_ANG)), math.cos(math.radians(SWORD_ANG)))
-    anchors = [(gx + u[0] * d + dx, gy + u[1] * d + dy, h) for d, dx, dy, h in
+    # one sword carried diagonally across the back: hilt over the viewer-right shoulder, tip hidden behind the viewer-left hip
+    tgt = vadd(J["pelvis"][-1], (16 * hs, -6 * hs))
+    dv = vsub(tgt, (gx, gy))
+    W = vlen(dv) + 8 * hs
+    ang = math.degrees(math.atan2(-dv[0], dv[1]))
+    blade = W / sg
+    u = (-math.sin(math.radians(ang)), math.cos(math.radians(ang)))
+    k = W / 575.0
+    anchors = [(gx + u[0] * d * k + dx, gy + u[1] * d * k + dy, h) for d, dx, dy, h in
                ((150, 12, 0, 70), (215, 10, 4, 84), (285, 12, 2, 92), (350, 10, 0, 86), (415, 12, 2, 80), (480, 10, 0, 70), (540, 8, 2, 58),
-                (180, -14, 4, 52), (320, -14, 4, 58), (450, -12, 4, 50), (60, 18, 0, 48), (100, -10, 0, 44))]
-    return _flames(anchors, seed=4) + G(_sword(L, blade=blade), gx, gy, sg, rot=SWORD_ANG) + _flames(anchors[:6:2], seed=9, halo=False, lean=-.3), (gx, gy)
+                (180, -14, 4, 52), (320, -14, 4, 58), (450, -12, 4, 50), (60, 18, 0, 48), (100, -10, 0, 44),
+                (40, 30, 0, 96), (100, 44, -2, 104), (170, 62, 0, 96), (250, 70, 4, 84), (400, -44, 0, 84), (470, -50, 2, 100), (540, -46, 2, 92), (575, -30, 6, 70))]
+    return _flames(anchors, seed=4) + G(_sword(L, blade=blade), gx, gy, sg, rot=ang) + _flames(anchors[:6:2], seed=9, halo=False, lean=-.3), (gx, gy)
 
 
 def _fig_body(J, X, L, sk):
