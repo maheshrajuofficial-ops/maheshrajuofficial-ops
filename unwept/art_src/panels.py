@@ -197,9 +197,7 @@ def build():
     # P10 ----------------------------------------------------------------------------------------
     h = 780
     g = apartment(h, figure_back=False) + R(0, 0, W, h, "#000", op=.45)
-    g += hd("jonah", 400, 300, 1.6, dict(mouth="flat"), MON)
-    g += tube([(540, 900, 96), (470, 740, 74), (440, 676, 64)], "#7c7f88", "#4a4c54", cap=False)
-    g += hand2(438, 678, ang=-38, s=1.25, skin=mix("#efd9c8", "#4a6aa8", .22), curl=(.0, .0, .95, .95), thumb=.8, side=-1, spread=.3)
+    g += hd("jonah", 400, 350, 1.6, dict(mouth="flat"), MON)
     g += vignette(W, h, .7)
     P_.append(pnl(h, g, [cap(4, 5, 42, "The chest thing again. Three weeks now."), cap(3, 86, 34, "Heartburn. Probably.")]))
     # P11 ----------------------------------------------------------------------------------------
@@ -318,7 +316,7 @@ def build():
     # P27 ----------------------------------------------------------------------------------------
     h = 920
     g = R(0, 0, W, h, "#030408") + rglow(400, 600, 420, "#3a5aa8", .25)
-    g += hd("jonah", 400, 330, 2.0, dict(eyes="pin", sweat=True, mouth="flat", headset=True), dict(MON, rim="#e8f2ff"))
+    g += hd("jonah", 400, 350, 2.0, dict(eyes="pin", sweat=True, mouth="flat", headset=True), dict(MON, rim="#e8f2ff"))
     for seed, (x, y) in enumerate(((400, 700),)):
         g += cracks(x, y, n=9, length=300, color="#e8f2ff", seed=33, sw=4.5)
     g += sfx(170, 860, "THMP—", 70, "#ff4a5a", rot=-8, sw=7, glow="glow") + sfx(420, 900, "THMP—", 76, "#ff4a5a", rot=-2, sw=7, glow="glow") + sfx(660, 860, "THMP—", 70, "#ff4a5a", rot=8, sw=7, glow="glow")
@@ -367,7 +365,7 @@ def build():
     h = 660
     g = apartment(h) + R(0, 0, W, h, "#000", op=.4)
     jg, sc = figure("jonah", "jonah", rim="#6fb8ff")
-    g += G(jg, 300, 260, .56, rot=-68)
+    g += G(jg, 230, 250, .52, rot=-68)
     g += G(P("M -70,0 L 70,0 L 60,-120 L -60,-120 Z", "#1a1b22", stroke=LINE, sw=3) + P("M 0,0 L 0,90 M -60,90 L 60,90", stroke="#2a2c36", sw=8), 520, 520, rot=38)
     g += controller(650, 600, .55, glow="#5a9cff") + P("M 600,590 C 560,520 520,470 460,430", stroke="#121216", sw=3)
     g += speed_lines(400, 330, W, h, n=40, r0=260, color="#cfe0ff", op=.18, seed=12)
@@ -381,7 +379,7 @@ def build():
         x, y = rnd.uniform(0, W), rnd.uniform(h * .55, h)
         g += P(f"M {x:.0f},{y:.0f} l {rnd.uniform(-3, 3):.0f},-6", stroke="#22263a", sw=1.4)
     g += monitor(160, 40, 480, 240, G(pixel_screen("thanks", 480, 240, ps=5), 160, 40), glow="#5a9cff")
-    g += G(head("jonah", dict(eyes="half", mouth="flat", hl=False), MON), 330, 560, 1.5, rot=-90)
+    g += G(head("jonah", dict(eyes="half", mouth="flat", hl=False), MON), 410, 560, 1.5, rot=-90)
     g += phone(640, 640, 160, 260, notif(-74, -40, 148, "LILY", "call me after", 12) + T(0, -80, "1:49", 30, "#f4f6ff", anchor="middle", font="Arial"), rot=82)
     g += P("M 520,760 C 560,700 640,720 700,680", stroke="#121216", sw=4)
     P_.append(pnl(h, g, [chat(56, 6, 40, chart_rows("?", "where'd he go", "stillwater??", "is he ok", "someone call someone"), "mini"),
@@ -450,11 +448,7 @@ def build():
     # P45 ----------------------------------------------------------------------------------------
     h = 820
     g = vgrad(W, h, [(0, "#0b0618"), (1, "#1a0e2c")]) + mist(-100, 100, W + 200, 400, n=6, color="#8a5cc0", op=.35, seed=6) + silt_ground(W, h, h * .58, seed=7)
-    g += hd("wren_tunic", 400, 330, 1.4, dict(mouth="cough", sludge=True, cracks=True, eyes="half", brow="worried"), VIOL, rot=6)
-    for s_ in (-1, 1):
-        g += tube([(400 + s_ * 165, 556, 74), (400 + s_ * 250, 650, 60), (400 + s_ * 200, 726, 48)], "#e2dce6", "#7a6a8a")
-        g += hand2(400 + s_ * 196, 730, ang=180 - s_ * 30, s=1.4, skin="#d8d0dc", curl=(.45, .4, .45, .5), side=s_, cracks_col="#a673ff", spread=1.3)
-        g += cracks(400 + s_ * 230, 660, 3, 40, "#a673ff", seed=50 + s_)
+    g += hd("wren_tunic", 400, 440, 1.4, dict(mouth="cough", sludge=True, cracks=True, eyes="half", brow="worried"), VIOL, rot=6)
     g += mud_splash(400, 800, 120, seed=21)
     g += silt_ground(W, h, h * .965, seed=8, glossy=False)
     g += sfx(150, 140, "HKK—", 70, "#e8e0f4", rot=-10, sw=7) + sfx(640, 190, "HAKK—", 80, "#e8e0f4", rot=8, sw=7)
@@ -503,8 +497,8 @@ def build():
     h = 660
     g = R(0, 0, W, h, "#07050c") + rglow(500, 330, 380, "#5a3a8a", .35)
     g += hd("wren_tunic", 560, 290, 2.4, dict(cracks=True, mouth="flat", hl=False, look=(-3, 0)), VIOL)
+    g += P("M -40,430 C 40,330 120,250 200,206 C 226,250 236,320 230,376 C 180,420 110,520 60,700 L -40,700 Z", "#120c1a", stroke=LINE, sw=2)
     g += G(murmur_skull(), 18, 560, 2.15, sx=-2.15)
-    g += P("M -40,560 C 40,420 120,330 170,300 L 300,330 C 200,360 120,470 60,700 L -40,700 Z", "#120c1a", stroke=LINE, sw=2)
     g += mist(-100, 300, 560, 360, n=5, color="#7a5ab0", op=.35, seed=16)
     g += T(300, 470, "snf...", 40, "#c9a5ff", font="Patrick Hand", rot=-6) + T(120, 250, "snf...", 34, "#c9a5ff", font="Patrick Hand", rot=4)
     P_.append(pnl(h, g))

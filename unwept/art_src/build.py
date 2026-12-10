@@ -25,7 +25,7 @@ def cover():
     g += R(560, 260, 240, 590, "#f4f0ff", op=.18, flt="blur30") + R(640, 300, 160, 550, "#ffffff", op=.22, flt="blur14")
     # giant Hush rising behind, made of violet mist
     g += rglow(400, 470, 430, "#8a5cff", .55)
-    g += G(hush(with_mist=False), 400, 215, .95, op=.95)
+    g += G(hush(with_mist=False), 400, 275, .95, op=.95)
     g += mist(-100, 600, W + 200, 300, n=8, color="#6a3ab0", op=.55, seed=31, rmin=140, rmax=280)
     g += P(f"M 0,{Hh * .86} Q 260,{Hh * .82} 420,{Hh * .85} T {W},{Hh * .84} L {W},{Hh} L 0,{Hh} Z", "#05030a")
     fg, sc = figure("wren_tunic", "wren_exile", expr=dict(cracks=True, hl=False), rim="#c9a5ff")
