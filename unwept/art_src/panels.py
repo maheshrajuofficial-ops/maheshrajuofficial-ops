@@ -130,8 +130,7 @@ def build():
     g += umbrella_mourner(110, h * 1.02, 2.0, bend=.95, col="#3c414c", umb="#1a1d26", seed=11, rim="#9fb2d6")
     g += gravestone(560, h * .93, 1.55, col="#2a3040", text=["MIRIAM REED", "SHE MADE", "WORLDS"])
     g += fig("jonah11", "jonah11", 360, h * .93, .36, expr=dict(wet=True, hl=False), rim="#9fb2d6")
-    g += fig("lily4", "lily4", 430, h * .93, .42, expr=dict(wet=True, look=(-3, -3)), rim="#9fb2d6")
-    g += C(398, h * .93 - 965 * .266 + 500 * .266 + 8, 7, "#e9d4c4", stroke=LINE, sw=1.2)
+    g += fig("lily4", "lily4", 418, h * .93, .31, expr=dict(wet=True, look=(-3, -3)), rim="#9fb2d6")
     g += rain(W, h, n=240, color="#c8d8f0", op=.3, seed=4) + vignette(W, h, .7)
     P_.append(pnl(h, g, [cap(5, 5, 40, "Everyone cried.")]))
     # P4 -----------------------------------------------------------------------------------------
