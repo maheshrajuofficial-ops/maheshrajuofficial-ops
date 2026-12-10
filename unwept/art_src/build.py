@@ -101,7 +101,7 @@ def sheet(no, name, alias, role, color, stage_svg, bust_svg, exprs, pal, notes, 
     ex = "".join(exprs)
     nt = "".join(f"<li>{n}</li>" for n in notes)
     q = f'<blockquote>{esc(quote)}</blockquote>' if quote else ""
-    ch = "".join(c for c in chibis if c)
+    ch = ""  # chibi cards are switched off: the user does not want chibis
     fun = ""
     if ch or fact_rows:
         fun = f'<div class="sh-fun{"" if ch else " nochibi"}">{f"""<div class="sh-chibi">{ch}</div>""" if ch else ""}{facts(fact_rows) if fact_rows else ""}</div>'
