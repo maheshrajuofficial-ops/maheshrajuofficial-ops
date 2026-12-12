@@ -9,6 +9,8 @@ Run from unwept/art_src:
   python3 cast/preview.py --panels 7,52 --legacy
   python3 cast/preview.py --sheets --out cast/_preview/me_sheets   # the character-design section as the reader shows
                                                 # it -> me_sheets_01.png .. _10.png (one per sheet)
+  python3 cast/preview.py --chapter 2 --panels 1,2,3,4,5,6 --out cast/_preview/ch02_a.png
+                                                # chapters 2-40 WITH lettering, as readers see them
   Several artists work at once: ALWAYS pass --out with your own prefix for --panels/--sheets/--snippet.
 Sheets (PNG, written to cast/_preview/):
   full   - every variant's full figure on the character-sheet stage
@@ -90,11 +92,33 @@ def main():
     ap.add_argument("--out")
     ap.add_argument("--panels", help="comma list of Chapter 1 panel numbers (1-60)")
     ap.add_argument("--sheets", action="store_true")
+    ap.add_argument("--chapter", type=int, help="chapter number (2-40); use with --panels")
+    ap.add_argument("--scale", type=float, default=0.6, help="screenshot scale for --chapter")
     a = ap.parse_args()
     od = os.path.join(HERE, "_preview")
     os.makedirs(od, exist_ok=True)
     if a.legacy:
         os.environ["UNWEPT_LEGACY"] = "1"
+    if a.chapter:
+        env = dict(os.environ, UNWEPT_NOINDEX="1")
+        subprocess.run([sys.executable, "build.py", "--book", str(a.chapter)], check=True, env=env)
+        page_ = os.path.abspath(os.path.join(ROOT, "..", "book", f"ch{a.chapter:02d}.html"))
+        want = [int(x) for x in a.panels.split(",")] if a.panels else []
+        out = os.path.abspath(a.out or os.path.join(od, f"ch{a.chapter:02d}_panels.png"))
+        js = out[:-4] + "_tmp.js"
+        open(js, "w").write("""const { chromium } = require('playwright');
+(async () => { const [,, file, out, ch, want, sc] = process.argv; const b = await chromium.launch();
+const p = await b.newPage({ viewport: { width: 800, height: 900 }, deviceScaleFactor: +sc });
+await p.goto('file://' + file); await p.evaluate(() => document.fonts.ready);
+const ids = want ? want.split(',').map(n => 'c' + ch + 'p' + n) : null;
+await p.evaluate((ids) => { document.querySelector('.topbar').style.display = 'none';
+  document.querySelectorAll('.ch-card,.ch-end,.foot,.gut').forEach(e => e.style.display = 'none');
+  document.querySelectorAll('figure.pn').forEach(f => { if (ids && !ids.includes(f.id)) f.style.display = 'none'; else f.style.marginBottom = '14px'; }); }, ids);
+await p.waitForTimeout(300); await p.screenshot({ path: out, fullPage: true }); await b.close(); })();""")
+        subprocess.run(["node", js, page_, out, str(a.chapter), a.panels or "", str(a.scale)], check=True)
+        os.remove(js)
+        print("wrote", out)
+        return
     if a.panels:
         import panels
         want = [int(x) for x in a.panels.split(",")]

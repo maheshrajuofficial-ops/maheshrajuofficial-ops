@@ -1,0 +1,134 @@
+# How to draw an UNWEPT chapter
+
+UNWEPT is an original dark-fantasy manhwa (vertical webtoon). All art is
+hand-authored SVG written from Python. Chapter 1 (`panels.py`) and the whole cast
+are finished and approved by the user. You draw one more chapter in the same
+style. The user cares about quality AND cost: work in large batches, look at
+each batch once, fix what is clearly wrong, move on.
+
+## Files
+
+* `cast/ref/chapters/chNN.md`: the chapter script. Every panel has a mood, a
+  size, an ART line (what to draw) and its lettering.
+* `chapters/chNN.py`: YOUR file. One function per script panel: `p1()`, `p2()`,
+  and so on. Each returns `panel(h, svg, zone=..., at=...)`.
+* `chapter_kit.py`: import everything from here (`from chapter_kit import *`).
+  Read its docstring.
+* `locations.py`: SHARED reusable backgrounds (Lanternhall, the Pale, the Spill,
+  the Fringe...). Before drawing a location, check whether it is already there.
+  Whenever you draw a background that later chapters will need again, add it
+  here as a function `loc_<name>(W, h, seed=1, **opts)` with a one-line
+  docstring. Never change existing functions' signatures or their look.
+* `panels.py`: Chapter 1. Read 4–5 of its panel functions as composition
+  examples (e.g. P5, P10, P45, P52, P60). Do not edit it.
+* `cast/ART_DIRECTION.md` section 3: the expression (`expr`) and lighting
+  (`lit`) keys every character accepts.
+
+## Lettering is automatic
+
+Do not type any dialogue, captions, sound effects or system windows. The kit
+letters every panel from the script. Your job is to leave room for it and point
+it at the right place:
+
+* `zone` decides where the lettering stacks: "top" (default), "bottom", "left",
+  "right", or "split" (captions top, bubbles bottom). Compose the art so the zone
+  is free of faces.
+* `at=[...]` moves single items (one entry per script item, in order, None =
+  auto). Use it to put each speech bubble beside its speaker: `at=[None, (8, 60),
+  (52, 18, 34)]`. Values are % of panel width/height: (x, y) or (x, y, w), or
+  dict(x=, y=, w=, tail="b|t|l|r", tx=30).
+* If text overflows (the build prints "lettering overflow in [...]"), make that
+  panel taller or switch zones.
+* Text that is part of the scene (a sign, a page, a screen) may be drawn in the
+  art with `T(...)`. Then drop that item from the lettering with `drop=(i,)`.
+
+## Characters
+
+Never draw a main character by hand. Use the finished models so everyone stays
+on-model.
+
+* Head and bust: `hd(key, x, y, scale, expr, lit, rot=0, flip=False, body=True)`.
+  * Face center lands at (x, y). At scale 1 the bust spans about 340×330.
+* Full figure: `fig(key, figkey, x, ground_y, scale, expr, rim, lit)`.
+  * The feet land on `ground_y`. At scale 1 the figure is about 965 tall.
+* Head keys and the looks they draw:
+  * `wren`: Lanternhall coat
+  * `wren_tunic`: exile tunic
+  * `jonah`: Earth, age 24
+  * `jonah11`, `lily4`, `lily17`
+  * `june`, `otto`, `solenne`, `dorian`, `iona`, `severin`, `miriam`, `maren`
+  * Plus any keys registered later in `cast/__init__.py` HEADS (supporting
+    characters and extras).
+* Figure keys (the second argument to `fig`):
+  * `wren` (Lanternhall), `wren_exile` (tunic), `jonah`
+  * `june`, `otto`, `solenne`, `dorian`, `iona`, `severin`, `miriam`, `jonah11`, `lily4`
+  * Plus registered FIGS.
+* Creatures:
+  * `hush(seam, with_mist)`, figure frame, feet at y 965
+  * `hush_mask`
+  * `murmur(s, facing)`, `murmur_skull()`
+  * `wail(s)`, `dirge(s)`, `lament(s)` (origin at the feet)
+  * `crumb(s, scared, mood)`
+  * `human_silhouette(h, col)` for crowds
+* Which look Wren wears depends on the story. Read the script: outside the Pale
+  he wears the tunic; at Lanternhall he wears the coat and black gloves.
+* Lighting: `light_for(mood)` gives the preset for the panel's mood (VIOL, MON,
+  RAIN, UNDER, FIRE, GOLD, COLD, DAWN, NIGHT). Use the same one on every
+  character in a panel.
+* Unnamed people (students, soldiers, citizens, Auditors): use the extras
+  registered in `cast/__init__.py` if they exist. Otherwise use silhouettes or
+  figures seen from far away. Never draw a sloppy close-up face by hand.
+
+## Panels
+
+* Width is always 800.
+* Height by script size:
+  * md: 520–760
+  * sm: 380–480
+  * wide: 420–520
+  * xl or tall: 900–1300
+* Backgrounds: `mood_bg(mood, h, seed)`, the scenes helpers (`drowned_ruins`,
+  `silt_ground`, `void_bg`, `mud_splash`, `rain`, `particles`, `mist`, `rglow`,
+  `vignette`, `speed_lines`...), and `locations.py`.
+* Vary the shots like a real webtoon:
+  * establishing wide shots
+  * medium two-shots
+  * tight close-ups on eyes or hands
+  * inserts of objects
+  * impact panels with speed lines
+
+  Never draw five busts in a row from the same angle.
+* For panels that are mostly a system window or text, keep the art simple:
+  `mood_bg` plus a soft glow or a hand. The window itself is lettered
+  automatically.
+* Keep each panel's SVG under about 250 KB. Reuse a character only at the sizes
+  you need. Avoid hundreds of particles.
+* Deterministic output: seeded `random.Random(n)` only. Use `uid()` for every
+  id.
+
+## Workflow (keep it cheap)
+
+1. Read this guide, the `chapter_kit.py` docstring, your script, and 4–5 Chapter 1
+   panel functions. Check `locations.py`.
+2. If `chapters/chNN.py` already exists, an earlier run was cut off. Keep what is
+   there and continue with the missing panels: the build prints which panels are
+   still placeholders.
+3. Write panels in batches of about 10 in a single edit.
+4. Render the batch once with lettering:
+   `python3 cast/preview.py --chapter N --panels 1,2,...,10 --out cast/_preview/chNN_a.png`
+   and Read the image. Fix clear problems: a broken character, lettering over a
+   face, an empty or confusing panel, a wrong outfit. At most 2 render rounds per
+   batch.
+5. When every panel is drawn, run the strict build:
+   `UNWEPT_STRICT=1 UNWEPT_NOINDEX=1 python3 build.py --book N`. It must report
+   N/N panels drawn, no errors and no lettering overflow.
+6. Commit and push your files only (the chapter file, `locations.py` if changed,
+   and the built `../book/chNN.html` and `../book/status.json`):
+   ```
+   git add art_src/chapters/chNN.py art_src/locations.py book/chNN.html book/status.json   # from unwept/
+   git commit -m "Draw Chapter N: <title>" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+   Claude-Session: https://claude.ai/code/session_01Ncr1V5yTiPNu3ZLfjWJMd4"
+   git push -u origin claude/busy-noether-nbmr62
+   ```
+   Retry the push up to 4 times on network errors. Never force-push. Push to no
+   other branch.

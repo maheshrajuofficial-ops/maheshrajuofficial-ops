@@ -1,5 +1,5 @@
 """Builds UNWEPT Arc 1 / Chapter 1 illustrated comic + character design sheets as one HTML file."""
-import sys, html as H
+import os, sys, html as H
 from art import *
 from chars import head, CAST
 from figures import figure
@@ -286,6 +286,13 @@ def letter(l):
         return f'<div class="lt whisper" style="{pos}">{esc(l["text"])}</div>'
     if t == "pix":
         return f'<div class="lt pix" style="{pos}">{esc(l["text"])}</div>'
+    if t == "sfx":
+        return f'<div class="lt sfx {l.get("style", "")}" style="left:{l.get("x", 60)}%;top:{l.get("y", 40)}%">{esc(l["text"])}</div>'
+    if t == "sys":
+        return f'<div class="lt sys k-{l.get("style", "under")}" style="{pos}">{esc(l["text"])}</div>'
+    if t == "ghost":
+        who = f'<b>{esc(l["who"])}</b>' if l.get("who") else ""
+        return f'<div class="lt ghost" style="{pos}">{who}{esc(l["text"])}</div>'
     return ""
 
 
@@ -305,6 +312,89 @@ def chapter():
 
 CSS = open("comic.css").read()
 FONTS = open("fonts/fonts.css").read()
+
+PROG_JS = "<script>(function(){var b=document.getElementById('bar');function f(){var h=document.documentElement,m=h.scrollHeight-h.clientHeight;b.style.width=(m>0?h.scrollTop/m*100:0)+'%';}addEventListener('scroll',f,{passive:true});f();})();</script>"
+
+
+def html_page(title, nav, body):
+    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{esc(title)}</title><style>{FONTS}</style><style>{CSS}</style></head>
+<body><div class="topbar"><a class="logo" href="index.html">UNWEPT</a><nav>{nav}</nav><div class="prog"><i id="bar"></i></div></div>
+{SHARED_DEFS}
+<main>{body}</main>
+<footer class="foot">UNWEPT · original series · all art hand-coded as vector illustration</footer>
+{PROG_JS}
+</body></html>'''
+
+
+def panels_html(items, ch):
+    out, n = [], 0
+    for p in items:
+        if "gutter" in p:
+            out.append(f'<div class="gut{" fade" if p.get("fade") else ""}" style="aspect-ratio:800/{p["gutter"]}"></div>')
+            continue
+        n += 1
+        lts = "".join(letter(l) for l in p["L"])
+        out.append(f'<figure class="pn {p.get("cls", "")}" id="c{ch}p{n}" style="aspect-ratio:800/{p["h"]}">{svg(f"0 0 800 {p["h"]}", p["svg"])}{lts}<span class="pno">P{n}</span></figure>')
+    return "".join(out)
+
+
+def arc_of(n):
+    return ("ARC 1 · UNLIT" if n <= 10 else "ARC 2 · THE HUSH" if n <= 20 else "ARC 3 · STILLWATER" if n <= 30 else "ARC 4 · FATHOM")
+
+
+def book(outdir, chapters):
+    """Multi-page book: index.html (cover, cast, contents) + chNN.html per chapter."""
+    import json, os, chapter_kit
+    os.makedirs(outdir, exist_ok=True)
+    idx = json.load(open("cast/ref/chapters/index.json"))
+    titles = {c["no"]: c["title"] for c in idx}
+    stp = os.path.join(outdir, "status.json")
+    status = json.load(open(stp)) if os.path.exists(stp) else {}
+    for n in chapters:
+        if n == 1:
+            items, rep = panels.build(), dict(missing=[], overflow=[], errors=[], total=60)
+        else:
+            _, items, rep = chapter_kit.build_chapter(n)
+        prev_a = f'<a href="ch{n - 1:02d}.html">← Ch {n - 1}</a>' if n > 1 else ""
+        next_a = f'<a href="ch{n + 1:02d}.html">Ch {n + 1} →</a>' if n < 40 else ""
+        card = (f'<section id="ch{n}" class="chapter"><div class="ch-card"><div class="ch-arc">{arc_of(n)}</div><div class="ch-no">CHAPTER {n}</div>'
+                f'<h2>{esc(titles[n].upper())}</h2><div class="ch-rule"></div></div>')
+        nxt = (f'<p class="end2">Next: <b><a href="ch{n + 1:02d}.html">Chapter {n + 1} · {esc(titles[n + 1])}</a></b></p>' if n < 40 else '<p class="end2">The end.</p>')
+        end = f'<div class="ch-end"><div class="ch-rule"></div><p class="end1">END OF CHAPTER {n}</p>{nxt}</div></section>'
+        nav = f'<a href="index.html#contents">Contents</a>{prev_a}{next_a}'
+        open(os.path.join(outdir, f"ch{n:02d}.html"), "w").write(html_page(f"UNWEPT · Chapter {n}", nav, card + panels_html(items, n) + end))
+        done = rep["total"] - len(rep["missing"])
+        status[str(n)] = dict(done=done, total=rep["total"], overflow=rep["overflow"], errors=rep["errors"])
+        print(f"ch{n:02d}: {done}/{rep['total']} panels drawn" + (f", lettering overflow in {rep['overflow']}" if rep["overflow"] else "") + (f", ERRORS {rep['errors']}" if rep["errors"] else ""))
+    json.dump(status, open(stp, "w"), indent=1)
+    if os.environ.get("UNWEPT_NOINDEX"):
+        return
+    cards = []
+    for c in idx:
+        n = c["no"]
+        st = status.get(str(n))
+        if st and st["done"] == st["total"]:
+            badge, cls, href = "Read", "ready", f' href="ch{n:02d}.html"'
+        elif st and st["done"]:
+            badge, cls, href = f'{st["done"]}/{st["total"]} panels', "wip", f' href="ch{n:02d}.html"'
+        else:
+            badge, cls, href = "Coming soon", "soon", ""
+        cards.append(f'<a class="toc-c {cls}"{href}><span class="toc-n">{n:02d}</span><span class="toc-t">{esc(c["title"])}</span><span class="toc-b">{badge}</span></a>')
+    arcs = ""
+    for a0, a1 in ((1, 10), (11, 20), (21, 30), (31, 40)):
+        arcs += f'<h3 class="toc-arc">{arc_of(a0)}</h3><div class="toc-g">' + "".join(cards[a0 - 1:a1]) + "</div>"
+    toc = f'<section id="contents" class="toc"><h2 class="sec-h">CONTENTS</h2><p class="sec-sub">Forty chapters. New chapters appear here as they are drawn.</p>{arcs}</section>'
+    cov = cover().replace('href="#ch1"', 'href="ch01.html"')
+    nav = '<a href="#cast">Cast</a><a href="#contents">Contents</a>'
+    open(os.path.join(outdir, "index.html"), "w").write(html_page("UNWEPT", nav, cov + toc + cast()))
+    print("wrote", outdir)
+
+
+if OUT == "--book":
+    want = [int(x) for x in ONLY.split(",")] if ONLY and ONLY != "all" else list(range(1, 41))
+    book(os.path.join("..", "book"), want)
+    raise SystemExit
 parts = []
 if ONLY in (None, "cover"):
     parts.append(cover())
