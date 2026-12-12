@@ -176,3 +176,273 @@ def loc_lanthorn_street(W, h, seed=1, horizon=.6):
         y = hy + 6 + (i * i) * (h - hy) / 110
         out.append(R(0, y, W, 2, "#2a1c2a", op=.6))
     return "".join(out)
+
+
+# ------------------------------------------------------------------ Lanternhall (chapter 5)
+def _wick_far(W, hy, x=None, op=.8):
+    x = W * .5 if x is None else x
+    return (rglow(x, hy * .55, 260, "#fff0c0", .45 * op) +
+            P(f"M {x - 16} {hy} L {x - 8} 0 L {x + 8} 0 L {x + 16} {hy} Z", "#fff8e0", op=.55 * op, flt="blur6"))
+
+
+def _lantern_brass(x, y, s=1, glow=True):
+    g = (R(-7, -10, 14, 10, "#b8863a") + R(-12, 0, 24, 36, "#ffd98a", op=.9, stroke="#b8863a", sw=3) +
+         R(-14, 36, 28, 6, "#b8863a") + P("M -12 0 L 12 36 M 12 0 L -12 36", stroke="#b8863a", sw=1.2, op=.6))
+    if glow:
+        g = C(0, 18, 38, "#ffc860", op=.35, flt="blur14") + g
+    return G(g, x, y, s)
+
+
+def loc_kindle_gate(W, h, seed=1, horizon=.74):
+    """Dawn at the Kindle Ward gate: a tall black-stone arch hung with brass lanterns in the foreground, cobbled approach, the pale Wick glowing in the morning haze behind."""
+    from random import Random
+    rnd = Random(seed)
+    hy = h * horizon
+    out = [vgrad(W, h, [(0, "#4a3a5a"), (.45, "#c8908a"), (.8, "#f0c8a0"), (1, "#5a4048")])]
+    out.append(_wick_far(W, hy, W * .5))
+    for i in range(7):  # far rooftops in haze
+        x = i * 130 - 20
+        out.append(R(x, hy - rnd.uniform(40, 110), 110, 200, "#8a6a7a", op=.5))
+        out.append(P(f"M {x - 6} {hy - 80} L {x + 55} {hy - 120} L {x + 116} {hy - 80} Z", "#7a5a6a", op=.45))
+    out.append(mist(-100, hy - 90, W + 200, 160, n=7, color="#f0d0c0", op=.35, seed=seed))
+    out.append(R(0, hy, W, h - hy, "#5a4650"))
+    for i in range(9):
+        y = hy + 4 + i * i * (h - hy) / 90
+        out.append(R(0, y, W, 2, "#2a1c26", op=.6))
+    # the arch, big and dark
+    ax0, ax1 = 70, W - 70
+    top = h * .06
+    pil = 110
+    out.append(R(ax0, top, pil, hy + 20 - top, "#14101c", stroke="#2c2438", sw=3))
+    out.append(R(ax1 - pil, top, pil, hy + 20 - top, "#14101c", stroke="#2c2438", sw=3))
+    out.append(P(f"M {ax0} {top + 190} Q {W / 2} {top - 150} {ax1} {top + 190} L {ax1} {top - 10} L {ax0} {top - 10} Z", "#14101c", stroke="#2c2438", sw=3))
+    out.append(P(f"M {ax0 + pil} {top + 210} Q {W / 2} {top - 60} {ax1 - pil} {top + 210}", stroke="#3a2e4a", sw=5))
+    for yy in range(int(top + 20), int(hy), 46):
+        out.append(R(ax0, yy, pil, 2, "#0a0810", op=.7) + R(ax1 - pil, yy, pil, 2, "#0a0810", op=.7))
+    for lx in (ax0 + 20, ax0 + pil - 20, ax1 - 20, ax1 - pil + 20):
+        out.append(P(f"M {lx} {top + 160} L {lx} {top + 220}", stroke="#b8863a", sw=2))
+        out.append(_lantern_brass(lx, top + 220, 1.3))
+    for i, lx in enumerate((W * .3, W * .5, W * .7)):
+        ly = top + 100 - abs(i - 1) * -30
+        out.append(_lantern_brass(lx, ly + 60, 1.1))
+    out.append(R(0, 0, W, h, "#000", op=.08))
+    return "".join(out)
+
+
+def loc_lanternhall(W, h, seed=1):
+    """Establishing view of LANTERNHALL: black-basalt academy with brass-domed towers and lantern-lined bridges spanning a canyon in the Kindle Ward, silver-lantern banners, the Wick in the haze."""
+    from random import Random
+    rnd = Random(seed)
+    out = [vgrad(W, h, [(0, "#3a3050"), (.3, "#a8788a"), (.55, "#e8c8a0"), (1, "#2a2030")])]
+    out.append(_wick_far(W, h * .5, W * .5, .9))
+    # canyon walls
+    out.append(P(f"M 0 {h * .3} L 120 {h * .36} L 150 {h * .62} L 90 {h} L 0 {h} Z", "#120e1a", stroke="#2a2236", sw=3))
+    out.append(P(f"M {W} {h * .26} L {W - 130} {h * .34} L {W - 170} {h * .6} L {W - 100} {h} L {W} {h} Z", "#120e1a", stroke="#2a2236", sw=3))
+    # far canyon floor haze
+    out.append(R(0, h * .72, W, h * .28, "#1a1424"))
+    # main building
+    bx0, bx1, by = 170, W - 170, h * .66
+    out.append(R(bx0, by - 150, bx1 - bx0, 150 + (h * .3), "#16121e", stroke="#2c2438", sw=3))
+    for i in range(7):
+        out.append(R(bx0 + 20 + i * 62, by - 120, 24, 70, "#ffd98a", op=.75 if i % 2 else .4, flt="glow"))
+        out.append(P(f"M {bx0 + 20 + i * 62} {by - 120} Q {bx0 + 32 + i * 62} {by - 142} {bx0 + 44 + i * 62} {by - 120}", "#16121e"))
+    # towers with brass domes
+    for tx, tw, th in ((bx0 - 30, 90, 330), (bx1 - 60, 90, 330), (W * .5 - 55, 110, 420), (bx0 + 130, 70, 250), (bx1 - 200, 70, 250)):
+        tt = by - th
+        out.append(R(tx, tt, tw, th + 40, "#1a1624", stroke="#2c2438", sw=3))
+        out.append(P(f"M {tx - 8} {tt} Q {tx + tw / 2} {tt - tw * .95} {tx + tw + 8} {tt} Z", "#9a6e2c", stroke="#3a2610", sw=3))
+        out.append(P(f"M {tx + tw * .25} {tt - 4} Q {tx + tw * .4} {tt - tw * .6} {tx + tw * .5} {tt - tw * .85}", stroke="#ffd98a", sw=3, op=.6))
+        out.append(P(f"M {tx + tw / 2} {tt - tw * .9} L {tx + tw / 2} {tt - tw * 1.15}", stroke="#c89a4a", sw=3))
+        for k in range(3):
+            out.append(R(tx + tw / 2 - 6, tt + 36 + k * 80, 12, 34, "#ffd98a", op=.8, flt="glow"))
+    # bridges with lanterns
+    for by2, x0, x1 in ((h * .52, 0, 200), (h * .56, W - 200, W), (h * .8, 0, W)):
+        out.append(R(x0, by2, x1 - x0, 14, "#0e0a14", stroke="#2c2438", sw=2))
+        for x in range(int(x0) + 12, int(x1), 56):
+            out.append(R(x, by2 - 16, 3, 16, "#0e0a14") + C(x + 1, by2 - 22, 5, "#ffcf7a", flt="glow"))
+    # banners
+    for bx in (bx0 + 70, bx1 - 90, W * .5 - 70, W * .5 + 70):
+        out.append(P(f"M {bx - 14} {by - 96} L {bx + 14} {by - 96} L {bx + 14} {by - 20} L {bx} {by - 32} L {bx - 14} {by - 20} Z", "#1c2438", stroke="#9aa8c0", sw=1.5))
+        out.append(P(f"M {bx} {by - 84} l 0 -4 M {bx - 5} {by - 76} l 10 0 l -2 14 l -6 0 Z", stroke="#d8e0f0", sw=1.4))
+    out.append(R(0, by + 80, W, h - by - 80, "#0c0812", op=.9))
+    out.append(mist(-100, h * .78, W + 200, 200, n=9, color="#8a6a88", op=.4, seed=seed))
+    out.append(mist(-100, h * .45, W + 200, 150, n=6, color="#f0d0c0", op=.22, seed=seed + 1))
+    return "".join(out)
+
+
+def loc_academy_bridge(W, h, seed=1, hy=.55):
+    """A lantern-lined stone bridge at Lanternhall seen in perspective, towers and the Wick in the dusk haze ahead."""
+    from random import Random
+    rnd = Random(seed)
+    y0 = h * hy
+    out = [vgrad(W, h, [(0, "#3a3050"), (.5, "#c89090"), (1, "#2a2030")])]
+    out.append(_wick_far(W, y0, W * .62, .8))
+    for tx, tw, th in ((120, 80, 200), (260, 60, 150), (480, 90, 230), (640, 70, 170)):
+        out.append(R(tx, y0 - th, tw, th, "#241c30", op=.85))
+        out.append(P(f"M {tx - 6} {y0 - th} Q {tx + tw / 2} {y0 - th - tw} {tx + tw + 6} {y0 - th} Z", "#6a4a3a", op=.85))
+    out.append(R(0, y0, W, h - y0, "#120e1a"))
+    out.append(P(f"M {W * .44} {y0} L {W * .56} {y0} L {W * .98} {h} L {W * .02} {h} Z", "#3a3040"))
+    for i in range(10):
+        t = (i / 10) ** 1.8
+        yy = y0 + t * (h - y0)
+        out.append(R(W * (.44 - .42 * t), yy, W * (.12 + .84 * t), 2, "#1a1420", op=.7))
+    for side in (-1, 1):
+        for i in range(6):
+            t = (i / 6) ** 1.7 + .02
+            yy = y0 + t * (h - y0)
+            xx = W * .5 + side * W * (.06 + .44 * t)
+            sc = .3 + 1.7 * t
+            out.append(R(xx - 3 * sc, yy - 70 * sc, 6 * sc, 70 * sc, "#0e0a14"))
+            out.append(C(xx, yy - 76 * sc, 9 * sc, "#ffcf7a", flt="glow") + C(xx, yy - 76 * sc, 24 * sc, "#ffcf7a", op=.18, flt="blur6"))
+    out.append(mist(-100, y0 - 30, W + 200, 120, n=6, color="#d8b0b0", op=.3, seed=seed))
+    return "".join(out)
+
+
+def loc_great_hall(W, h, seed=1, hy=.74):
+    """The GREAT HALL of Lanternhall: vaulted black ceiling ribs, stained-glass lanterns hanging on chains, a stone floor with a white-gold glow at the far end."""
+    from random import Random
+    rnd = Random(seed)
+    y0 = h * hy
+    out = [vgrad(W, h, [(0, "#0c0a14"), (.5, "#1c1828"), (1, "#2a2434")])]
+    out.append(rglow(W * .5, y0 * .6, 360, "#fff0d0", .22))
+    for i in range(-5, 6):
+        out.append(P(f"M {W / 2 + i * 150} {y0 + 20} Q {W / 2 + i * 70} {-60} {W / 2} {-120}", stroke="#2c2438", sw=14))
+    for i in range(5):
+        yy = y0 - 30 - i * y0 * .17
+        out.append(P(f"M 0 {yy} Q {W / 2} {yy - 70 - i * 6} {W} {yy}", stroke="#1a1626", sw=10))
+    for side in (-1, 1):
+        for i in range(3):
+            x = W * .5 + side * (200 + i * 80)
+            out.append(R(x - 14 + (0), y0 * .15, 28, y0 * .85, "#14101c", stroke="#2c2438", sw=2))
+    cols = ["#ffd56b", "#ff7a6a", "#6ab8ff", "#b48cff", "#7affc0"]
+    for i in range(8):
+        x = 70 + i * 94 + rnd.uniform(-10, 10)
+        ln = rnd.uniform(60, 190)
+        c = cols[i % 5]
+        out.append(P(f"M {x} 0 L {x} {ln}", stroke="#0a0810", sw=2))
+        out.append(P(f"M {x - 18} {ln} L {x + 18} {ln} L {x + 12} {ln + 46} L {x - 12} {ln + 46} Z", c, stroke="#0a0810", sw=2, op=.8))
+        out.append(C(x, ln + 22, 40, c, op=.22, flt="blur14"))
+    out.append(R(0, y0, W, h - y0, "#2a2430"))
+    for i in range(8):
+        yy = y0 + i * i * (h - y0) / 56
+        out.append(R(0, yy, W, 2, "#0e0a14", op=.6))
+    out.append(R(0, y0, W, 8, "#fff0d0", op=.12, flt="blur6"))
+    return "".join(out)
+
+
+def loc_dorm(W, h, seed=1, night=False):
+    """Kindle Wing dorm: a narrow stone room with two plain beds, a window in the back wall (night=True: the Wick glows over the city outside)."""
+    from random import Random
+    rnd = Random(seed)
+    fy = h * .72
+    wall = "#2a2230" if not night else "#10101c"
+    out = [vgrad(W, h, [(0, wall), (1, "#14101a")])]
+    for r in range(int(fy // 50) + 1):
+        out.append(R(0, r * 50, W, 2, "#0a0710", op=.6))
+        for bx in range((r % 2) * 60, W, 120):
+            out.append(R(bx, r * 50, 2, 50, "#0a0710", op=.45))
+    # window
+    wx, wy, ww, wh = W * .5 - 90, h * .08, 180, h * .5
+    sky = vgrad(ww, wh, [(0, "#0a1024"), (1, "#3a2a50")] if night else [(0, "#6a4a5a"), (1, "#e0b090")])
+    out.append(R(wx - 10, wy - 10, ww + 20, wh + 20, "#0c0810", stroke="#3a2c40", sw=3))
+    out.append(G(sky, wx, wy))
+    out.append(P(f"M {wx + ww * .5 - 6} {wy + wh} L {wx + ww * .5 - 3} {wy} L {wx + ww * .5 + 3} {wy} L {wx + ww * .5 + 6} {wy + wh} Z", "#fff8e0", op=.75, flt="blur6"))
+    out.append(rglow(wx + ww / 2, wy + wh * .5, 200, "#fff0c0", .35))
+    out.append(R(wx + ww / 2 - 3, wy, 6, wh, "#0c0810") + R(wx, wy + wh * .5 - 3, ww, 6, "#0c0810"))
+    out.append(R(0, fy, W, h - fy, "#2a1c14"))
+    for i in range(7):
+        out.append(R(0, fy + 8 + i * (h - fy) / 7, W, 2, "#120a06", op=.7))
+    for bx in (30, W - 250):
+        out.append(R(bx, fy - 90, 220, 70, "#3a3048", rx=6, stroke="#0a0710", sw=3))
+        out.append(R(bx, fy - 100, 220, 26, "#6a5a78", rx=8, stroke="#0a0710", sw=3))
+        out.append(R(bx, fy - 20, 10, 60, "#1a1218") + R(bx + 210, fy - 20, 10, 60, "#1a1218"))
+    out.append(R(0, 0, W, h, "#000", op=.18 if night else .08))
+    return "".join(out)
+
+
+def loc_exam_hall(W, h, seed=1):
+    """Entrance exam hall: tall arched windows with cold gold light, rows of wooden desks receding in perspective."""
+    from random import Random
+    y0 = h * .42
+    out = [vgrad(W, h, [(0, "#1a1408"), (.4, "#3a2c14"), (1, "#14100a")])]
+    for i in range(5):
+        x = 40 + i * 160
+        out.append(P(f"M {x} {y0 + 10} L {x} {y0 - 120} Q {x + 55} {y0 - 220} {x + 110} {y0 - 120} L {x + 110} {y0 + 10} Z", "#ffe6a8", op=.55, stroke="#0c0804", sw=5))
+        out.append(P(f"M {x + 55} {y0 + 10} L {x + 55} {y0 - 190} M {x} {y0 - 70} L {x + 110} {y0 - 70}", stroke="#0c0804", sw=3))
+        out.append(P(f"M {x + 20} {y0 + 10} L {x - 60} {h} L {x + 150} {h} L {x + 100} {y0 + 10} Z", "#ffe6a8", op=.06))
+    out.append(R(0, y0, W, h - y0, "#2a2012"))
+    for r in range(6):
+        t = (r + 1) / 6
+        yy = y0 + 30 + t * t * (h - y0 - 40)
+        sc = .3 + t * 1.5
+        for c in range(-4, 5):
+            x = W / 2 + c * 112 * sc
+            out.append(R(x - 36 * sc, yy - 22 * sc, 72 * sc, 22 * sc, "#4a3820", stroke="#0c0804", sw=1.5))
+            out.append(R(x - 34 * sc, yy, 4 * sc, 26 * sc, "#1a1208") + R(x + 30 * sc, yy, 4 * sc, 26 * sc, "#1a1208"))
+            out.append(R(x - 24 * sc, yy - 20 * sc, 30 * sc, 16 * sc, "#e8dcc0", op=.8))
+    out.append(R(0, 0, W, h, "#000", op=.1))
+    return "".join(out)
+
+
+def loc_corridor(W, h, seed=1, hy=.55):
+    """A Lanternhall stone corridor in perspective: arched ceiling, pillars on both sides, brass lanterns, a bright window at the far end."""
+    y0 = h * hy
+    out = [vgrad(W, h, [(0, "#14101c"), (.5, "#2a2234"), (1, "#1a1420")])]
+    out.append(R(W * .38, y0 - 150, W * .24, 200, "#ffe0b0", op=.6, flt="blur6") + rglow(W / 2, y0 - 60, 220, "#ffe0b0", .4))
+    out.append(P(f"M 0 0 L {W * .38} {y0 - 150} L {W * .38} {y0 + 50} L 0 {h} Z", "#241c2e"))
+    out.append(P(f"M {W} 0 L {W * .62} {y0 - 150} L {W * .62} {y0 + 50} L {W} {h} Z", "#241c2e"))
+    out.append(P(f"M 0 {h} L {W * .38} {y0 + 50} L {W * .62} {y0 + 50} L {W} {h} Z", "#3a3040"))
+    for i in range(6):
+        t = (i / 6) ** 1.6
+        for side in (-1, 1):
+            x = W * .5 + side * (W * .12 + W * .5 * (1 - t) ** 1.0 * (1 - t) * 0 + (W * .38) * (1 - t))
+            x = W * .5 + side * (W * .12 + W * .5 * (1 - t))
+            pw = 18 + 60 * (1 - t)
+            top = y0 - 150 * (.2 + .8 * (1 - t)) - (1 - t) * 60
+            out.append(R(x - pw / 2, top, pw, (y0 + 50 + (h - y0 - 50) * (1 - t) * .8) - top, "#120e1a", stroke="#2c2438", sw=2))
+            out.append(_lantern_brass(x - side * pw * .9, top + 90 * (1 - t) + 30, .5 + (1 - t) * 1.2))
+    for i in range(8):
+        t = i / 8
+        out.append(R(W * (.38 - .38 * t), y0 + 50 + (h - y0 - 50) * t * t, W * (.24 + .76 * t), 2, "#14101c", op=.6))
+    return "".join(out)
+
+
+def loc_atrium(W, h, seed=1):
+    """Lanternhall atrium: tall pale-stone columns, a great chandelier of lanterns, a polished floor and a slate results board on the right wall."""
+    y0 = h * .7
+    out = [vgrad(W, h, [(0, "#1c1828"), (.6, "#3a3244"), (1, "#241e2c")])]
+    out.append(rglow(W / 2, h * .1, 360, "#ffe0b0", .3))
+    for x in (60, 230, 570, 740):
+        out.append(R(x - 30, 0, 60, y0 + 10, "#3a3446", stroke="#14101c", sw=3) + R(x - 36, y0 - 20, 72, 30, "#2a2434", stroke="#14101c", sw=2))
+        out.append(R(x - 20, 0, 6, y0, "#fff", op=.07))
+    out.append(P(f"M 400 0 L 400 90 M 300 100 Q 400 150 500 100", stroke="#0a0810", sw=3))
+    for i in range(7):
+        x = 300 + i * 33
+        out.append(_lantern_brass(x, 98 + abs(3 - i) * -6 + 20 + abs(3 - i) * 8, .8))
+    out.append(R(0, y0, W, h - y0, "#2a2430"))
+    for i in range(7):
+        out.append(R(0, y0 + i * i * (h - y0) / 50, W, 2, "#0e0a14", op=.6))
+    out.append(E(400, y0 + 60, 360, 30, "#ffe0b0", op=.08, flt="blur14"))
+    return "".join(out)
+
+
+def loc_crown_chamber(W, h, seed=1):
+    """A high chamber in the Crown: white marble walls and columns, gold Tally sigils inlaid in the floor, dim cold light from tall slits."""
+    y0 = h * .66
+    out = [vgrad(W, h, [(0, "#8a8a9a"), (.6, "#b8b8c4"), (1, "#6a6a78")])]
+    for x in (80, 240, 560, 720):
+        out.append(R(x - 34, 0, 68, y0 + 6, "#d8d8e0", stroke="#8a8a98", sw=2) + R(x - 34, 0, 14, y0, "#8a8a9a", op=.5) + R(x + 18, 0, 16, y0, "#fff", op=.25))
+        out.append(R(x - 42, y0 - 24, 84, 30, "#c0c0cc", stroke="#8a8a98", sw=2))
+    out.append(R(330, 40, 140, y0 - 100, "#fff8e8", op=.55, flt="blur6") + P(f"M 330 {y0 - 60} L 330 90 Q 400 10 470 90 L 470 {y0 - 60} Z", "#e8e8f4", op=.4))
+    out.append(R(0, y0, W, h - y0, "#a8a8b8"))
+    for i in range(8):
+        out.append(R(0, y0 + i * i * (h - y0) / 56, W, 2, "#6a6a78", op=.5))
+    for k, (x, y, r) in enumerate(((400, y0 + (h - y0) * .55, 120), (150, y0 + (h - y0) * .3, 50), (650, y0 + (h - y0) * .3, 50))):
+        out.append(E(x, y, r * 1.5, r * .4, "none", stroke="#d8a830", sw=4, op=.85))
+        out.append(E(x, y, r, r * .27, "none", stroke="#d8a830", sw=3, op=.85))
+        for j in range(8):
+            a = j * math.tau / 8
+            out.append(P(f"M {x + math.cos(a) * r * .2:.1f} {y + math.sin(a) * r * .06:.1f} L {x + math.cos(a) * r * 1.5:.1f} {y + math.sin(a) * r * .4:.1f}", stroke="#d8a830", sw=2.5, op=.7))
+    out.append(R(0, 0, W, h, "#10101c", op=.42))
+    out.append(vignette(W, h, .5))
+    return "".join(out)
