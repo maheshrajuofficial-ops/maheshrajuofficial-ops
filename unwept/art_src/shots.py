@@ -9,7 +9,7 @@ Every shot draws only the character layer; put a background underneath (mood_bg,
 
 Shots (h = panel height, side = -1 left / 0 centre / 1 right):
     shot_close(key, h, expr, lit, side=-1, tilt=0)       face close-up, fills most of the panel
-    shot_eyes(key, h, expr, lit)                          extreme close-up: a band across the eyes (h 300-380)
+    shot_eyes(key, h, expr, lit)                          extreme close-up: a band across the eyes (h 440-520; lettering goes below)
     shot_bust(key, h, expr, lit, side=1, s=1.5)           medium shot, bust off-centre, room for text
     shot_two(keyA, keyB, h, exprA, exprB, lit)            two people: A big front-left, B smaller back-right
     shot_wide(key, figkey, h, expr, lit, x=400, s=.4)     establishing: small full figure in a big space
@@ -41,7 +41,7 @@ def shot_close(key, h, expr=None, lit=None, side=-1, tilt=0):
 
 def shot_eyes(key, h, expr=None, lit=None):
     s = 5.4
-    y = h / 2 - 4 * s
+    y = min(h / 2, 200) - 4 * s
     return _clip(h, hd(key, 400, y, s, expr, lit)), "bottom"
 
 

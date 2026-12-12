@@ -103,6 +103,11 @@ Hard rules (the user rejected a draft that broke them):
   close-ups or eye shots, one insert (hand or object), and a two-shot whenever
   two characters share a scene.
 * No more than 3 panels per batch may be a plain centred bust.
+* Never draw a body part with primitive shapes (a pill for an arm, an oval for a
+  hand). Use `shot_hand` or the kit's `arm()`/`hand()`, or frame the panel so the
+  part is out of shot.
+* Check that no lettering covers a face or eyes in your render. If it does,
+  change the zone, use `at=`, or make the panel taller.
 * Every panel has a real background: a `locations.py` location or a scene built
   from `scenes.py` pieces (ruins, ground, sky, props). A plain `mood_bg` is
   allowed alone only for deliberate empty beats (a void, a flash, a system
