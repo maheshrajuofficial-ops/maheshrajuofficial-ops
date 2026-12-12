@@ -446,3 +446,109 @@ def loc_crown_chamber(W, h, seed=1):
     out.append(R(0, 0, W, h, "#10101c", op=.42))
     out.append(vignette(W, h, .5))
     return "".join(out)
+
+
+def loc_dining_hall(W, h, seed=1, hy=.5, students=True):
+    """The Lanternhall DINING HALL at lunch: vaulted great hall behind long wooden tables in perspective, with students in coloured coats seated along them and trays on the boards."""
+    from random import Random
+    from beasts import human_silhouette
+    from chapter_kit import repeat, reuse
+    rnd = Random(seed)
+    out = [loc_great_hall(W, h, seed, hy=hy)]
+    y0 = h * hy
+    out.append(R(0, y0, W, h - y0, "#2a1c1c", op=.55))
+    rows = [(.12, .5), (.38, .72), (.7, 1.0)]
+    for r, (t, sc) in enumerate(rows):
+        ty = y0 + (h - y0) * t + 14
+        th = 28 + 42 * sc
+        if students:
+            cols = ["#2a2e4a", "#4a1c24", "#3a3014", "#1c3a34", "#3a2a4a"]
+            sil = [reuse('sil', (c,), lambda c=c: human_silhouette(300, c)) for c in cols]
+            for i, c in enumerate(cols):
+                pl = [(rnd.uniform(30, W - 30), ty + 4, .52 * sc * rnd.uniform(.95, 1.08), rnd.random() < .5) for _ in range(3 + r)]
+                out.append(repeat(sil[i], pl))
+        out.append(R(-10, ty, W + 20, th, "#5a3a22", stroke="#2a1a10", sw=3))
+        out.append(R(-10, ty, W + 20, 6, "#d8a870", op=.4))
+        out.append(R(-10, ty + th, W + 20, 20 * sc, "#120a08", op=.7))
+        for i in range(int(7 + 3 * sc)):
+            x = rnd.uniform(20, W - 20)
+            out.append(E(x, ty + th * .35, 16 * sc + 5, 4 * sc + 2, "#d8d0c0", op=.8))
+    out.append(R(0, 0, W, h, "#ffb060", op=.06))
+    return "".join(out)
+
+
+def _tier_curve(W, y, bow):
+    return f"M -20 {y:.1f} Q {W / 2} {y - bow:.1f} {W + 20} {y:.1f}"
+
+
+def loc_ring(W, h, seed=1, horizon=.56, glow="#ffcf8a"):
+    """The Lanternhall DUELLING RING: a round sunken stone arena under a dusk sky, tiers of seats packed with spectators, recording lanterns on poles around the rim, an instructors' box at the left."""
+    from random import Random
+    rnd = Random(seed)
+    y0 = h * horizon
+    out = [vgrad(W, h, [(0, "#1c1430"), (.35, "#5a3a58"), (.55, "#c88a70"), (1, "#1a1220")])]
+    out.append(rglow(W / 2, y0 * .8, 380, glow, .22))
+    # seat tiers rising behind the floor
+    n = 6
+    for i in range(n):
+        yb = y0 - i * h * .062
+        yt = yb - h * .062
+        col = ["#241a2a", "#2c2032", "#241a2a", "#2c2032", "#241a2a", "#2c2032"][i]
+        out.append(P(f"{_tier_curve(W, yt, 22)} L {W + 20} {yb:.1f} Q {W / 2} {yb - 22:.1f} -20 {yb:.1f} Z", col, stroke="#0e0a14", sw=2))
+        cols = ["#4a3a5a", "#6a3a3a", "#3a4a6a", "#5a5030", "#2a4a44", "#6a5a6a"]
+        for k in range(22 + i * 2):
+            x = 14 + k * (W - 28) / (21 + i * 2) + rnd.uniform(-6, 6)
+            t = (x / W - .5) * 2
+            yy = yb - 18 - 22 * (1 - t * t) * .0 - (1 - t * t) * 0
+            yy = yb - (1 - t * t) * 22 + 2
+            out.append(C(x, yy - 14, 7.5, cols[(k + i) % 6], op=.9))
+            out.append(R(x - 8, yy - 8, 16, 14, cols[(k * 2 + i) % 6], rx=4, op=.85))
+    # far wall and arches
+    out.append(R(0, y0 - n * h * .062 - 40, W, 44, "#120c18"))
+    for x in range(40, W, 90):
+        out.append(P(f"M {x - 22} {y0 - n * h * .062 - 4} L {x - 22} {y0 - n * h * .062 - 30} Q {x} {y0 - n * h * .062 - 52} {x + 22} {y0 - n * h * .062 - 30} L {x + 22} {y0 - n * h * .062 - 4} Z", "#ffcf7a", op=.25))
+    # instructors' box at left
+    bx, by = 24, y0 - 20
+    out.append(R(bx, by - 74, 170, 74, "#1a1220", stroke="#4a3a58", sw=3))
+    out.append(R(bx - 6, by - 80, 182, 10, "#4a3a58"))
+    out.append(R(bx + 6, by - 30, 158, 6, "#c89a4a", op=.7))
+    # floor
+    out.append(R(0, y0, W, h - y0, "#3a3240"))
+    out.append(P(f"M 0 {y0} Q {W / 2} {y0 + 24} {W} {y0} L {W} {y0 + 12} Q {W / 2} {y0 + 36} 0 {y0 + 12} Z", "#120c18"))
+    fy = y0 + (h - y0) * .5
+    for r_, a in ((.46, .5), (.34, .45), (.2, .4)):
+        out.append(E(W / 2, fy, W * r_ * 1.15, (h - y0) * r_ * 1.2, "none", stroke="#6a5a78", sw=2, op=a))
+    for i in range(14):
+        a = i * math.tau / 14
+        out.append(P(f"M {W / 2 + math.cos(a) * 60:.0f} {fy + math.sin(a) * 18:.0f} L {W / 2 + math.cos(a) * W * .5:.0f} {fy + math.sin(a) * (h - y0) * .55:.0f}", stroke="#2a2232", sw=1.5, op=.7))
+    for x, y_, s_ in ((60, y0 + 40, 1.0), (740, y0 + 40, 1.0), (230, y0 + 6, .6), (570, y0 + 6, .6)):
+        out.append(R(x - 3, y_ - 130 * s_, 6, 130 * s_, "#0e0a14"))
+        out.append(C(x, y_ - 138 * s_, 15 * s_, "#ffe6a8", flt="glow") + C(x, y_ - 138 * s_, 40 * s_, "#ffcf7a", op=.25, flt="blur14"))
+        out.append(R(x - 11 * s_, y_ - 124 * s_, 22 * s_, 8 * s_, "#c89a4a"))
+    out.append(mist(-100, y0 + 10, W + 200, 100, n=6, color="#c8a8b0", op=.18, seed=seed))
+    return "".join(out)
+
+
+def loc_records_room(W, h, seed=1):
+    """A dark records room in Lanternhall at night: tall shelves of lantern-crystal cases and ledgers, a long desk, a recording lantern ready to project."""
+    from random import Random
+    rnd = Random(seed)
+    y0 = h * .72
+    out = [vgrad(W, h, [(0, "#06050c"), (.6, "#10101e"), (1, "#05040a")])]
+    for side, x0 in ((0, 0), (1, W - 230)):
+        out.append(R(x0, 0, 230, y0 + 20, "#0e0c18", stroke="#2a2438", sw=3))
+        for r in range(9):
+            yy = 20 + r * (y0 / 9)
+            out.append(R(x0, yy + y0 / 9 - 6, 230, 6, "#2a2438"))
+            for k in range(7):
+                if rnd.random() < .75:
+                    c = rnd.choice(["#2a3a58", "#58402a", "#3a2a48", "#4a4a3a"])
+                    out.append(R(x0 + 8 + k * 31, yy + 12, 24, y0 / 9 - 20, c, stroke="#0a0810", sw=1))
+                    if rnd.random() < .25:
+                        out.append(C(x0 + 20 + k * 31, yy + 26, 4, "#ffd98a", op=.8, flt="glow"))
+    out.append(R(0, y0, W, h - y0, "#14101c"))
+    for i in range(6):
+        out.append(R(0, y0 + i * i * (h - y0) / 40, W, 2, "#0a0810", op=.6))
+    out.append(R(120, y0 - 10, W - 240, 34, "#2a1c14", stroke="#4a3a28", sw=2))
+    out.append(R(120, y0 + 24, W - 240, 8, "#0a0608", op=.8))
+    return "".join(out)
