@@ -120,3 +120,59 @@ def loc_underpass_bridge(W, h, seed=1, gap=True, deck=.52):
         out.append(P(f"M 300 {dy} l -14 18 l 10 18 M 500 {dy} l 14 20 l -8 16", stroke="#8a5cff", sw=2.4, op=.8, flt="glow"))
     out.append(mist(-100, dy + 50, W + 200, 140, n=6, color="#6a4a9a", op=.3, seed=seed))
     return "".join(out)
+
+
+def loc_barracks(W, h, seed=1, door=True):
+    """Fringe barracks interrogation room: bare stone walls, a plank floor, one hanging lantern, a dark doorway on the right."""
+    from random import Random
+    rnd = Random(seed)
+    out = [vgrad(W, h, [(0, "#1a1522"), (.6, "#2a2030"), (1, "#0e0a14")])]
+    fy = h * .72
+    for r in range(int(fy // 46) + 1):
+        y = r * 46
+        out.append(R(0, y, W, 2, "#0a0710", op=.7))
+        for bx in range(((r % 2) * 55), W, 110):
+            out.append(R(bx, y, 2, 46, "#0a0710", op=.55))
+    for _ in range(14):
+        out.append(R(rnd.uniform(0, W), rnd.uniform(0, fy), rnd.uniform(20, 60), rnd.uniform(10, 26), "#120d1a", op=.5))
+    out.append(R(0, fy, W, h - fy, "#2a1c14"))
+    for i in range(8):
+        out.append(R(0, fy + 10 + i * (h - fy) / 8, W, 2, "#120a06", op=.7))
+    if door:
+        out.append(R(580, fy - 330, 190, 330, "#06040a", stroke="#3a2c40", sw=6))
+        out.append(rglow(675, fy - 160, 150, "#9ac8a0", .12))
+    lx, ly = 250, 70
+    out.append(P(f"M {lx} 0 L {lx} {ly}", stroke="#0a0710", sw=3))
+    out.append(rglow(lx, ly + 20, 330, "#ffc060", .5))
+    out.append(R(lx - 16, ly, 32, 36, "#2a2018", stroke="#0a0710", sw=2) + R(lx - 10, ly + 6, 20, 24, "#ffd98a", flt="glow"))
+    out.append(R(0, 0, W, h, "#000", op=.18))
+    return "".join(out)
+
+
+def loc_lanthorn_street(W, h, seed=1, horizon=.6):
+    """A Lanthorn street at dusk: tall timber-and-plaster houses on both sides, hanging paper lanterns, cobbles, the Wick glowing white-gold in the sky."""
+    from random import Random
+    rnd = Random(seed)
+    hy = h * horizon
+    out = [vgrad(W, h, [(0, "#4a4060"), (.5, "#c89a8a"), (1, "#3a2a34")])]
+    out.append(rglow(W * .5, hy * .5, 300, "#fff0c0", .5))
+    out.append(P(f"M {W * .46} {hy} L {W * .48} 0 L {W * .52} 0 L {W * .54} {hy} Z", "#fff8e0", op=.7, flt="blur6"))
+    for side in (-1, 1):
+        for i in range(4):
+            x0 = W * .5 + side * (130 + i * 100)
+            top = hy - 260 + i * 38 + rnd.uniform(-20, 20)
+            bw = 100
+            xa = x0 if side > 0 else x0 - bw
+            out.append(R(xa, top, bw, hy - top + 30, ["#5a4658", "#4a3a4c", "#6a5060", "#3a2e40"][i]))
+            out.append(P(f"M {xa - 6} {top} L {xa + bw / 2} {top - 40} L {xa + bw + 6} {top} Z", "#2a2030"))
+            for wy in (top + 30, top + 90):
+                out.append(R(xa + 20, wy, 18, 26, "#ffd98a", op=.85, flt="glow"))
+                out.append(R(xa + 60, wy, 18, 26, "#ffd98a", op=.5))
+    for x in range(40, W, 90):
+        out.append(P(f"M {x} 20 Q {x + 45} 44 {x + 90} 20", stroke="#2a1c20", sw=2))
+        out.append(C(x + 45, 40, 9, "#ffcf7a", flt="glow"))
+    out.append(R(0, hy, W, h - hy, "#4a3a48"))
+    for i in range(10):
+        y = hy + 6 + (i * i) * (h - hy) / 110
+        out.append(R(0, y, W, 2, "#2a1c2a", op=.6))
+    return "".join(out)
