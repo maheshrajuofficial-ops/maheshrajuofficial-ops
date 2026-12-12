@@ -29,10 +29,114 @@ import math, os, random, re
 
 from art import *  # noqa: F401,F403
 from scenes import *  # noqa: F401,F403
-from panels import hd, fig, drip_window, notes, rain_bg, MON, RAIN, VIOL, UNDER  # noqa: F401
-from chars import head, back_head  # noqa: F401
+from panels import drip_window, notes, rain_bg, MON, RAIN, VIOL, UNDER  # noqa: F401
+from chars import head, back_head as _back_head  # noqa: F401
 from figures import figure  # noqa: F401
-from beasts import hush, hush_mask, murmur, murmur_skull, wail, dirge, lament, crumb, human_silhouette, tendrils  # noqa: F401
+import beasts as _beasts
+from beasts import hush_mask, human_silhouette, tendrils  # noqa: F401
+
+# ------------------------------------------------------------------ page-level reuse
+# Every distinct drawing (a head with one expression and light, a figure, a creature) is stored ONCE
+# per chapter page in a hidden <defs> block and each use is a cheap <use>. Same art, a fraction of the size.
+_DEFS, _CACHE = {}, {}
+
+
+def _key(v):
+    if isinstance(v, dict):
+        return tuple(sorted((k, _key(x)) for k, x in v.items()))
+    if isinstance(v, (list, tuple)):
+        return tuple(_key(x) for x in v)
+    return v
+
+
+def reuse(kind, args, make):
+    """<use> of a drawing stored once per page. make() is only called the first time."""
+    k = (kind, _key(args))
+    if k not in _CACHE:
+        rid = uid("pg")
+        _DEFS[rid] = make()
+        _CACHE[k] = rid
+    return f'<use href="#{_CACHE[k]}"/>'
+
+
+def page_defs():
+    """Hidden <svg> holding every stored drawing; build.py puts it at the top of the chapter page."""
+    return '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' + "".join(
+        f'<g id="{k}">{v}</g>' for k, v in _DEFS.items()) + "</defs></svg>"
+
+
+def reset_page():
+    _DEFS.clear()
+    _CACHE.clear()
+
+
+def hd(key, x, y, s, expr=None, lit=None, rot=0, flip=False, body=True, over=None):
+    """Head/bust of a cast member, face centre at (x, y)."""
+    inner = reuse("hd", (key, expr, lit, body), lambda: head(key, expr, lit, body=body))
+    return G(inner, x, y, s, rot=rot, sx=(-s if flip else None))
+
+
+def fig(key, fkey, x, ground, s, expr=None, rim="#9a7bff", lit=None):
+    """Full figure of a cast member with its feet on (x, ground)."""
+    box = {}
+
+    def make():
+        g, sc = figure(key, fkey, expr=expr, rim=rim, lit=lit)
+        box["sc"] = sc
+        return g
+    k = ("figsc", _key((key, fkey, expr, rim, lit)))
+    inner = reuse("fig", (key, fkey, expr, rim, lit), make)
+    if "sc" in box:
+        _CACHE[k] = box["sc"]
+    sc = _CACHE.get(k, 1.0)
+    kk = s * sc
+    return G(inner, x, ground - 965 * kk, kk)
+
+
+def back_head(key, rim="#b48cff", body=True, cloth="#6c6a68"):
+    return reuse("bh", (key, rim, body, cloth), lambda: _back_head(key, rim=rim, body=body, cloth=cloth))
+
+
+def _wrap(name):
+    fn = getattr(_beasts, name)
+
+    def w(*a, **k):
+        return reuse(name, (a, k), lambda: fn(*a, **k))
+    w.__doc__ = fn.__doc__
+    w.__name__ = name
+    return w
+
+
+hush, murmur_skull = _wrap("hush"), _wrap("murmur_skull")
+
+
+def murmur(s=1, facing=-1, chest=True, rim=_beasts.VIO):
+    """Murmur, origin at its feet; one stored drawing per page, scaled per use."""
+    return G(reuse("murmur", (chest, rim), lambda: _beasts.murmur(1, -1, chest, rim)), 0, 0, s, sx=-facing * s)
+
+
+def wail(s=1):
+    return G(reuse("wail", (), lambda: _beasts.wail(1)), 0, 0, s)
+
+
+def dirge(s=1):
+    return G(reuse("dirge", (), lambda: _beasts.dirge(1)), 0, 0, s)
+
+
+def lament(s=1):
+    return G(reuse("lament", (), lambda: _beasts.lament(1)), 0, 0, s)
+
+
+def crumb(s=1, scared=False, mood=None):
+    return G(reuse("crumb", (scared, mood), lambda: _beasts.crumb(1, scared, mood)), 0, 0, s)
+
+
+_NUM = re.compile(r"(-?\d+\.\d)\d+")
+
+
+def _slim_d(svg):
+    """Round path coordinates to 1 decimal (inside d="..." only; transforms and opacities untouched)."""
+    return re.sub(r' d="([^"]*)"', lambda m: ' d="' + _NUM.sub(r"\1", m.group(1)) + '"', svg)
 
 W = 800
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -236,6 +340,23 @@ def auto_letters(p, h, zone="top", at=None, drop=(), extra=()):
 
 # ------------------------------------------------------------------ panel helpers
 
+def repeat(svg, places):
+    """Draw one shape (a murmur, a figure, a crowd member) ONCE and place copies of it cheaply.
+    places: list of (x, y) or (x, y, s) or (x, y, s, flip). Each copy is a <use>, so ten murmurs
+    cost about the same as one.  e.g. repeat(murmur(1.0), [(120, 400, .5), (600, 400, .5, True)])"""
+    rid = uid("rp")
+    out = [f'<defs><g id="{rid}">{svg}</g></defs>']
+    for p in places:
+        x, y = p[0], p[1]
+        sc = p[2] if len(p) > 2 else 1
+        fl = len(p) > 3 and p[3]
+        out.append(f'<use href="#{rid}" transform="translate({x:.1f},{y:.1f}) scale({-sc if fl else sc},{sc})"/>')
+    return "".join(out)
+
+
+PANEL_WARN, PANEL_MAX = 350_000, 600_000
+
+
 def panel(h, svg, zone="top", at=None, drop=(), extra=(), cls=""):
     return dict(h=int(h), svg=svg, zone=zone, at=at, drop=tuple(drop), extra=list(extra), cls=cls)
 
@@ -302,13 +423,14 @@ def placeholder(p, h=None):
 def build_chapter(ch, module=None):
     """-> (title, panels list for the book builder, report dict)."""
     import importlib
+    reset_page()
     sc = load_script(ch)
     if module is None:
         try:
             module = importlib.import_module(f"chapters.ch{ch:02d}")
         except ModuleNotFoundError:
             module = None
-    out, missing, overflow, errors = [], [], [], []
+    out, missing, overflow, errors, heavy = [], [], [], [], []
     for p in sc["panels"]:
         fn = getattr(module, f"p{p['n']}", None) if module else None
         res = None
@@ -322,11 +444,18 @@ def build_chapter(ch, module=None):
         if not res:
             missing.append(p["n"])
             res = placeholder(p)
+        if len(res["svg"]) > PANEL_MAX and fn:
+            msg = f"panel {p['n']} is {len(res['svg']) // 1000} KB (max {PANEL_MAX // 1000} KB): use repeat() for copies, fewer/smaller figures"
+            if os.environ.get("UNWEPT_STRICT"):
+                raise ValueError(msg)
+            errors.append((p["n"], msg))
+        elif len(res["svg"]) > PANEL_WARN and fn:
+            heavy.append(p["n"])
         L, over = auto_letters(p, res["h"], res["zone"], res["at"], res["drop"], res["extra"])
         if over:
             overflow.append(p["n"])
-        out.append(dict(h=res["h"], svg=res["svg"], L=L, cls=res.get("cls", ""), n=p["n"]))
+        out.append(dict(h=res["h"], svg=_slim_d(res["svg"]), L=L, cls=res.get("cls", ""), n=p["n"]))
         gap = getattr(module, "GUTTERS", {}).get(p["n"]) if module else None
         if gap:
             out.append(dict(gutter=gap[0] if isinstance(gap, tuple) else gap, fade=isinstance(gap, tuple) and gap[1]))
-    return sc["title"], out, dict(missing=missing, overflow=overflow, errors=errors, total=len(sc["panels"]))
+    return sc["title"], out, dict(missing=missing, overflow=overflow, errors=errors, heavy=heavy, total=len(sc["panels"]), defs=_slim_d(page_defs()))

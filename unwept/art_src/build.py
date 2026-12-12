@@ -363,10 +363,13 @@ def book(outdir, chapters):
         nxt = (f'<p class="end2">Next: <b><a href="ch{n + 1:02d}.html">Chapter {n + 1} · {esc(titles[n + 1])}</a></b></p>' if n < 40 else '<p class="end2">The end.</p>')
         end = f'<div class="ch-end"><div class="ch-rule"></div><p class="end1">END OF CHAPTER {n}</p>{nxt}</div></section>'
         nav = f'<a href="index.html#contents">Contents</a>{prev_a}{next_a}'
-        open(os.path.join(outdir, f"ch{n:02d}.html"), "w").write(html_page(f"UNWEPT · Chapter {n}", nav, card + panels_html(items, n) + end))
+        open(os.path.join(outdir, f"ch{n:02d}.html"), "w").write(html_page(f"UNWEPT · Chapter {n}", nav, rep.get("defs", "") + card + panels_html(items, n) + end))
         done = rep["total"] - len(rep["missing"])
         status[str(n)] = dict(done=done, total=rep["total"], overflow=rep["overflow"], errors=rep["errors"])
-        print(f"ch{n:02d}: {done}/{rep['total']} panels drawn" + (f", lettering overflow in {rep['overflow']}" if rep["overflow"] else "") + (f", ERRORS {rep['errors']}" if rep["errors"] else ""))
+        size = os.path.getsize(os.path.join(outdir, f"ch{n:02d}.html"))
+        print(f"ch{n:02d}: {done}/{rep['total']} panels drawn, page {size / 1e6:.1f} MB" + (f", lettering overflow in {rep['overflow']}" if rep["overflow"] else "")
+              + (f", heavy panels (>350 KB) {rep['heavy']}" if rep.get("heavy") else "") + (f", ERRORS {rep['errors']}" if rep["errors"] else "")
+              + (" — PAGE TOO BIG (target under 6 MB)" if size > 6e6 else ""))
     json.dump(status, open(stp, "w"), indent=1)
     if os.environ.get("UNWEPT_NOINDEX"):
         return

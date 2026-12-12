@@ -135,8 +135,14 @@ Hard rules (the user rejected a draft that broke them):
 * For panels that are mostly a system window or text, keep the art simple:
   `mood_bg` plus a soft glow or a hand. The window itself is lettered
   automatically.
-* Keep each panel's SVG under about 250 KB. Reuse a character only at the sizes
-  you need. Avoid hundreds of particles.
+* Size: every panel must stay under 350 KB, and the strict build FAILS on any
+  panel over 600 KB. The whole chapter page should stay under 6 MB; the build
+  prints its size.
+  * A full figure or a creature costs about 120 KB, and a head about 70 KB.
+  * To show the same creature, figure or extra several times, draw it ONCE with
+    `repeat(svg, [(x, y, s), (x, y, s, flip), ...])`. Ten copies then cost
+    about the same as one.
+  * Avoid hundreds of particles.
 * Deterministic output: seeded `random.Random(n)` only. Use `uid()` for every
   id.
 

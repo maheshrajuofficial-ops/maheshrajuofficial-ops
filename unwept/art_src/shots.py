@@ -21,7 +21,7 @@ Shots (h = panel height, side = -1 left / 0 centre / 1 right):
 Hand poses: relaxed, open, fist, point, grip, claw (whatever cast.kit.hand supports).
 """
 from art import *  # noqa: F401,F403
-from panels import hd, fig
+from chapter_kit import hd, fig, back_head as _bh
 
 W = 800
 
@@ -72,8 +72,7 @@ def shot_hero(key, figkey, h, expr=None, lit=None, x=400, rim="#9a7bff"):
 
 
 def shot_back(key, h, rim="#b48cff", x=400, s=1.6, cloth="#6c6a68"):
-    from chars import back_head
-    return _clip(h, G(back_head(key, rim=rim, cloth=cloth), x, h - 250 * s, s)), "top"
+    return _clip(h, G(_bh(key, rim=rim, cloth=cloth), x, h - 250 * s, s)), "top"
 
 
 def shot_hand(h, pose="open", x=400, y=None, s=3.2, ang=0, glove=False, skin="#e9e3ec", lit=None, side=1):
