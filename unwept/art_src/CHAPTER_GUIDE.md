@@ -79,6 +79,35 @@ on-model.
   registered in `cast/__init__.py` if they exist. Otherwise use silhouettes or
   figures seen from far away. Never draw a sloppy close-up face by hand.
 
+## Camera shots (use them)
+
+`from shots import *` gives ready-made camera shots that draw the character layer
+and return `(svg, zone)`. Read the `shots.py` docstring. They are the easiest way
+to make panels look like a real webtoon instead of the same bust over and over:
+
+* `shot_close`
+* `shot_eyes`
+* `shot_bust`
+* `shot_two`
+* `shot_wide`
+* `shot_hero`
+* `shot_back`
+* `shot_hand`
+* `shot_impact`
+* `dutch`
+
+Hard rules (the user rejected a draft that broke them):
+
+* Never use the same shot type in two consecutive panels.
+* Every batch of 10 panels has at least one wide/establishing shot, two
+  close-ups or eye shots, one insert (hand or object), and a two-shot whenever
+  two characters share a scene.
+* No more than 3 panels per batch may be a plain centred bust.
+* Every panel has a real background: a `locations.py` location or a scene built
+  from `scenes.py` pieces (ruins, ground, sky, props). A plain `mood_bg` is
+  allowed alone only for deliberate empty beats (a void, a flash, a system
+  window).
+
 ## Panels
 
 * Width is always 800.
