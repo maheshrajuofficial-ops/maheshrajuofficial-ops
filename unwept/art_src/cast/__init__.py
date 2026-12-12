@@ -17,6 +17,18 @@ HEADS = {
     "jonah11": ("jonah11", None), "lily4": ("lily4", None), "lily17": ("lily17", None),
     "june": ("june", None), "otto": ("otto", None), "solenne": ("solenne", None), "dorian": ("dorian", None),
     "iona": ("iona", None), "severin": ("severin", None), "miriam": ("miriam", None), "maren": ("maren", None),
+    "x_student_m": ("extras", "student_m"),
+    "x_student_f": ("extras", "student_f"),
+    "x_student_lantern": ("extras", "student_lantern"),
+    "x_student_beacon": ("extras", "student_beacon"),
+    "x_vigil": ("extras", "vigil"),
+    "x_auditor": ("extras", "auditor"),
+    "x_citizen_m": ("extras", "citizen_m"),
+    "x_citizen_f": ("extras", "citizen_f"),
+    "x_elder": ("extras", "elder"),
+    "x_child": ("extras", "child"),
+    "x_instructor": ("extras", "instructor"),
+    "mags": ("mags", None), "fennick": ("fennick", None),
 }
 # legacy figure key -> (module name, variant)
 FIGS = {
@@ -24,6 +36,18 @@ FIGS = {
     "jonah11": ("jonah11", None), "lily4": ("lily4", None), "june": ("june", None), "otto": ("otto", None),
     "solenne": ("solenne", None), "dorian": ("dorian", None), "iona": ("iona", None), "severin": ("severin", None),
     "miriam": ("miriam", None),
+    "x_student_m": ("extras", "student_m"),
+    "x_student_f": ("extras", "student_f"),
+    "x_student_lantern": ("extras", "student_lantern"),
+    "x_student_beacon": ("extras", "student_beacon"),
+    "x_vigil": ("extras", "vigil"),
+    "x_auditor": ("extras", "auditor"),
+    "x_citizen_m": ("extras", "citizen_m"),
+    "x_citizen_f": ("extras", "citizen_f"),
+    "x_elder": ("extras", "elder"),
+    "x_child": ("extras", "child"),
+    "x_instructor": ("extras", "instructor"),
+    "mags": ("mags", None), "fennick": ("fennick", None),
 }
 
 _cache = {}
