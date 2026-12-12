@@ -99,3 +99,24 @@ def loc_lanthorn(W, h, seed=1, horizon=.62):
     out.append(E(cx, hy - 300, 34, 36, "#fff4c0", op=.85, flt="blur14"))
     out.append(R(0, hy + 40, W, h - hy - 40, "#4a3a48"))
     return "".join(out)
+
+
+def loc_underpass_bridge(W, h, seed=1, gap=True, deck=.52):
+    """A broken stone bridge over a flooded underpass in the Spill: dark arch deck across the frame (with a gap in the middle when gap=True), black water below, violet mist."""
+    from random import Random
+    rnd = Random(seed)
+    dy = h * deck
+    out = [drowned_ruins(W, h, horizon=deck - .1, seed=seed, detail=.5)]
+    out.append(R(0, dy + 40, W, h - dy - 40, "#05040a"))
+    for _ in range(14):
+        out.append(R(rnd.uniform(0, W), rnd.uniform(dy + 80, h), rnd.uniform(30, 120), 2, "#6a4a9a", op=.3))
+    segs = [(-20, 300), (500, W + 20)] if gap else [(-20, W + 20)]
+    for a, b in segs:
+        out.append(R(a, dy, b - a, 36, "#1c1626", stroke="#3a2c52", sw=2))
+        out.append(R(a, dy - 6, b - a, 8, "#2e2540"))
+        for x in range(int(a) + 20, int(b), 70):
+            out.append(P(f"M {x} {dy + 36} l 0 {h * .3}", stroke="#120c1c", sw=26))
+    if gap:
+        out.append(P(f"M 300 {dy} l -14 18 l 10 18 M 500 {dy} l 14 20 l -8 16", stroke="#8a5cff", sw=2.4, op=.8, flt="glow"))
+    out.append(mist(-100, dy + 50, W + 200, 140, n=6, color="#6a4a9a", op=.3, seed=seed))
+    return "".join(out)
