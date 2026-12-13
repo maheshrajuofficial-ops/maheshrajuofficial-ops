@@ -415,36 +415,57 @@ def _dw_arm(side):
 
 
 def deepwarden_mask(cx, cy, s=1.0, glow=1.0):
-    """The Deepwarden's whale-like bone skull mask: a long domed cranium over a heavy, down-curving jaw with baleen ridges,
-    two violet eye-slits set low at the sides and a blowhole crest. About 330 wide, 440 tall at s=1; centre at (cx, cy)."""
+    """The Deepwarden's whale-like mask of black lantern-glass: a long domed cranium over a heavy, down-curving jaw cut
+    into glass facets, two violet eye-slits set low at the sides, a pale-violet rim and a blowhole crest that leaks light
+    through cracks. About 330 wide, 440 tall at s=1; centre at (cx, cy)."""
     o = []
     skull = _p([(0, -210), (84, -196), (150, -130), (170, -40), (158, 50), (124, 130), (84, 194), (36, 226), (0, 232), (-36, 226), (-84, 194), (-124, 130), (-158, 50), (-170, -40), (-150, -130), (-84, -196)], (), .5)
-    fill, gd = B._lg([(0, DW_BONE_HI, 1), (.4, DW_BONE, 1), (1, "#7a7494", 1)], .2, 0, .8, 1)
+    o.append(B.E(0, 10, 200, 240, VIO, op=.12 * glow, flt="blur30"))
+    fill, gd = B._lg([(0, "#322a48", 1), (.45, "#1c1626", 1), (1, "#0e0a14", 1)], .2, 0, .8, 1)
     pid, df = B._ref(skull)
     o.append(gd + df + B._u(pid, fill))
-    inner = B._cres(skull, -10, -4, "#4a4468", op=.6, ref=pid) + B._cres(skull, 5, 5, "#fff", op=.7, ref=pid)
-    # brow ridge and cheek planes
-    inner += B.P("M -150,-30 Q -90,-62 -22,-34 M 150,-30 Q 90,-62 22,-34", stroke="#8a84a4", sw=5, op=.7)
-    # baleen: fine vertical grooves down the jaw, curving with the form
+    inner = ""
+    # glass facets: planes meeting along the sagittal ridge, the brow, the cheek and the jaw line
+    for poly, col in (("M -200,-240 L 0,-230 L -6,-60 L -60,-30 L -200,-40 Z", "#3a3054"),
+                      ("M 0,-230 L 200,-240 L 200,-40 L 60,-30 L 6,-60 Z", "#271f3a"),
+                      ("M -200,-40 L -60,-30 L -40,30 L -120,76 L -200,60 Z", "#2c2440"),
+                      ("M 200,-40 L 60,-30 L 40,30 L 120,76 L 200,60 Z", "#191321"),
+                      ("M -120,76 L -40,30 L 40,30 L 120,76 L 0,110 Z", "#150f1e"),
+                      ("M -200,60 L -120,76 L 0,110 L -40,260 L -200,260 Z", "#241c34"),
+                      ("M 200,60 L 120,76 L 0,110 L 40,260 L 200,260 Z", "#120d1a"),
+                      ("M 0,110 L -40,260 L 40,260 Z", "#1a1424")):
+        inner += B.P(poly, col)
+    for seam in ("M 0,-230 L -6,-60 L -60,-30 L -200,-40", "M -6,-60 L 6,-60 L 60,-30 L 200,-40", "M -60,-30 L -40,30 L -120,76 L -200,60",
+                 "M 60,-30 L 40,30 L 120,76 L 200,60", "M -40,30 L 40,30", "M -120,76 L 0,110 L 120,76", "M 0,110 L -40,260", "M 0,110 L 40,260", "M -6,-60 L 0,-200"):
+        inner += B.P(seam, stroke="#8a78b8", sw=2.6, op=.6)
+    # baleen: fine grooves down the jaw, glass-bright
     for k in range(-5, 6):
         if k == 0:
             continue
         x0 = k * 22
-        inner += B.P(f"M {x0 * .9:.0f},84 Q {x0 * 1.02:.0f},150 {x0 * .7:.0f},{214 - abs(k) * 6:.0f}", stroke="#8a84a4", sw=2.4 - abs(k) * .12, op=.75)
-    inner += B.P("M -126,76 Q 0,110 126,76", stroke="#6a6488", sw=3.4, op=.8)     # the jaw line
-    inner += B.P("M 0,-206 L 0,-60", stroke="#b8b2c8", sw=4, op=.7)                # sagittal ridge
-    inner += B.P("M -26,-150 Q 0,-170 26,-150", stroke="#6a6488", sw=3, op=.7)      # blowhole
-    for sd in (-1, 1):
-        inner += B.P(f"M {sd * 96},-170 Q {sd * 138},-120 {sd * 150},-50", stroke="#fff", sw=5, op=.55)
-    # eye-slits: sharp violet wedges, hollowed out
+        inner += B.P(f"M {x0 * .9:.0f},96 Q {x0 * 1.02:.0f},150 {x0 * .7:.0f},{214 - abs(k) * 6:.0f}", stroke="#7a68a8", sw=2 - abs(k) * .1, op=.5)
+    # hard speculars on the upper planes
+    inner += B.P("M -150,-150 L -80,-204 L -30,-200 L -100,-120 Z", "#ffffff", op=.9)
+    inner += B.P("M -166,-90 L -140,-124 L -120,-60 L -166,-50 Z", "#f4eeff", op=.5)
+    inner += B.P("M 40,-200 L 100,-190 L 56,-150 Z", "#f4eeff", op=.45)
+    inner += B.P("M -160,20 L -140,-4 L -126,52 L -154,52 Z", "#cdb8ff", op=.4)
+    inner += B.P("M -90,150 L -56,126 L -40,190 L -76,196 Z", "#bba3f0", op=.28)
+    # eye-slits: long violet wedges, a hot core
     for sd in (-1, 1):
         sl = _p([(sd * 112, -34), (sd * 40, -6), (sd * 34, 26), (sd * 106, 12)], (0, 1, 2, 3), .4)
-        inner += B.P(sl, "#1a0a38", stroke="#2a1850", sw=3)
-        inner += B.P(sl, "#b48cff", op=.9 * glow, flt="glow") + B.P(f"M {sd * 104},-20 L {sd * 46},-2", stroke="#fff", sw=2.4, op=.9 * glow)
+        inner += B.E(sd * 76, -4, 70, 34, VIO, op=.35 * glow, flt="blur14")
+        inner += B.P(sl, "#1a0a38", stroke="#05030a", sw=3)
+        inner += B.P(sl, "#b48cff", op=.95 * glow, flt="glow") + B.P(f"M {sd * 104},-14 L {sd * 46},-2", stroke="#fff", sw=3.4, op=.95 * glow, flt="glow")
+    # blowhole crest: cracked, light leaking through
+    crack = "M 0,-206 L -8,-170 L 6,-140 L -4,-104 L 4,-72 L -2,-40"
+    inner += B.P(crack, stroke="#05030a", sw=7) + B.P(crack, stroke=VIO, sw=4, op=.95 * glow, flt="glow2") + B.P(crack, stroke="#f4ecff", sw=1.6, op=glow)
+    for br in ("M -4,-104 L -34,-92 L -46,-64", "M 6,-140 L 30,-130 L 40,-106", "M -8,-170 L -30,-176"):
+        inner += B.P(br, stroke="#05030a", sw=4.4) + B.P(br, stroke=VIO, sw=2.2, op=.9 * glow, flt="glow") + B.P(br, stroke="#f4ecff", sw=.9, op=.8 * glow)
+    jaw = "M -90,150 L -70,128 L -84,100"
+    inner += B.P(jaw, stroke="#05030a", sw=4) + B.P(jaw, stroke=VIO, sw=2, op=.8 * glow, flt="glow")
     o.append(B._clipg(skull, inner, ref=pid))
-    o.append(B._u(pid, stroke="#2a2438", sw=5))
-    # small, glowing nostrils/halo hint
-    o.append(B.E(0, 40, 190, 230, VIO, op=.08 * glow, flt="blur30"))
+    o.append(B._cres(skull, -8, 0, VIO, op=.7 * glow, flt="glow", ref=pid))
+    o.append(B._u(pid, stroke="#05030a", sw=7) + B._u(pid, stroke="#b48cff", sw=2.6, op=.95))
     return G("".join(o), cx, cy, s)
 
 

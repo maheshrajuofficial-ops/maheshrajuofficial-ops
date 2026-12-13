@@ -482,13 +482,13 @@ def _eye_slits(seed, n=34):
 
 
 def _capsize_mask(cx, cy, sc):
-    """The mask: beasts.hush_mask's bone and glow language, cracked down the centre, slewed a little off true and covered in eye-slits."""
+    """The mask: beasts.hush_mask's black lantern-glass and glow language, cracked down the centre, slewed a little off true and covered in eye-slits."""
     mk = B.hush_mask(0, 0, 1, glow=True, crack=True)
     dark, core = _eye_slits(11)
     outline_d = "M 0,-47 C 19,-47 32,-33 32,-8 C 32,17 22,40 0,63 C -22,40 -32,17 -32,-8 C -32,-33 -19,-47 0,-47 Z"
     sl = (B._clipg(outline_d, B.P(dark, "#160828", stroke=INK, sw=.5) + B.P(core, stroke=VIO, sw=1.5, flt="glow") + B.P(core, stroke="#ffffff", sw=.5, op=.9)))
     # a split that has slid: the right half sits a little lower, with a dark gap in the crack
-    gap = B.P("M -1,-47 L -4,-33 L 2,-24 L -2,-8 L 3,6 L -2,22 L 2,38 L -1,52 L 0,63", stroke="#05030a", sw=5, op=.9)
+    gap = B.P("M -1,-47 L -4,-33 L 2,-24 L -2,-8 L 3,6 L -2,22 L 2,38 L -1,52 L 0,63", stroke="#05030a", sw=2.6, op=.9) + B.P("M -1,-47 L -4,-33 L 2,-24 L -2,-8 L 3,6 L -2,22 L 2,38 L -1,52 L 0,63", stroke="#f4ecff", sw=.6, flt="glow")
     return G(mk + sl + gap, cx, cy, sc, rot=-3)
 
 

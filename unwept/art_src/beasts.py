@@ -289,51 +289,71 @@ def tendrils(x0, y0, x1, y1, n, length, col, seed=1, w=(10, 22), sway=40, op=1):
 
 # =================================================================== THE HUSH
 
+GLASS_OUT = "M 0,-47 C 19,-47 32,-33 32,-8 C 32,17 22,40 0,63 C -22,40 -32,17 -32,-8 C -32,-33 -19,-47 0,-47 Z"
+GLASS_RIM = "#b48cff"
+GLASS_SPEC = "#f4eeff"
+# facet planes of the lantern-glass plate: (polygon, fill) from the lit upper-left to the shaded lower-right
+_GLASS_FACETS = [
+    ("M -40,-56 L 2,-52 L -3,-17 L -17,-12 L -40,-14 Z", "#3c3256"),            # forehead, left (key-lit)
+    ("M 2,-52 L 40,-56 L 40,-14 L 17,-12 L 6,-17 Z", "#2c2440"),                # forehead, right
+    ("M -40,-14 L -17,-12 L -3,-17 L 6,-17 L 17,-12 L 40,-14 L 40,-9 L 25,-9 L -25,-9 L -40,-9 Z", "#171120"),   # shutter lid over the slit
+    ("M -40,-9 L -25,-9 L -25,2 L -9,6 L -15,30 L -40,26 Z", "#2a2238"),         # cheek, left
+    ("M 40,-9 L 25,-9 L 25,2 L 9,6 L 15,30 L 40,26 Z", "#1a1424"),               # cheek, right (turning away)
+    ("M -25,2 L 25,2 L 9,6 L 4,20 L -4,20 L -9,6 Z", "#201a2e"),                 # under-slit sill
+    ("M -15,30 L -9,6 L -4,20 L 4,20 L 9,6 L 15,30 L 40,26 L 40,70 L -40,70 L -40,26 Z", "#1c1626"),   # jaw / chin
+    ("M -15,30 L -4,20 L 0,70 L -40,70 Z", "#2e2642"),                            # chin facet, left
+    ("M 15,30 L 4,20 L 0,70 L 40,70 Z", "#120d1a"),                               # chin facet, right
+]
+_GLASS_SLIT = "M -25,-3.2 L -20,-6.6 L 20,-6.6 L 25,-3.2 L 20,.2 L -20,.2 Z"
+
+
 @_scoped
 def hush_mask(x, y, s=1, glow=True, crack=False):
-    """smooth mouthless bone mask with two vertical violet eye-slits; centre (x,y), ~64 x 110 at s=1."""
-    d = "M 0,-47 C 19,-47 32,-33 32,-8 C 32,17 22,40 0,63 C -22,40 -32,17 -32,-8 C -32,-33 -19,-47 0,-47 Z"
+    """faceted black lantern-glass plate with ONE horizontal violet slit (a shuttered lantern), no mouth;
+    centre (x,y), ~64 x 110 at s=1. crack=True: broken glass with violet light leaking from the cracks."""
+    d = GLASS_OUT
     g = ""
     if glow:
-        g += E(0, 0, 44, 58, VIO, op=.28, flt="blur14")
-    fill, gd = _rg([(0, "#fbf9f5", 1), (.55, BONE, 1), (1, "#cfc8d4", 1)], .38, .3, .75)
-    g += gd + P(d, fill)
+        g += E(0, 0, 44, 58, VIO, op=.2, flt="blur14") + E(0, -3, 40, 12, VIO, op=.35, flt="blur14")
+    fill, gd = _lg([(0, "#2e2640", 1), (.5, "#1c1626", 1), (1, "#0e0a14", 1)], .1, 0, .8, 1)
+    pid, df = _ref(d)
+    g += gd + df + _u(pid, fill)
     inner = ""
-    # cheek plane turning away (right) and under-chin falloff: cel shadow placed by form
-    inner += P("M 32,-12 C 30,14 20,40 0,63 L 8,66 C 26,44 40,18 40,-12 Z", "#b6adc4", op=.9)
-    inner += P("M 13,-20 C 22,-6 24,18 16,40 C 12,48 6,56 0,63 L 34,40 L 40,-20 Z", "#cfc7d8", op=.85)
-    inner += P("M -26,30 C -14,44 -6,54 0,63 C 6,54 14,44 22,32 C 14,50 6,60 0,66 C -8,58 -18,46 -26,30 Z", "#bcb3c9", op=.7)
-    # brow ridge: soft ledge over the slits, carved sockets around them
-    inner += P("M -26,-22 C -16,-28 -4,-26 0,-21 C 4,-26 16,-28 26,-22 C 18,-24 6,-21 0,-15 C -6,-21 -18,-24 -26,-22 Z", "#cfc8d8", op=.55)
-    for sx in (-1, 1):
-        inner += P(f"M {sx * 6},-18 C {sx * 15},-22 {sx * 21},-16 {sx * 20},-4 C {sx * 19},12 {sx * 17},26 {sx * 12},31 "
-                   f"C {sx * 8},24 {sx * 6},6 {sx * 6},-18 Z", "#d2cbd9", op=.9)
-    # midline: a faint crease of bone from brow to chin
-    inner += P("M 0,-15 C 1,10 1,36 0,58", stroke="#c7bfd0", sw=1.2, op=.8)
-    # specular: forehead sheen and left cheekbone
-    inner += P("M -22,-34 C -14,-43 2,-45 12,-40 C 2,-40 -10,-36 -18,-28 Z", "#ffffff", op=.95)
-    inner += P("M -27,-2 C -26,10 -22,22 -15,32 C -21,22 -24,10 -24,-2 Z", "#ffffff", op=.8)
-    g += _clipg(d, inner)
-    g += _cres(d, -3, 0, VIO, op=.9, flt="glow")
-    g += P(d, stroke=INK, sw=2.4)
-    # eye slits: tapered, very slightly canted (predatory), carved dark with a lit core
-    for sx in (-1, 1):
-        top, bot = (sx * 9.5, -16), (sx * 12.5, 26)
-        slit = f"M {top[0]},{top[1]} C {sx * 14.5},-6 {sx * 15.5},12 {bot[0]},{bot[1]} C {sx * 9.5},12 {sx * 8.5},-6 {top[0]},{top[1]} Z"
-        if glow:
-            g += P(f"M {sx * 11},-12 L {sx * 12.5},22", stroke=VIO, sw=15, op=.75, flt="blur6")
-        g += P(slit, "#160828", stroke=INK, sw=1.3)
-        if glow:
-            g += P(f"M {sx * 10.8},-11 C {sx * 12.4},0 {sx * 12.8},10 {sx * 12.2},20", stroke=VIO, sw=4.4, op=.9, flt="glow")
-            g += P(f"M {sx * 10.9},-9 C {sx * 12.3},0 {sx * 12.6},10 {sx * 12.1},18", stroke="#ffffff", sw=2, flt="glow")
-        else:
-            g += P(f"M {sx * 10.8},-11 C {sx * 12.4},0 {sx * 12.8},10 {sx * 12.2},20", stroke="#6a4a9a", sw=1.6)
+    for poly, col in _GLASS_FACETS:
+        inner += P(poly, col)
+    # plane edges: a faint lit seam on every facet boundary
+    for seam in ("M 2,-52 L -3,-17 L -17,-12 L -40,-14", "M -3,-17 L 6,-17 L 17,-12 L 40,-14", "M -25,2 L -9,6 L -15,30 L -40,26",
+                 "M 25,2 L 9,6 L 15,30 L 40,26", "M -9,6 L -4,20 L -15,30 L 0,70", "M 9,6 L 4,20 L 15,30", "M -4,20 L 4,20"):
+        inner += P(seam, stroke="#7a68a8", sw=.8, op=.55)
+    # light from the slit pools on the sill and the lid
+    if glow:
+        inner += E(0, -3.5, 30, 9, VIO, op=.3, flt="blur6")
+    # crisp specular on the upper facets: hard white wedges and a pale-violet streak
+    inner += P("M -34,-40 L -14,-49 L -3,-47 L -18,-30 Z", "#ffffff", op=.95)
+    inner += P("M -36,-26 L -28,-33 L -24,-20 L -36,-17 Z", GLASS_SPEC, op=.55)
+    inner += P("M 8,-47 L 22,-45 L 12,-36 Z", GLASS_SPEC, op=.5)
+    inner += P("M -37,6 L -33,2 L -30,22 L -36,20 Z", "#cdb8ff", op=.5)
+    inner += P("M -26,38 L -20,33 L -12,47 L -20,50 Z", "#bba3f0", op=.3)
+    g += _clipg(d, inner, ref=pid)
+    g += _cres(d, -2, 0, VIO, op=.7, flt="glow", ref=pid)
+    g += _u(pid, stroke=INK, sw=3) + _u(pid, stroke=GLASS_RIM, sw=1, op=.95)
+    # the slit: carved dark, a violet bloom, a hot white core
+    if glow:
+        g += P("M -22,-3 L 22,-3", stroke=VIO, sw=10, op=.7, flt="blur6")
+    g += P(_GLASS_SLIT, "#1a0a30", stroke=INK, sw=1)
+    if glow:
+        g += P("M -24,-3.2 L -19,-6 L 19,-6 L 24,-3.2 L 19,-.4 L -19,-.4 Z", VIO, flt="glow")
+        g += P("M -22,-3.4 L 22,-3.4", stroke="#ffffff", sw=2, flt="glow") + P("M -15,-3.4 L 15,-3.4", stroke="#ffffff", sw=1.4)
+    else:
+        g += P("M -22,-3.4 L 22,-3.4", stroke="#c8a8ff", sw=3)
     if crack:
+        # broken glass: ragged cracks with violet light leaking out and a missing chip at the brow
         cr = "M -1,-47 L -4,-33 L 2,-24 L -2,-8 L 3,6 L -2,22 L 2,38 L -1,52 L 0,63"
-        g += P(cr, stroke=INK, sw=3.4) + P(cr, stroke=VIO, sw=1.8, flt="glow2") + P(cr, stroke="#f4ecff", sw=.8)
-        for b in ("M -2,-8 L -12,-2 L -16,6", "M 3,6 L 12,12 L 14,20", "M 2,-24 L 10,-30", "M -2,22 L -9,30"):
-            g += P(b, stroke=INK, sw=2) + P(b, stroke=VIO, sw=1, flt="glow")
-        g += P("M -4,-47 L 0,-40 L 5,-47 Z", "#2a1a40", stroke=INK, sw=1.2)
+        g += _clipg(d, P("M -4,-47 L 0,-39 L 6,-47 Z", "#05030a") + P("M -2,-8 L -2,-3 L 3,-3 L 3,6 Z", "#05030a")
+                    + P(cr, stroke=VIO, sw=6, op=.45, flt="blur6"), ref=pid)
+        g += P(cr, stroke="#05030a", sw=3) + P(cr, stroke=VIO, sw=1.6, flt="glow") + P(cr, stroke="#f4ecff", sw=.7)
+        for b in ("M -2,-8 L -12,-2 L -16,6", "M 3,6 L 12,12 L 14,20", "M 2,-24 L 10,-30", "M -2,22 L -9,30", "M -4,-33 L -14,-36", "M 2,38 L 11,42"):
+            g += P(b, stroke="#05030a", sw=1.8) + P(b, stroke=VIO, sw=.9, flt="glow") + P(b, stroke="#f4ecff", sw=.4, op=.8)
     return G(g, x, y, s)
 
 
@@ -1460,128 +1480,119 @@ def _sparkle(x, y, r, col="#ffffff", op=.9):
     return P(f"M {x},{y - r} Q {x + q},{y - q} {x + r},{y} Q {x + q},{y + q} {x},{y + r} Q {x - q},{y + q} {x - r},{y} Q {x - q},{y - q} {x},{y - r} Z", col, op=op)
 
 
+WICK = "#cfcbd2"          # Crumb's wick-thread
+WICK_DK = "#9f99a8"
+THREAD = "#7d768a"        # darker winding lines
+EMBER = "#ffc96b"         # the one warm eye
+
+
+def _thread_end(x0, y0, ang, ln, curl, w0=2.6):
+    """a frayed thread end leaving the body at (x0,y0) heading ang (deg), curling over at the tip (sign of `curl` = side)."""
+    a = math.radians(ang)
+    sg = 1 if curl >= 0 else -1
+    ux, uy = math.cos(a), math.sin(a)
+    px, py = -uy * sg, ux * sg
+    k = min(abs(curl), 90) / 60
+    p1 = (x0 + ux * ln * .45, y0 + uy * ln * .45)
+    p2 = (x0 + ux * ln * .95 + px * ln * .35 * k, y0 + uy * ln * .95 + py * ln * .35 * k)
+    p3 = (x0 + ux * ln * .6 + px * ln * .75 * k, y0 + uy * ln * .6 + py * ln * .75 * k)
+    return _strand((x0, y0), p1, p2, p3, w0, .5, 10, .8)
+
+
 @_scoped
 def crumb(s=1, scared=False, mood=None):
-    """Crumb, the series mascot: a palm-sized puff of black mist, round and fluffy, with big glossy white
-    eyes, a hint of blush, stubby paws and a tiny tail-wisp. Origin at the feet centre; fits about
-    x +-36, y -52..+3 at s=1 and reads at s=0.5.
-    scared=True: cowering, bristling, wide eyes with tiny pupils, shivering ("mip"). It wins over mood.
-    mood: None, "happy" (closed-arc eyes, open smile, sparkles), "sleepy" (lidded eyes, slumped, a tiny z),
-    "curious" (head tilted, one eye bigger, tuft curled like a question mark)."""
+    """Crumb, the series mascot: a thumb-sized lump of pale-gray wick-thread, soft and slightly damp, wound
+    like a tiny tangle of lamp wick, with frayed thread ends curling off it, four stubby thread legs and
+    ONE glowing warm-gold dot for an eye. Origin at the feet centre; fits about x +-30, y -46..0 at s=1.
+    scared=True: the dot small and dim, threads bristling outward, trembling ("mip"). It wins over mood.
+    mood: None, "happy" (brighter dot, perky tuft, sparkles), "sleepy" (the dot a low ember, slumped),
+    "curious" (tilted, the dot looking aside, tuft curled like a question mark)."""
     if scared:
         mood = "scared"
     out = []
-    # body proportions per mood: cowering and slumping squash the ball
-    cy, rx, ry = {"scared": (-23, 24, 19.5), "sleepy": (-22.5, 24.5, 19.5), "happy": (-25, 23.5, 21)}.get(mood, (-25, 23, 21.5))
-    out.append(E(0, 1, 24, 3.6, "#000000", op=.55, flt="blur2"))
-    # tiny tail-wisp curling up behind the body (viewer right)
-    tail = _strand((13, -9), (23, -7), (29, -13), (27, -20), 7.5, 2.6, 12, .9)
-    out.append(C(27, -21, 3.6, "#241a34", op=.5, flt="blur2") + P(tail, CRUMB, stroke=INK, sw=1.1)
-               + P("M 27.4,-21 C 25,-23.4 22.4,-22 23.4,-19.6", stroke=INK, sw=1.1) + P("M 21,-10.4 C 24,-10.6 26,-12.6 26.6,-15", stroke=CRUMB_HI, sw=.9, op=.6))
-    # back paws peeking out, darker and higher (further away)
-    paw = "M -4.3,-5 C -4.9,-1.2 -2.8,1.6 0,1.6 C 2.8,1.6 4.9,-1.2 4.3,-5 Z"
-    tuck = .8 if mood == "scared" else 1
-    for x in (-15.5, 15.5):
-        out.append(G(P(paw, "#0c0812", stroke=INK, sw=1), x * tuck, -2.6))
-    # the body group (tilted for "curious")
+    cy, rx, ry = {"scared": (-17, 19.5, 15.5), "sleepy": (-16, 21.5, 14.5), "happy": (-21, 20, 18)}.get(mood, (-19.5, 20.5, 17))
+    out.append(E(0, 1, 23, 3.2, "#000000", op=.5, flt="blur2"))
+    # four stubby thread legs: the far pair darker and higher
+    leg = "M -4,-7 C -5.4,-2 -4.2,1.4 0,1.4 C 4.2,1.4 5.4,-2 4,-7 Z"
+    tuck = .82 if mood == "scared" else 1
+    for x in (-13.5, 13.5):
+        out.append(G(P(leg, WICK_DK, stroke=INK, sw=1.1) + P("M -3,-3 C -1,-2 1,-2 3,-3", stroke=THREAD, sw=.7, op=.8), x * tuck, -1.6))
+    # frayed ends and (when scared) bristling threads sit behind the body
+    rnd = random.Random(12)
     b = []
-    bristle = mood == "scared"
-    body = _fluff(0, cy, rx, ry, 20 if bristle else 15, seed=6, bump=.26 if bristle else .17, jitter=.12 if bristle else .045)
-    if bristle:   # shiver ghosts
-        b.append(G(P(body, CRUMB), -1.8, 0, op=.3) + G(P(body, CRUMB), 1.8, 0, op=.3))
-    # the tuft on top: a fluffy cowlick growing from behind the crown (pinned flat, hidden, when scared)
-    top = cy - ry
-    if mood != "scared":
-        t_ = top - 2.5
-        tuft = (f"M -7,{t_ + 4} C -8,{t_ - 2} -3,{t_ - 4} -1,{t_ - 1} C 0,{t_ - 7} 7,{t_ - 7} 6,{t_} "
-                f"C 9,{t_ - 1} 10,{t_ + 3} 8,{t_ + 6} Z")
-        b.append(P(tuft, "#2a203c", stroke=INK, sw=1.1) + P(f"M -4,{t_ + 2} C -3,{t_} -1,{t_ - .5} 0,{t_ + 1}", stroke=CRUMB_HI, sw=.9, op=.8))
-    # soft fluff halo and a few loose wisps of mist around the edge
-    b.append(P(body, "#1a1226", op=.75, flt="blur2"))
-    rnd = random.Random(8)
-    for k in range(6):
-        a = math.radians(-160 + k * 28 + rnd.uniform(-6, 6))
-        r = (rx + ry) / 2 - 1
-        b.append(C(math.cos(a) * r, cy + math.sin(a) * r, rnd.uniform(4.5, 6.5), "#241a34", op=.45, flt="blur2"))
-    pid, df = _ref(body)
-    fill, gd = _rg([(0, "#6a58a0", 1), (.3, "#33264a", 1), (.75, "#170f22", 1), (1, "#0c0812", 1)], .36, .28, .72)
-    inner = E(7, cy + 13, 20, 11, "#05030a", op=.5, flt="blur2") + E(-8, cy - 10, 10, 7, "#9a86d0", op=.3, flt="blur2")
-    # fur: short tapered tufts just inside the edge, light on the lit upper left, dark lower right
-    for k in range(6):     # a few soft lit fluff curls along the upper-left edge
-        a = math.radians(-200 + k * 22 + rnd.uniform(-4, 4))
-        x0, y0 = math.cos(a) * (rx - 4), cy + math.sin(a) * (ry - 4)
-        tx, ty = -math.sin(a), math.cos(a)
-        f = _strand((x0 - tx * 2, y0 - ty * 2), (x0, y0), (x0 + tx * 1.2 + math.cos(a), y0 + ty * 1.2 + math.sin(a)),
-                    (x0 + tx * 2.4 + math.cos(a) * 2, y0 + ty * 2.4 + math.sin(a) * 2), 1.5, 0, 8)
-        inner += P(f, "#8a78c0", op=.35)
-    b.append(df + gd + _u(pid, fill) + _clipg(body, inner, ref=pid))
-    b.append(_cres(body, -2.2, 0, VIO, op=.75, flt="glow", ref=pid))
-    b.append(_u(pid, stroke=INK, sw=1.6))
-    b.append(_glint(-11, cy - 11, 9, -38, 2.2, .75))
-    # face: eyes sit low on the ball, blush under them
-    ey = cy + 1.5
-    blush_op = {"happy": .6, "scared": 0, "sleepy": .4}.get(mood, .45)
-    if blush_op:
-        for sx in (-1, 1):
-            b.append(E(sx * 15.6, ey + 7.4, 4.6, 2.6, BLUSH, op=blush_op, flt="blur2"))
-            b.append(P(f"M {sx * 14 - 1.2},{ey + 6.4} L {sx * 14 - 2.2},{ey + 8.4} M {sx * 16.6 - 1.2},{ey + 6.4} L {sx * 16.6 - 2.2},{ey + 8.4}",
-                       stroke="#ffc2d8", sw=.7, op=round(blush_op * .9, 2)))
-    if mood == "happy":
-        for sx in (-1, 1):
-            x = sx * 8.8
-            b.append(P(f"M {x - 4.8},{ey + 1.6} C {x - 3.2},{ey - 4.2} {x + 3.2},{ey - 4.2} {x + 4.8},{ey + 1.6}", stroke="#ffffff", sw=4.4, op=.3, flt="blur2"))
-            b.append(P(f"M {x - 4.8},{ey + 1.6} C {x - 3.2},{ey - 4.2} {x + 3.2},{ey - 4.2} {x + 4.8},{ey + 1.6}", stroke="#ffffff", sw=2.4))
-        b.append(P(f"M -3.6,{ey + 5.2} C -3,{ey + 10} 3,{ey + 10} 3.6,{ey + 5.2} Z", "#2a0f2a", stroke=INK, sw=.8)
-                 + P(f"M -1.8,{ey + 8} C -1,{ey + 6.4} 1,{ey + 6.4} 1.8,{ey + 8} C 1,{ey + 9} -1,{ey + 9} -1.8,{ey + 8} Z", "#ff8ab4"))
+    frays = [(-160, 11, -70), (-30, 11, 70), (25, 12, 80), (150, 9, -70)]
+    if mood == "scared":
+        frays = [(-180 + k * 36, 8 + (k % 3) * 2, 40 * (1 if k % 2 else -1)) for k in range(10)]
     elif mood == "sleepy":
-        for sx in (-1, 1):
-            x = sx * 8.8
-            lid = f"M {x - 5.4},{ey + .6} C {x - 3},{ey + 6.8} {x + 3},{ey + 6.8} {x + 5.4},{ey + .6} C {x + 2.6},{ey + 2} {x - 2.6},{ey + 2} {x - 5.4},{ey + .6} Z"
-            b.append(P(lid, "#ffffff", op=.3, flt="blur2") + P(lid, "#e2d8ff", stroke=INK, sw=.8))
-            b.append(P(f"M {x - 5.8},{ey + .4} C {x - 2.6},{ey + 2.4} {x + 2.6},{ey + 2.4} {x + 5.8},{ey + .4}", stroke=INK, sw=1.5))
-            b.append(C(x - 1.6, ey + 3.2, .7, "#ffffff"))
-        b.append(E(0, ey + 7.6, 1.5, 1.8, "#2a0f2a", stroke=INK, sw=.6))
-    elif mood == "scared":
-        for sx in (-1, 1):
-            x = sx * 9
-            b.append(E(x, ey - 1, 7, 8.2, "#ffffff", op=.35, flt="blur2"))
-            b.append(E(x, ey - 1, 6.2, 7.4, "#ffffff", stroke=INK, sw=.9))
-            b.append(C(x + sx * .5, ey, 1.5, INK) + C(x - 2, ey - 3.6, .9, "#ffffff"))
-        b.append(P(f"M -3.4,{ey + 8} C -2,{ey + 6.2} -1,{ey + 9.4} 0,{ey + 7.6} C 1,{ey + 9.4} 2,{ey + 6.2} 3.4,{ey + 8}", stroke="#cbb8ff", sw=.9))
-    else:
-        big = mood == "curious"
-        b.append(_crumb_eye(-8.8, ey - (1 if big else 0), 6.6 if big else 5.6, 8 if big else 6.8, look=(.6, 0) if big else (0, 0)))
-        b.append(_crumb_eye(8.8, ey + (1 if big else 0), 4.8 if big else 5.6, 5.8 if big else 6.8, look=(.6, 0) if big else (0, 0)))
-        if big:
-            b.append(E(0, ey + 8.4, 1.4, 1.7, "#2a0f2a", stroke=INK, sw=.6))
-        else:
-            b.append(P(f"M -2.6,{ey + 7.4} C -1.8,{ey + 9} -.5,{ey + 9} 0,{ey + 7.6} C .5,{ey + 9} 1.8,{ey + 9} 2.6,{ey + 7.4}", stroke="#d6c8ff", sw=.9, op=.85))
+        frays = [(-160, 8, 80), (-25, 9, 80), (30, 10, 70)]
+    for ang, ln, curl in frays:
+        a = math.radians(ang)
+        x0, y0 = math.cos(a) * (rx - 2), cy + math.sin(a) * (ry - 2)
+        t = _thread_end(x0, y0, ang, ln, curl)
+        b.append(P(t, "#b4aebc", stroke=INK, sw=.9))
+    body = _fluff(0, cy, rx, ry, 13, seed=4, bump=.09, jitter=.05, belly=.9)
+    if mood == "scared":
+        b.append(G(P(body, WICK_DK), -1.6, 0, op=.3) + G(P(body, WICK_DK), 1.6, 0, op=.3))
+    pid, df = _ref(body)
+    fill, gd = _rg([(0, "#ece8ee", 1), (.4, WICK, 1), (1, WICK_DK, 1)], .36, .28, .8)
+    # the wound thread: overlapping loops, a dark line with a pale lit companion
+    inner = ""
+    for k in range(8):
+        r0 = k * 25 + 6
+        inner += E(rnd.uniform(-3, 3), cy + rnd.uniform(-2, 2), rx + 2, 7 + (k % 4) * 2.4, "none", stroke=THREAD, sw=.9, rot=r0).replace('opacity', 'opacity') if False else \
+            E(rnd.uniform(-3, 3), cy + rnd.uniform(-2, 2), rx + 2, 7 + (k % 4) * 2.4, "none", op=.6, stroke=THREAD, sw=.9, rot=r0)
+        inner += E(0, cy - .8, rx + 1, 6.4 + (k % 3) * 3, "none", op=.45, stroke="#f1eef3", sw=.6, rot=r0 + 11)
+    inner += E(5, cy + 11, 20, 9, "#5f586c", op=.35, flt="blur2")
+    b.append(df + gd + _u(pid, fill) + _clipg(body, inner, ref=pid))
+    b.append(_cres(body, -2.4, -2.2, "#6f6879", op=.45, ref=pid))
+    b.append(_cres(body, 2.2, 2.2, "#ffffff", op=.5, ref=pid))
+    b.append(_cres(body, -2, 0, VIO, op=.5, flt="glow", ref=pid))
+    b.append(_u(pid, stroke=INK, sw=1.5))
+    # damp gloss: two tiny wet glints
+    b.append(_glint(-11, cy - 8, 7, -35, 1.6, .8) + C(-5, cy - 11, .9, "#ffffff", op=.8))
+    # the tuft of thread on the crown
+    top = cy - ry
+    tufts = {"happy": [(-5, 4, -108, 11, -70), (1, 6, -90, 15, 80), (6, 4, -66, 11, 70)],
+             "sleepy": [(-3, 3, -130, 8, -80), (2, 4, -60, 9, 80)],
+             "curious": [(-3, 3, -105, 11, -70), (2, 6, -85, 16, 90), (7, 3, -60, 9, 70)],
+             "scared": []}.get(mood, [(-5, 4, -108, 10, -70), (1, 6, -90, 13, 80), (6, 4, -68, 10, 70)])
+    for dx, dy, ang, ln, curl in tufts:
+        b.append(P(_thread_end(dx, top + dy, ang, ln, curl, 2.4), "#d6d2da", stroke=INK, sw=.9))
+    # the eye: one warm dot, set low and a little off-centre
+    ex, ey = (-2.5, cy + 1.2)
+    look = (4.2, -.4) if mood == "curious" else (0, 0)
+    r, col, hal, hop = {"happy": (5.4, "#ffd98a", 11, .85), "sleepy": (3.1, "#d9822c", 6.5, .45),
+                        "scared": (2.9, "#e8b45a", 6, .4)}.get(mood, (4.8, EMBER, 9.5, .7))
+    ex += look[0]
+    ey += look[1]
+    b.append(C(ex, ey, r + 2.2, "#4a4254", op=.45))
+    b.append(C(ex, ey, hal, EMBER if mood != "sleepy" else "#d9822c", op=hop, flt="blur6"))
+    efill, egd = _rg([(0, "#fff6d8", 1), (.45, col, 1), (1, mix(col, "#c9742c", .5), 1)], .4, .35, .7)
+    b.append(egd + C(ex, ey, r, efill, stroke="#8a5a20" if mood != "sleepy" else None, sw=.6))
+    if mood != "sleepy":
+        b.append(C(ex - r * .3 + look[0] * .2, ey - r * .35, max(.7, r * .26), "#ffffff"))
+    if mood == "scared":
+        b.append(P(f"M -9,{ey + 8.6} C -6,{ey + 7} -4,{ey + 10} -2,{ey + 8.4} C 0,{ey + 10} 3,{ey + 7} 6,{ey + 8.6}", stroke="#8a84a0", sw=.9, op=.8))
     body_g = "".join(b)
     if mood == "curious":
-        body_g = G(G(body_g, 0, 4), 0, -4, rot=-12)
+        body_g = G(G(body_g, 0, 3), 0, -3, rot=-12)
     out.append(body_g)
-    # stubby front paws, in front of the belly
-    for sx in (-1, 1):
-        x = sx * 7.2 * tuck
-        g = P(paw, "#231a32") + _cres(paw, -1, 0, VIO, op=.6) + P(paw, stroke=INK, sw=1.1)
-        g += P("M -1.3,1.4 L -1.3,0 M 1.3,1.4 L 1.3,0", stroke=INK, sw=.7) + E(-1.4, -3, 1.3, .9, CRUMB_HI, op=.7)
-        out.append(G(g, x, -.4))
+    # front legs, in front of the belly
+    for x in (-6.8, 6.8):
+        out.append(G(P(leg, WICK, stroke=INK, sw=1.2) + _cres(leg, -1, 0, VIO, op=.5) + P("M -3,-3.6 C -1,-2.6 1,-2.6 3,-3.6", stroke=THREAD, sw=.7, op=.8)
+                     , x * tuck, -.4))
     # extras per mood
     if mood == "scared":
         for sx in (-1, 1):
             for k in range(3):
-                x = sx * (28 + k * 3.2)
-                out.append(P(f"M {x},{cy - 9 + k * 2} C {x + sx * 1.6},{cy - 4 + k * 2} {x - sx * 1.6},{cy + 1 + k * 2} {x},{cy + 6 + k * 2}",
-                             stroke="#cdbcff", sw=1.1, op=round(.85 - k * .22, 2)))
-        out.append(P(f"M 18,{cy - 16} C 16,{cy - 12} 16,{cy - 9} 18.5,{cy - 8.5} C 21,{cy - 9} 21,{cy - 12} 18,{cy - 16} Z", "#bfe6ff", stroke=INK, sw=.7))
+                x = sx * (26 + k * 2.6)
+                out.append(P(f"M {x},{cy - 8 + k * 2} C {x + sx * 1.4},{cy - 4 + k * 2} {x - sx * 1.4},{cy + k * 2} {x},{cy + 4 + k * 2}",
+                             stroke="#cdbcff", sw=1, op=round(.8 - k * .22, 2)))
+        out.append(P(f"M 15,{cy - 15} C 13,{cy - 11} 13,{cy - 8} 15.5,{cy - 7.5} C 18,{cy - 8} 18,{cy - 11} 15,{cy - 15} Z", "#bfe6ff", stroke=INK, sw=.7))
     elif mood == "sleepy":
-        out.append(P("M 17,-44 L 22,-44 L 17,-39.5 L 22,-39.5 M 24,-50.5 L 27.5,-50.5 L 24,-47.2 L 27.5,-47.2",
-                     stroke="#d6c8ff", sw=1.1, op=.85))
-    else:
-        for px, py, pr, po in ((5, -51, 2.4, .5), (9, -55, 1.5, .36)):
-            out.append(C(px, py, pr, "#3a2c52", op=po, flt="blur2") + C(px, py, pr * .6, "#4a3a66", op=po))
-        if mood == "happy":
-            out.append(_sparkle(-27, -40, 3.2) + _sparkle(28, -44, 2.4, "#e6d4ff") + _sparkle(-31, -26, 1.8, "#e6d4ff", .7))
+        out.append(P("M 15,-40 L 20,-40 L 15,-35.5 L 20,-35.5 M 22,-46 L 25.5,-46 L 22,-42.7 L 25.5,-42.7", stroke="#d6c8ff", sw=1.1, op=.85))
+    elif mood == "happy":
+        out.append(_sparkle(-26, -36, 3.2, "#ffe2a0") + _sparkle(26, -40, 2.4, "#ffe2a0") + _sparkle(-29, -22, 1.8, "#e6d4ff", .7))
     return G("".join(out), 0, 0, s)
 
 

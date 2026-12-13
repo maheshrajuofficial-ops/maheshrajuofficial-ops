@@ -40,13 +40,16 @@ def ghand(x, y, s=1.4, side=1, ang=180, pose="open", lit=None, glove=False, skin
 
 
 def chip(x, y, s=1.0, rot=0, cord=True):
-    """A chip of bone on a cord, dark Wrack residue on it."""
+    """A shard of black lantern-glass on a cord, violet light in its edge."""
     g = ""
     if cord:
         g += P("M 0,-8 Q -60,-120 -150,-200 M 0,-8 Q 70,-110 140,-190", stroke="#5a4a3a", sw=4)
-    g += P("M -22,10 L -26,-10 L -8,-26 L 18,-22 L 28,-2 L 14,16 Z", "#e8dcc4", stroke="#7a6a50", sw=2.5)
-    g += P("M -12,-6 L 4,-14 L 14,0 L 0,8 Z", "#1a1224", op=.8) + P("M -8,-12 L 12,-18", stroke="#fff", sw=2, op=.6)
     g += rglow(0, -4, 34, "#9a7bff", .45)
+    g += P("M -22,10 L -26,-10 L -8,-26 L 18,-22 L 28,-2 L 14,16 Z", "#1c1626", stroke="#b48cff", sw=2)
+    g += P("M -8,-26 L 18,-22 L 6,-4 L -10,-6 Z", "#3c3256") + P("M 18,-22 L 28,-2 L 14,16 L 6,-4 Z", "#120d1a") + P("M -22,10 L -10,-6 L 6,-4 L 14,16 Z", "#2a2238")
+    g += P("M -26,-10 L -8,-26 L 18,-22 L 28,-2 L 14,16 L -22,10 Z", stroke="#b48cff", sw=1.4, flt="glow")
+    g += P("M -10,-6 L 6,-4 L 14,16 M 6,-4 L 18,-22", stroke="#7a68a8", sw=.9, op=.7)
+    g += P("M -7,-22 L 12,-20 L 5,-9 Z", "#ffffff", op=.9) + P("M 8,4 L 12,11", stroke="#b48cff", sw=1.4, flt="glow")
     return G(g, x, y, s, rot=rot)
 
 

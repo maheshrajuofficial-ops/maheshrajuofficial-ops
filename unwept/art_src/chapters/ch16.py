@@ -535,10 +535,10 @@ def p37():
     g = mood_bg("dusk", h, seed=37)
     s, z = shot_eyes("wren_tunic", h, dict(eyes="half", mouth="flat", brow="sharp", hl=False), VI)
     g += s
-    # bone mask edge framing the eyes
-    g += P(f"M 0 0 L {W} 0 L {W} {h * .22:.0f} Q 400 {h * .08:.0f} 0 {h * .26:.0f} Z", "#e8e2d8", stroke="#2a2430", sw=3, op=.95)
-    g += P(f"M 0 {h} L {W} {h} L {W} {h * .84:.0f} Q 400 {h * .92:.0f} 0 {h * .8:.0f} Z", "#e8e2d8", stroke="#2a2430", sw=3, op=.95)
-    g += P(f"M 120 {h * .2:.0f} l 60 40 M 640 {h * .18:.0f} l -50 50", stroke="#7a6a8a", sw=2) + vignette(W, h, .6)
+    # black glass mask edge framing the eyes
+    g += P(f"M 0 0 L {W} 0 L {W} {h * .22:.0f} Q 400 {h * .08:.0f} 0 {h * .26:.0f} Z", "#1c1626", stroke="#b48cff", sw=3, op=.95)
+    g += P(f"M 0 {h} L {W} {h} L {W} {h * .84:.0f} Q 400 {h * .92:.0f} 0 {h * .8:.0f} Z", "#1c1626", stroke="#b48cff", sw=3, op=.95)
+    g += P(f"M 120 {h * .2:.0f} l 60 40 M 640 {h * .18:.0f} l -50 50", stroke="#b48cff", sw=2, flt="glow") + P(f"M 60 {h * .1:.0f} l 150 -10 l -40 24 Z", "#ffffff", op=.8) + P(f"M 600 {h * .9:.0f} l 130 -14 l -50 -20 Z", "#d8c8ff", op=.6) + vignette(W, h, .6)
     return panel(h, g, zone="bottom")
 
 
@@ -789,7 +789,10 @@ def p57():
     h = 480
     g = mood_bg("violet", h, seed=57) + rglow(560, h * .75, 220, "#9a6cff", .4)
     s, z = shot_eyes("solenne", h, dict(eyes="normal", mouth="flat", brow="sharp"), light_for("violet"))
-    g += s + P(f"M 560 {h * .8:.0f} l 40 -26 l 14 34 l -30 24 Z", "#f4efe6", stroke="#9a6cff", sw=2) + vignette(W, h, .5)
+    g += s + G(P("M -26,2 L -2,-22 L 32,-12 L 38,14 L 6,26 Z", "#1c1626", stroke="#b48cff", sw=2.2)
+               + P("M -2,-22 L 32,-12 L 12,2 L -10,0 Z", "#3c3256") + P("M 32,-12 L 38,14 L 6,26 L 12,2 Z", "#120d1a") + P("M -26,2 L -10,0 L 12,2 L 6,26 Z", "#2a2238")
+               + P("M -26,2 L -2,-22 L 32,-12 L 38,14 L 6,26 Z", stroke="#b48cff", sw=1.4, flt="glow")
+               + P("M 2,-18 L 24,-11 L 10,-6 Z", "#ffffff", op=.9), 580, h * .78, 1, rot=8) + vignette(W, h, .5)
     return panel(h, g, zone="bottom")
 
 

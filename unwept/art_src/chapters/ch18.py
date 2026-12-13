@@ -457,9 +457,13 @@ def chip(x, y, s=1, glow=True, rot=0):
     g = ""
     if glow:
         g += rglow(0, 0, 90, "#9a6cff", .5)
-    g += P("M -40,10 L -22,-30 L 18,-38 L 44,-6 L 30,26 L -10,32 Z", "#f0ece4", stroke="#6a6070", sw=3)
-    g += P("M -22,-30 L 18,-38 L 10,-10 L -14,-6 Z", "#ffffff", op=.7) + P("M 10,-10 L 44,-6 L 30,26 L 6,12 Z", "#b8b0b8", op=.5)
-    g += P("M -8,-4 L 4,8", stroke="#9a6cff", sw=2, op=.8)
+    # a sharp shard of the black lantern-glass: three facets, a violet edge glow and a white glint
+    g += P("M -40,10 L -22,-30 L 18,-38 L 44,-6 L 30,26 L -10,32 Z", "#1c1626", stroke="#b48cff", sw=2.4, flt=None)
+    g += P("M -22,-30 L 18,-38 L 6,-6 L -14,-2 Z", "#3c3256") + P("M 18,-38 L 44,-6 L 30,26 L 6,-6 Z", "#120d1a") + P("M -40,10 L -14,-2 L 6,-6 L 30,26 L -10,32 Z", "#2a2238")
+    g += P("M -22,-30 L 18,-38 L 44,-6 L 30,26 L -10,32 L -40,10 Z", stroke="#b48cff", sw=1.6, flt="glow")
+    g += P("M -14,-2 L 6,-6 L 30,26 M 6,-6 L 18,-38", stroke="#7a68a8", sw=1, op=.7)
+    g += P("M -18,-24 L 10,-33 L 4,-16 Z", "#ffffff", op=.9) + P("M -36,8 L -28,-6 L -26,6 Z", "#d8c8ff", op=.7)
+    g += P("M 14,2 L 22,14", stroke="#b48cff", sw=1.6, op=.9, flt="glow")
     return G(g, x, y, s, rot=rot)
 
 

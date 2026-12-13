@@ -203,11 +203,13 @@ def bone_chip(x, y, s=1.0, rot=0, cord=True):
     g = ""
     if cord:
         g += P("M 0,-170 Q 6,-90 0,-14", stroke="#3a2a1a", sw=3 * s)
-    # a jagged shard of the white mask (same shard as Ch 18 / Ch 33), not a long sliver that reads as a finger
+    # a jagged shard of the black lantern-glass mask (same shard as Ch 18 / Ch 33), not a long sliver that reads as a finger
     g += rglow(0, 10, 40, "#9a7bff", .4)
-    g += P("M -24,10 L -27,-8 L -8,-14 L 0,-14 L 20,-10 L 29,8 L 14,28 L -10,30 Z", "#ece2cc", stroke="#7a6a58", sw=2.5)
-    g += P("M -8,-14 L 0,-14 L 20,-10 L 8,6 L -12,2 Z", "#ffffff", op=.6) + P("M 8,6 L 29,8 L 14,28 L 2,18 Z", "#b8b0b8", op=.5)
-    g += P("M -10,4 L 6,16", stroke="#9a6cff", sw=2, op=.8)
+    g += P("M -24,10 L -27,-8 L -8,-14 L 0,-14 L 20,-10 L 29,8 L 14,28 L -10,30 Z", "#1c1626", stroke="#b48cff", sw=2)
+    g += P("M -8,-14 L 0,-14 L 20,-10 L 8,6 L -12,2 Z", "#3c3256") + P("M 20,-10 L 29,8 L 14,28 L 8,6 Z", "#120d1a") + P("M -24,10 L -12,2 L 8,6 L 14,28 L -10,30 Z", "#2a2238")
+    g += P("M -27,-8 L -8,-14 L 20,-10 L 29,8 L 14,28 L -10,30 L -24,10 Z", stroke="#b48cff", sw=1.4, flt="glow")
+    g += P("M -12,2 L 8,6 L 14,28", stroke="#7a68a8", sw=.9, op=.7)
+    g += P("M -7,-12 L 12,-10 L 5,-2 Z", "#ffffff", op=.9) + P("M 4,12 L 9,20", stroke="#b48cff", sw=1.4, flt="glow")
     return G(g, x, y, s, rot=rot)
 
 
