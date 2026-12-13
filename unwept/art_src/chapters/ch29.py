@@ -4,6 +4,7 @@ from shots import *
 from locations import *
 import chapter_kit as _ck
 from cast.tomorrow import tomorrow as _tomorrow
+from cast.hush_forms import deepwarden, deepwarden_mask
 import random
 
 VI = VIOL
@@ -625,46 +626,6 @@ def p41():
     g += s + R(440, h * .76, 200, 18, "#5a5a6a", stroke="#14101c", sw=3) + R(600, h * .6, 130, 90, "#3a3a48", stroke="#14101c", sw=3)
     g += vignette(W, h, .6)
     return panel(h, g, zone="top")
-
-
-def deepwarden_mask(cx, cy, s=1.0, glow=1.0):
-    """The Deepwarden's whale-like white skull mask with violet eye-slits."""
-    g = P("M -150,-40 Q -170,-190 0,-230 Q 170,-190 150,-40 Q 140,60 90,120 Q 40,190 0,200 Q -40,190 -90,120 Q -140,60 -150,-40 Z", "#e8e4ee", stroke="#2a2438", sw=6)
-    g += P("M -120,-60 Q -130,-170 0,-205 Q 60,-190 100,-140", stroke="#fff", sw=8, op=.6)
-    g += P("M -100,-30 L -30,-6 L -36,24 L -104,10 Z M 100,-30 L 30,-6 L 36,24 L 104,10 Z", "#b48cff", stroke="#5a3ab0", sw=3, flt="glow")
-    g += P("M -20,50 Q 0,110 20,50 M -60,100 L 60,100 M -40,130 L 40,130 M -20,160 L 20,160", stroke="#8a8498", sw=5)
-    g += P("M 0,-200 L 0,-80", stroke="#bab4c8", sw=4)
-    return G(g, cx, cy, s)
-
-
-def deepwarden(x, gy, s=1.0):
-    """Thirty-metre colossus of black tide and obsidian plate. Feet at gy, about 1250 tall at s=1."""
-    g = ""
-    # legs of tide
-    g += P("M -170,0 Q -190,-250 -120,-420 L 120,-420 Q 190,-250 170,0 Z", "#0a0816", stroke="#2a1c4a", sw=4)
-    for i in range(4):
-        g += P(f"M {-150 + i * 100},0 Q {-130 + i * 90},-200 {-110 + i * 80},-400", stroke="#4a3a9a", sw=3, op=.5)
-    # torso
-    g += P("M -260,-420 Q -300,-700 -210,-900 L 210,-900 Q 300,-700 260,-420 Z", "#0c0a1a", stroke="#3a2a6a", sw=5)
-    # obsidian plates
-    for sx in (-1, 1):
-        g += P(f"M {sx * 200},-880 Q {sx * 360},-900 {sx * 380},-780 Q {sx * 330},-700 {sx * 240},-720 Z", "#1a1a2e", stroke="#7a6ad0", sw=4)
-        g += P(f"M {sx * 210},-860 Q {sx * 330},-870 {sx * 350},-790", stroke="#cfc8ff", sw=3, op=.5)
-        g += P(f"M {sx * 260},-720 Q {sx * 340},-500 {sx * 330},-300 Q {sx * 300},-180 {sx * 330},-40", "#0a0816", stroke="#2a1c4a", sw=3)
-    # ribs and constellations
-    for i in range(5):
-        g += P(f"M -170,{-780 + i * 70} Q 0,{-730 + i * 70} 170,{-780 + i * 70}", stroke="#2a2250", sw=10)
-    rnd = random.Random(7)
-    pts = [(rnd.uniform(-170, 170), rnd.uniform(-800, -500)) for _ in range(14)]
-    g += P("M " + " L ".join(f"{a:.0f},{b:.0f}" for a, b in sorted(pts)), stroke="#b48cff", sw=2, op=.8, flt="glow")
-    for a, b in pts:
-        g += E(a, b, 5, 5, "#e8d8ff", flt="glow")
-    # tendrils
-    for i in range(7):
-        sx = -1 if i % 2 else 1
-        g += P(f"M {sx * (60 + i * 22)},-900 C {sx * (180 + i * 30)},-1000 {sx * (120 + i * 40)},-1150 {sx * (240 + i * 20)},-1220", stroke="#3a2a7a", sw=14 - i, op=.8)
-    g += deepwarden_mask(0, -1010, .72)
-    return G(g, x, gy, s)
 
 
 def wave(x0, x1, y, amp=120, col="#0a0816", seed=1, crest="#9a7bff"):

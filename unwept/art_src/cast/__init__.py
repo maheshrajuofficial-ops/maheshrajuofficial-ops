@@ -33,6 +33,7 @@ HEADS = {
     "vesk": ("vesk", None), "kit": ("unlit", "kit"), "moth": ("unlit", "moth"), "brannoch": ("unlit", "brannoch"),
     "imogen": ("imogen", None), "halloran": ("halloran", None), "dorian_armor": ("dorian", "armor"),
     "miriam_crystal": ("miriam", "crystal"),
+    "fathom": ("fathom", "fathom"), "severin_zenith": ("severin_zenith", "zenith"),
 }
 # legacy figure key -> (module name, variant)
 FIGS = {
@@ -56,6 +57,7 @@ FIGS = {
     "vesk": ("vesk", None), "kit": ("unlit", "kit"), "moth": ("unlit", "moth"), "brannoch": ("unlit", "brannoch"),
     "imogen": ("imogen", None), "halloran": ("halloran", None), "dorian_armor": ("dorian", "armor"),
     "miriam_crystal": ("miriam", "crystal"),
+    "fathom": ("fathom", "fathom"), "severin_zenith": ("severin_zenith", "zenith"),
 }
 
 _cache = {}

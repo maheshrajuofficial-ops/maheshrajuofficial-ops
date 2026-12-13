@@ -271,3 +271,211 @@ def maelstrom_knight(s=1):
     y = -150 at s = 1. s scales about the feet."""
     k = 3.5 / 3.0 * 965 / 1130          # drawn 1130 tall; map to 3.5/3 of the Hush's 965-unit height
     return G(_knight_raw(), 0, 965, k * s)
+
+
+# ================================================================== THE DEEPWARDEN (Arc 3-4, Ch 29 and Ch 31+)
+# Thirty-metre colossus of black tide and plating. Local frame: ground at y = 0, up is negative, about 1250 tall at s=1,
+# x within +-420. The call shape is deepwarden(x, gy, s): feet at (x, gy), s scales about the feet.
+DW_TIDE, DW_TIDE_HI = "#080716", "#2c2a5c"
+DW_PLATE, DW_PLATE_HI = "#14122a", "#4a4478"
+DW_BONE, DW_BONE_HI = "#e9e5ef", "#ffffff"
+DW_STAR = "#e6d6ff"
+
+
+def _dw_wavy(x0, x1, y, n, amp, up=True):
+    """a scalloped crest line from x0 to x1 (list of points) for tide edges."""
+    pts = []
+    for i in range(n + 1):
+        x = x0 + (x1 - x0) * i / n
+        pts.append((x, y - (amp if i % 2 else 0) * (1 if up else -1)))
+    return pts
+
+
+def _dw_tendril(x0, y0, x1, y1, x2, y2, x3, y3, w0, seed, front=False):
+    """a current-like tendril: long tapering ribbon of dark water with a faint violet thread and drifting bubbles."""
+    c = B._bz((x0, y0), (x1, y1), (x2, y2), (x3, y3), 20)
+    ws = [max(3, w0 * (1 - i / 19) ** .8) for i in range(20)]
+    d = B._ribbon(c, ws)
+    fill, gd = B._lg([(0, "#2a2866", 1), (.4, DW_TIDE_HI, 1), (1, "#05040c", 1)], 0, 0, 1, 1)
+    pid, df = B._ref(d)
+    o = gd + df + B._u(pid, fill)
+    o += B._clipg(d, B._cres(d, -3, 0, VIO, op=.55, flt="glow", ref=pid) + B._cres(d, 2.5, 2.5, "#a8b4ff", op=.4, ref=pid), ref=pid)
+    o += B._u(pid, stroke=INK, sw=2)
+    th = ksp(c[2:-3], tension=.6)
+    o += B.P(th, stroke="#8a7cff", sw=1.3, op=.55, flt="glow")
+    rnd = random.Random(seed)
+    for i in range(3):
+        px, py = c[rnd.randint(8, 18)]
+        o += B.C(px + rnd.uniform(-14, 14), py + rnd.uniform(-14, 14), rnd.uniform(1.6, 3.4), "#b8c4ff", op=.6)
+    return o
+
+
+def _dw_leg(side):
+    x = side * 118
+    top, w0, w1 = -430, 92, 128
+    pts = [(x - w0, top), (x + w0, top), (x + w0 + 16, -250), (x + w1 + 8, -90), (x + w1 + 30, -10), (x + w1 - 20, 6), (x + w1 * .3, -22),
+           (x, 4), (x - w1 * .3, -22), (x - w1 + 20, 6), (x - w1 - 30, -10), (x - w1 - 8, -90), (x - w0 - 16, -250)]
+    d = _p(pts, (0, 1), .5)
+    o = B._plate(d, DW_TIDE, DW_TIDE_HI, rim=VIO, rw=3.2, sw=2.6)
+    # flowing current lines down the leg and foam crests at the foot
+    cur = "".join(B.P(f"M {x + k * 34:.0f},{top + 30} C {x + k * 44:.0f},-300 {x + k * 30:.0f},-160 {x + k * 52:.0f},-14", stroke="#7a8cff", sw=1.4, op=.4) for k in (-2, -1, 0, 1, 2))
+    o += B._clipg(d, cur)
+    for k in range(4):
+        yy = -70 - k * 62
+        o += B.P(f"M {x - 100 + k * 8:.0f},{yy} q 30,-18 60,0 t 60,0 t 60,0", stroke="#9ab0ff", sw=1.6, op=.5 - k * .08)
+    # a plated greave strapped across the shin
+    g = _p([(x - 84, -250), (x + 84, -250), (x + 94, -322), (x + 80, -400), (x - 80, -400), (x - 94, -322)], (0, 1, 3, 4), .5)
+    o += B._plate(g, DW_PLATE, DW_PLATE_HI, rim=VIO, rw=3, sw=2.2)
+    o += B._seam(f"M {x - 86:.0f},-322 Q {x:.0f},-306 {x + 86:.0f},-322", VIO, 1.1, .7, .4)
+    return o
+
+
+def _dw_skirt():
+    """tide hanging from the waist between the legs: overlapping falls of black water, scalloped at the hems."""
+    o = []
+    for y, w, hx in ((-380, 230, 0), (-330, 190, 0)):
+        pts = [(-w, y - 90), (w, y - 90), (w - 10, y)] + _dw_wavy(w - 10, -w + 10, y + 36, 6, 26, False)[:] + [(-w + 10, y)]
+        d = _p(pts, (0, 1), .5)
+        o.append(B._plate(d, DW_TIDE, DW_TIDE_HI, rim=VIO, rw=2.6, sw=2.2))
+    o.append("".join(B.P(f"M {k * 54:.0f},-420 Q {k * 60 + 8:.0f},-360 {k * 50:.0f},-292", stroke="#6a78e8", sw=1.3, op=.4) for k in range(-3, 4)))
+    return "".join(o)
+
+
+def _dw_chest():
+    """barrel chest of dark tide with carved plating; ribs read as curved bone-plates carrying violet constellations."""
+    o = []
+    # waist lames
+    for y, w in ((-470, 150), (-520, 164)):
+        o.append(_pl([(-w, y - 26), (w, y - 26), (w + 8, y + 18), (-w - 8, y + 18)], DW_PLATE, DW_PLATE_HI, corners=(0, 1, 2, 3), tension=.5)[0])
+    body = [(-176, -900), (176, -900), (252, -810), (240, -700), (196, -590), (150, -520), (-150, -520), (-196, -590), (-240, -700), (-252, -810)]
+    d = _p(body, (0, 1, 6, 5), .5)
+    o.append(B._plate(d, DW_TIDE, DW_TIDE_HI, rim=VIO, rw=3.6, sw=3))
+    pid, df = B._ref(d)
+    inner = ""
+    # sternum and ribs: five pairs of curved plates, shorter toward the waist
+    ribs = ""
+    for i in range(5):
+        y = -840 + i * 62
+        w = 206 - i * 18
+        for sd in (-1, 1):
+            rd = B._strand((sd * 14, y - 6), (sd * w * .5, y - 36), (sd * w * .95, y - 20), (sd * (w + 16), y + 46), 24 - i * 2, 7, 12)
+            ribs += B._plate(rd, DW_PLATE, DW_PLATE_HI, rim=VIO, rw=2.2, sw=1.8, shade=(-4, -4))
+    inner += ribs
+    inner += B.P("M 0,-896 L 0,-530", stroke="#05030a", sw=6, op=.8) + B.P("M -3,-890 L -3,-540", stroke=DW_PLATE_HI, sw=1.4, op=.6)
+    # constellations: three clusters joined by thin violet lines, stars with glow and a cross sparkle
+    rnd = random.Random(31)
+    for cx, cy, n in ((-120, -780, 6), (118, -736, 6), (-70, -610, 5), (80, -870, 4)):
+        pts = [(cx + rnd.uniform(-58, 58), cy + rnd.uniform(-40, 40)) for _ in range(n)]
+        pts.sort()
+        inner += B.P("M " + " L ".join(f"{a:.0f},{b:.0f}" for a, b in pts), stroke=VIO, sw=1.2, op=.75, flt="glow")
+        for k, (a, b) in enumerate(pts):
+            r = 3.2 + (k % 3) * 1.2
+            inner += B.C(a, b, r * 2.4, VIO, op=.35, flt="blur6") + B.C(a, b, r, DW_STAR, flt="glow")
+            if k % 2 == 0:
+                inner += B.P(f"M {a - r * 2.4:.1f},{b:.1f} L {a + r * 2.4:.1f},{b:.1f} M {a:.1f},{b - r * 2.4:.1f} L {a:.1f},{b + r * 2.4:.1f}", stroke="#fff", sw=.8, op=.8)
+    o.append(df + B._clipg(d, inner, ref=pid))
+    # tide running down from the chest: soft current lines
+    return "".join(o)
+
+
+def _dw_pauldron(side):
+    x = side * 260
+    o = []
+    for k, (rx, ry, dy, b, h) in enumerate(((112, 70, 0, DW_PLATE, DW_PLATE_HI), (104, 58, 52, DW_TIDE, DW_TIDE_HI), (92, 48, 98, DW_PLATE, DW_PLATE_HI))):
+        y0 = -880 + dy
+        pts = [(x - rx, y0 + 18), (x - rx * .8, y0 - ry * .7), (x - rx * .2, y0 - ry), (x + rx * .6, y0 - ry * .8), (x + rx, y0 + 14), (x + rx * .6, y0 + ry * .6), (x - rx * .4, y0 + ry * .7)]
+        o.append(_pl(pts, b, h, corners=(0, 4), tension=.5)[0])
+        o.append(B.P(f"M {x - rx * .9:.0f},{y0 + 16:.0f} Q {x:.0f},{y0 + ry:.0f} {x + rx * .9:.0f},{y0 + 16:.0f}", stroke=VIO, sw=1.3, op=.6, flt="glow"))
+    # a breaking-wave crest rising off the top plate
+    o.append(B._plate(_p([(x - 50, -940), (x + 30, -936), (x + side * 60, -1030), (x + side * 120, -1060), (x + side * 70, -1000)], (0, 1, 2)), DW_PLATE, DW_PLATE_HI, rim=VIO, sw=2))
+    o.append(_studs([(x - 56, -912), (x + 40, -922), (x + 78, -880)], 3.6))
+    return "".join(o)
+
+
+def _dw_arm(side):
+    """a long arm hanging forward of the hip: tide sleeve, plated vambrace, a big hand of dripping fingers."""
+    x = side * 300
+    o = []
+    up = [(x - 64, -880), (x + 64, -880), (x + 74, -770), (x + 70, -650), (x - 70, -650), (x - 74, -770)]
+    o.append(_pl(up, DW_TIDE, DW_TIDE_HI, corners=(0, 1, 3, 4), tension=.5)[0])
+    fa = [(x - 66, -650), (x + 66, -650), (x + 78, -520), (x + 66, -400), (x - 66, -400), (x - 78, -520)]
+    o.append(_pl(fa, DW_TIDE, DW_TIDE_HI, corners=(0, 1, 3, 4), tension=.5)[0])
+    vb = [(x - 70, -560), (x + 70, -560), (x + 80, -470), (x + 72, -392), (x - 72, -392), (x - 80, -470)]
+    o.append(_pl(vb, DW_PLATE, DW_PLATE_HI, corners=(0, 1, 3, 4), tension=.5)[0] + _studs([(x - 44, -520), (x + 44, -520), (x, -430)], 3.4))
+    o.append(B._seam(f"M {x - 72:.0f},-470 Q {x:.0f},-452 {x + 72:.0f},-470", VIO, 1.2, .7, .4))
+    # hand: palm of black water with five long drooping fingers that end in drips
+    palm = _p([(x - 60, -394), (x + 60, -394), (x + 70, -330), (x + 40, -290), (x - 40, -290), (x - 70, -330)], (0, 1), .5)
+    o.append(B._plate(palm, DW_PLATE, DW_PLATE_HI, rim=VIO, rw=2.4, sw=2.2))
+    for k, fx in enumerate((-52, -26, 0, 26, 52)):
+        ln = 120 + (18 if k in (1, 2, 3) else 0) - abs(k - 2) * 8
+        f = B._strand((x + fx, -300), (x + fx * 1.15, -300 + ln * .4), (x + fx * 1.2 + side * 4, -300 + ln * .8), (x + fx * 1.25 + side * 8, -300 + ln), 22, 5, 10)
+        o.append(B._plate(f, DW_TIDE, DW_TIDE_HI, rim=VIO, rw=1.8, sw=1.8, shade=(-3, -3)))
+    o.append(B.E(x + 60, -150, 3, 6, "#9ab0ff", op=.7) + B.E(x - 40, -110, 2.4, 5, "#9ab0ff", op=.6))
+    return "".join(o)
+
+
+def deepwarden_mask(cx, cy, s=1.0, glow=1.0):
+    """The Deepwarden's whale-like bone skull mask: a long domed cranium over a heavy, down-curving jaw with baleen ridges,
+    two violet eye-slits set low at the sides and a blowhole crest. About 330 wide, 440 tall at s=1; centre at (cx, cy)."""
+    o = []
+    skull = _p([(0, -210), (84, -196), (150, -130), (170, -40), (158, 50), (124, 130), (84, 194), (36, 226), (0, 232), (-36, 226), (-84, 194), (-124, 130), (-158, 50), (-170, -40), (-150, -130), (-84, -196)], (), .5)
+    fill, gd = B._lg([(0, DW_BONE_HI, 1), (.4, DW_BONE, 1), (1, "#7a7494", 1)], .2, 0, .8, 1)
+    pid, df = B._ref(skull)
+    o.append(gd + df + B._u(pid, fill))
+    inner = B._cres(skull, -10, -4, "#4a4468", op=.6, ref=pid) + B._cres(skull, 5, 5, "#fff", op=.7, ref=pid)
+    # brow ridge and cheek planes
+    inner += B.P("M -150,-30 Q -90,-62 -22,-34 M 150,-30 Q 90,-62 22,-34", stroke="#8a84a4", sw=5, op=.7)
+    # baleen: fine vertical grooves down the jaw, curving with the form
+    for k in range(-5, 6):
+        if k == 0:
+            continue
+        x0 = k * 22
+        inner += B.P(f"M {x0 * .9:.0f},84 Q {x0 * 1.02:.0f},150 {x0 * .7:.0f},{214 - abs(k) * 6:.0f}", stroke="#8a84a4", sw=2.4 - abs(k) * .12, op=.75)
+    inner += B.P("M -126,76 Q 0,110 126,76", stroke="#6a6488", sw=3.4, op=.8)     # the jaw line
+    inner += B.P("M 0,-206 L 0,-60", stroke="#b8b2c8", sw=4, op=.7)                # sagittal ridge
+    inner += B.P("M -26,-150 Q 0,-170 26,-150", stroke="#6a6488", sw=3, op=.7)      # blowhole
+    for sd in (-1, 1):
+        inner += B.P(f"M {sd * 96},-170 Q {sd * 138},-120 {sd * 150},-50", stroke="#fff", sw=5, op=.55)
+    # eye-slits: sharp violet wedges, hollowed out
+    for sd in (-1, 1):
+        sl = _p([(sd * 112, -34), (sd * 40, -6), (sd * 34, 26), (sd * 106, 12)], (0, 1, 2, 3), .4)
+        inner += B.P(sl, "#1a0a38", stroke="#2a1850", sw=3)
+        inner += B.P(sl, "#b48cff", op=.9 * glow, flt="glow") + B.P(f"M {sd * 104},-20 L {sd * 46},-2", stroke="#fff", sw=2.4, op=.9 * glow)
+    o.append(B._clipg(skull, inner, ref=pid))
+    o.append(B._u(pid, stroke="#2a2438", sw=5))
+    # small, glowing nostrils/halo hint
+    o.append(B.E(0, 40, 190, 230, VIO, op=.08 * glow, flt="blur30"))
+    return G("".join(o), cx, cy, s)
+
+
+@B._scoped
+def _dw_raw():
+    o = []
+    o.append(B.E(0, 8, 420, 40, "#000000", op=.6, flt="blur14"))
+    for rx, ry, op in ((330, 26, .38), (400, 34, .22), (250, 20, .5)):
+        o.append(B.E(0, -2, rx, ry, "none", stroke="#6a7cff", sw=1.6, op=op))
+    # tendrils behind: drifting up and out from the back of the shoulders
+    seeds = [(-1, 0), (1, 0), (-1, 1), (1, 1), (-1, 2), (1, 2), (-1, 3), (1, 3)]
+    for sd, k in seeds:
+        o.append(_dw_tendril(sd * (150 + k * 40), -900 - k * 10, sd * (320 + k * 70), -1060 - k * 40, sd * (260 + k * 90), -1240 + k * 20, sd * (400 + k * 40), -1300 + k * 30, 54 - k * 8, 40 + k))
+    o.append(B.E(0, -760, 260, 420, VIO, op=.08, flt="blur30"))
+    o.append(_dw_leg(-1) + _dw_leg(1) + _dw_skirt())
+    o.append(_dw_arm(-1) + _dw_arm(1))
+    for sd in (-1, 1):     # trailing tide off the forearms, pooling toward the ground
+        for k in range(3):
+            o.append(_dw_tendril(sd * (330 + k * 34), -560 + k * 20, sd * (390 + k * 50), -380, sd * (350 + k * 70), -200, sd * (420 + k * 60), -40 - k * 6, 36 - k * 7, 91 + k * sd))
+    o.append(_dw_chest())
+    # throat and gorget under the mask
+    o.append(_pl([(-110, -900), (110, -900), (90, -990), (-90, -990)], DW_PLATE, DW_PLATE_HI, corners=(0, 1, 2, 3), tension=.5)[0] + _studs([(-60, -940), (0, -946), (60, -940)], 3.4))
+    o.append(_dw_pauldron(-1) + _dw_pauldron(1))
+    # tendrils in front of the shoulders, curling forward over the arms
+    for sd in (-1, 1):
+        o.append(_dw_tendril(sd * 330, -880, sd * 420, -760, sd * 380, -640, sd * 430, -520, 40, 77 + sd, True))
+    o.append(deepwarden_mask(0, -1090, .86))
+    o.append(particles(-420, -1300, 840, 1300, n=22, color="#b8c4ff", rmax=2.2, seed=29, op=.5))
+    return "".join(o)
+
+
+def deepwarden(x=0, gy=965, s=1.0):
+    """Thirty-metre colossus of black tide and plating (Arc 3-4). Feet at (x, gy); about 1250 tall at s=1; s scales about the feet."""
+    return G(_dw_raw(), x, gy, s)

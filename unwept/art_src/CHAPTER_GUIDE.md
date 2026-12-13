@@ -74,6 +74,8 @@ on-model.
   * `cast.tomorrow.tomorrow(s)`: Tomorrow, the First Unwept (Ch 16+), origin at the feet, ~1300 tall; `tomorrow_bust()` for close-ups (vb `-330 -280 660 600`, origin at the lantern)
   * `cast.tomorrow.capsize(s)`: Capsize (Ch 19), a mountain-sized silent Hush, origin at the feet, ~2600 tall, x within +-1000
   * `cast.hush_forms.maelstrom_knight(s)`: Jonah's evolved Hush form (Ch 23), figure frame, feet at y 965, 3.5 m (about 1.17x the Hush, horn crest to y -150 at s=1), x within +-430; s scales about the feet
+  * `cast.hush_forms.deepwarden(x, gy, s)` / `deepwarden_mask(cx, cy, s)`: the Deepwarden (Ch 29, Arc 4), a 30 m colossus of black tide and plating with a whale-skull mask; local ground at y 0, about 1300 tall at s=1, x within +-450; feet at (x, gy), s scales about the feet
+  * Fathom (Ch 38, Jonah's final form) and Severin's Zenith form (Ch 37) are character modules: heads `fathom` and `severin_zenith`, figures `fathom` and `severin_zenith` (cast.fathom, cast.severin_zenith)
   * `human_silhouette(h, col)` for crowds
 * Which look Wren wears depends on the story. Read the script: outside the Pale
   he wears the tunic; at Lanternhall he wears the coat and black gloves.
