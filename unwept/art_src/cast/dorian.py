@@ -1,17 +1,21 @@
 """Dorian Ashgrave (17): golden boy, bully, later a loyal knight.
 
-One look (VARIANTS = [None]): slicked-back golden-blond hair with one rebellious lock on the forehead,
+Looks (VARIANTS = [None, "armor"]; "armor" is the post-Ch 27 knight, see the end of this docstring). Default look: slicked-back golden-blond hair with one rebellious lock on the forehead,
 amber-gold eyes, a gold hoop in his LEFT ear (viewer right), the black-and-crimson Lantern uniform with a
 fur-lined half-cape over his RIGHT shoulder (viewer left) and the greatsword Cinderbrand, wreathed in orange
 flame, across his back (hilt over his left shoulder = viewer right).
 Signature default: a lopsided smirk with his left brow (viewer right) raised.
+
+variant="armor" (after Ch 27, a loyal knight): loose, longer hair that falls past the jaw, a scar through his left eyebrow (viewer
+right), dented plain steel armour with a gorget and plain pauldrons, and the crimson cape cut down to an armband on his
+right upper arm (viewer left). Default expression: a flat, tired set mouth; Cinderbrand stays on his back.
 """
 import math, random
 from art import *
 from cast.kit import *
 
 READY = True
-VARIANTS = [None]
+VARIANTS = [None, "armor"]
 
 # ------------------------------------------------------------------ palette
 SKIN = "#f0dccb"
@@ -115,7 +119,7 @@ def _hair_tones(L, wet=False):
 
 
 # ------------------------------------------------------------------ hair geometry
-def _hair(wet=False):
+def _hair(wet=False, armor=False):
     W = wet
     H = {}
     # skull volume: short, neat sides; the ears stay bare
@@ -139,6 +143,21 @@ def _hair(wet=False):
     H["lock"] = [_lock([(-3, -60), (-14, -71), (-26, -60), (-28, -38), (-21, -13)], 10.5, .5, .4, 12, .55),
                  _lock([(2, -60), (-6, -68), (-15, -58), (-17, -42), (-12, -28)], 5.5, .5, .3, 10, .6)]
     H["flow"] = (16, -112)
+    if armor:    # loose, longer hair: no more combing back; it falls past the jaw and the crown breaks into tired layers
+        H["nape"] = [_cl((-48, -10), (-66, 62), 20, .12, wet=W), _cl((49, -10), (68, 60), 20, .12, wet=W), _cl((-40, 2), (-52, 80), 15, .1, .2, wet=W), _cl((42, 2), (56, 78), 15, .1, .2, wet=W)]
+        H["sweep"] = [
+            _cl((-41, -40), (-62, 40), 22, .14, wet=W),
+            _cl((45, -38), (66, 36), 20, -.14, wet=W),
+            _cl((-29, -58), (-54, -10), 28, .2, .06, wet=W),
+            _cl((31, -58), (58, -20), 26, -.2, wet=W),
+            _cl((12, -62), (22, -14), 24, .12, -.1, wet=W),
+            _cl((-10, -62), (-14, -20), 24, .16, .1, wet=W),
+            _up((-8, -80), (-2, -112), 26, .1, wet=W),
+        ]
+        H["side"] = [_cl((-47, -22), (-54, 26), 10, .04, wet=W), _cl((48, -22), (56, 24), 10, .04, wet=W)]
+        H["lock"] = [_lock([(-3, -60), (-16, -62), (-30, -46), (-33, -28), (-30, -14)], 11, .5, .4, 12, .55),
+                     _lock([(6, -60), (0, -58), (-8, -46), (-11, -32), (-9, -22)], 6, .5, .3, 10, .6)]
+        H["flow"] = (0, -100)
     return H
 
 
@@ -161,7 +180,8 @@ def _hair_front(Hh, hr, L, X, occl=()):
     o.append(hair_layer(Hh["sweep"], hr["b"], 1.15, 0, shadow=hr["s"], edge=(4.5, 1.5), line=hr["line"], span=(.0, .85)))
     # comb lines + gloss: top light, a warm dark band at the roots, a broken ring across the swept clumps
     gid = uid("hg")
-    inner = [f"<defs>{lin(gid, [(0, hr['h'], .5), (.4, hr['h'], 0), (.7, hr['o'], 0), (1, hr['o'], .5)])}</defs>" + R(-90, -130, 180, 120, f"url(#{gid})")]
+    hh_ = 230 if X.get("_armor") else 120
+    inner = [f"<defs>{lin(gid, [(0, hr['h'], .5), (.4, hr['h'], 0), (.7, hr['o'], 0), (1, hr['o'], .5)])}</defs>" + R(-90, -130, 180, hh_, f"url(#{gid})")]
     for c in Hh["sweep"]:
         inner.append(clump_strands(c, hr["strand"], (-.4, .32), 1.0, (.05, .8), .8))
         inner.append(clump_strands(c, hr["h"], (-.05,), 1.5, (.3, .7), .75))
@@ -428,6 +448,131 @@ def _bust_torso(F, sk, L, X):
     return "".join(o), B
 
 
+# ------------------------------------------------------------------ armour look (variant="armor")
+PLATE_STEEL = "#8c93a4"
+ARM_STEEL = None
+
+
+def _steel(L):
+    b = tint(PLATE_STEEL, L, .45)
+    return dict(b=b, s=mix(mix(b, "#2a2e44", .5), L["shade"], .1), o=mix(b, "#10121e", .72), h=mix(b, "#f2f4ff", .5))
+
+
+def _scar(F, sk, L):
+    """Scar through his left eyebrow (viewer right): a pale ridge cutting across the brow, with a gap in the hair of the brow."""
+    ey, ix = F["eye_y"], F["ix"]
+    sc = mix("#c0605e", sk["b"], .25)
+    pts = [(ix + 6, ey - 25), (ix + 14, ey - 13), (ix + 23, ey - 1)]
+    return tline([(x, y) for x, y in pts], 4.4, sk["b"], "lens", op=.9) + tline(pts, 2.8, sc, "lens", op=1) + tline([(x - 1.2, y - .6) for x, y in pts], .8, "#fff0e6", "lens", op=.7)
+
+
+def _dent(x, y, r, st, rot=0):
+    return G(E(0, 0, r, r * .7, st["s"], op=.8) + P(f"M {-r:.1f},0 Q 0,{-r * .8:.1f} {r:.1f},0", stroke=st["h"], sw=1.2, op=.8) + P(f"M {-r:.1f},1 Q 0,{r * .8:.1f} {r:.1f},1", stroke=st["o"], sw=1.0, op=.5), x, y, 1, rot=rot)
+
+
+def _neck_layers_armor(F, sk, L, X, nsvg, nd):
+    st = _steel(L)
+    g = dict(back="", neck=nsvg)
+    g["back"] = P(spline([(-30, 74), (-18, 68), (0, 66), (18, 68), (30, 74), (34, 96), (-34, 96)], closed=True), "#3a3034", stroke=LINE, sw=1.6)
+    f = []
+    for y, w in ((82, 34), (96, 44), (108, 54)):
+        d = spline([(-w, y - 9), (0, y - 11), (w, y - 9), (w + 5, y + 6), (0, y + 9), (-w - 5, y + 6)], closed=True, corners=(0, 2, 3, 5), tension=.6)
+        f.append(P(d, st["b"], stroke=LINE, sw=1.7) + clip_to(d, crescent(d, (5, 4), st["s"], .9) + tline([(-w + 6, y - 6), (0, y - 8), (w - 6, y - 6)], 1.6, st["h"], "lens", op=.9)))
+    f.append(rim_light([spline([(-54, 80), (54, 80), (60, 114), (-60, 114)], closed=True)], L, occl=[nd], op=.7, half=0))
+    g["front"] = "".join(f)
+    return g
+
+
+def _pauldron_plain(x0, y0, side, L, s=1.0):
+    st = _steel(L)
+    o = []
+    for k, (rx, ry, dy) in enumerate(((56, 36, 0), (50, 26, 22))):
+        d = spline([(-rx, dy + 8), (-rx * .7, dy - ry * .9), (0, dy - ry), (rx * .7, dy - ry * .9), (rx, dy + 8), (rx * .6, dy + ry * .5), (0, dy + ry * .6), (-rx * .6, dy + ry * .5)], closed=True, corners=(0, 4), tension=.55)
+        o.append(P(d, st["b"], stroke=LINE, sw=1.9) + clip_to(d, crescent(d, (7, 5), st["s"], .9) + tline([(-rx * .6, dy - ry * .7), (0, dy - ry * .85), (rx * .5, dy - ry * .7)], 2.2, st["h"], "lens", op=.8)))
+    o.append(_dent(-12, -12, 7, st, 20) + _dent(16, 14, 5, st, -30))
+    return G("".join(o), x0, y0, s)
+
+
+def _armband(pts, L, w=22):
+    cr, g_ = _crim(L), _gold(L)
+    a = tline(pts, w + 3, LINE, "even") + tline(pts, w, cr["b"], "even")
+    a += tline([(x - 1, y - w * .28) for x, y in pts], 2.6, cr["h"], "lens", op=.7) + tline([(x + 1, y + w * .3) for x, y in pts], 3, cr["s"], "lens", op=.8)
+    a += tline([(x, y - w * .5) for x, y in pts], 1.6, g_["b"], "even") + tline([(x, y + w * .5) for x, y in pts], 1.6, g_["b"], "even")
+    return a
+
+
+def _bust_armor(F, sk, L, X, nsvg, nd):
+    B = bust_base(F, sk, L, "m", nw=22, skin=False, neck_svg=nsvg, neck_d=nd)
+    bd = B["body_d"]
+    st = _steel(L)
+    lw = tint(LEATHER, L, .5)
+    o = [outline(bd, 1.3), P(bd, "#2a2630")]
+    cu = spline([(-92, 128), (-40, 106), (0, 102), (40, 106), (92, 128), (98, 280), (-98, 280)], closed=True, corners=(0, 4, 5, 6), tension=.6)
+    ins = [crescent(cu, (8, 4), st["s"], .9), soft_light(cu, L, (-90, 102, 180, 180), .2, .3, .1, .6),
+           tline([(0, 108), (0, 280)], 2.2, st["o"], "even", op=.7), tline([(-60, 124), (-14, 110)], 3, st["h"], "lens", op=.8),
+           tline([(-70, 220), (70, 220)], 2.0, st["o"], "even", op=.5)]
+    o.append(P(cu, st["b"], stroke=LINE, sw=1.8) + clip_to(cu, "".join(ins)))
+    o.append(_dent(-40, 170, 12, st, 10) + _dent(46, 232, 9, st, -20) + _dent(-62, 252, 7, st, 30))
+    o.append(P("M -34,150 L 34,150", stroke=st["o"], sw=1.2, op=.5))
+    o.append(_pauldron_plain(-132, 152, -1, L, 1.1) + _pauldron_plain(132, 152, 1, L, 1.1))
+    # the cape's last scrap: a crimson armband on his right upper arm (viewer left)
+    o.append(clip_to(bd, _armband([(-170, 212), (-150, 216), (-130, 214)], L, 24)))
+    # strap of Cinderbrand across the cuirass
+    stp = [(98, 110), (40, 172), (-64, 280)]
+    o.append(clip_to(bd, tline(stp, 15, LINE, "even") + tline(stp, 12, lw, "even") + tline([(x - 3, y - 4) for x, y in stp], 1.4, light(lw, .3), "even", op=.7)))
+    o.append(rim_light([bd], L, op=.9, half=0))
+    o.append(_bust_fade(bd))
+    return "".join(o)
+
+
+def _fig_body_armor(J, X, L, sk):
+    """Armoured figure via the shared supporting-cast engine: plain dented steel, crimson armband, Cinderbrand's strap."""
+    from cast.unlit import Person
+    global ARM_STEEL
+    if ARM_STEEL is None:
+        def arms(J_):
+            shL, shR = J_["sh"][-1], J_["sh"][1]
+            Hh = J_["H"]
+            wrL = (shL[0] - 9, shL[1] + 262)
+            wrR = (J_["waist"][1][0] + 30, J_["waist"][1][1] + 6)
+            return dict(elL=(shL[0] - 16, shL[1] + 154), wrL=wrL, poseL="relaxed", elR=(shR[0] + 74, shR[1] + 112), wrR=wrR, poseR="fist", rotL=-3, rotR=-10)
+
+        def torso_deco(J_, T, L_, ct, hem_y):
+            st_ = _steel(L_)
+            px, py = J_["pit"]
+            cx_w = (J_["waist"][-1][0] + J_["waist"][1][0]) / 2
+            wy = (J_["waist"][-1][1] + J_["waist"][1][1]) / 2
+            cx_h = (J_["hip"][-1][0] + J_["hip"][1][0]) / 2
+            o = [tline([(px, py + 6), (cx_w, wy)], 2.0, st_["o"], "even", op=.7), _dent(px - 26, py + 60, 11, st_, 10), _dent(cx_w + 30, wy - 40, 8, st_, -20)]
+            lw = tint(LEATHER, L_, .5)
+            belt = [(J_["waist"][-1][0] - 6, wy + 2), (cx_w, wy + 8), (J_["waist"][1][0] + 6, wy + 3)]
+            o.append(tline(belt, 11, LINE, "even") + tline(belt, 8.4, lw, "even"))
+            for k in range(-3, 4):
+                o.append(tline([(cx_h + k * 26, wy + 40), (cx_h + k * 30, hem_y)], 1.6, ct["o"], "even", op=.5))
+            st2 = [(J_["sh"][1][0] - 6, J_["sh"][1][1] - 12), (px + 34, py + 52), (cx_w - 20, wy - 6), (J_["pelvis"][-1][0] - 18, J_["pelvis"][-1][1] + 18)]
+            o.append(tline(st2, 13, LINE, "even") + tline(st2, 10.4, lw, "even"))
+            return "".join(o)
+
+        def sleeve_deco(S, side, L_, st_):
+            gd = _steel(L_)
+            o = [tline([vadd(S["axis"](1.0), (-24, 0)), vadd(S["axis"](1.0), (24, 0))], 7, gd["h"], "even", op=.6) + tline([vadd(S["axis"](1.0), (-24, 4)), vadd(S["axis"](1.0), (24, 4))], 3, gd["o"], "even", op=.6)]
+            if side < 0:
+                o.append(_armband([vadd(S["axis"](.62), (-24, 0)), S["axis"](.62), vadd(S["axis"](.62), (24, 0))], L_, 22))
+            return "".join(o)
+
+        def leg_deco(TL, J_, side, L_, tr):
+            st_ = _steel(L_)
+            kn = J_["knee"][side]
+            return (P(f"M {kn[0] - 22:.1f},{kn[1] - 6:.1f} Q {kn[0]:.1f},{kn[1] - 22:.1f} {kn[0] + 22:.1f},{kn[1] - 6:.1f} Q {kn[0]:.1f},{kn[1] + 16:.1f} {kn[0] - 22:.1f},{kn[1] - 6:.1f} Z", st_["b"], stroke=LINE, sw=1.6)
+                    + _dent(kn[0] + 4, kn[1] - 4, 4, st_) + tline([TL["axis"](1.1), TL["axis"](1.9)], 3, st_["h"], "lens", op=.35))
+        ARM_STEEL = Person(dict(
+            skin=SKIN, iris=IRIS, face=dict(arch="teen_m"), eye=("sharp", {}), hair=None, hair_col=HAIR, hair_hi=HAIR_HI, brow=BROW, cloth="#8c93a4", cloth_hi="#f0f2ff",
+            sleeve="#8c93a4", build="m", heads=7.5, scale=1.04, sheen=.3, trouser="#7a8094", shoe="#2a2430", shoe_kind="boot", ease=5, chest_k=1.04, flare=6, coat_len=.3,
+            arms=arms, torso_deco=torso_deco, sleeve_deco=sleeve_deco, leg_deco=leg_deco, glove=True, skin_hand=GLOVE, hand_s=.9, arm_k=.96, sleeve_ease=3.4, cuff=12.5,
+            leg_k=.98, hem=17, leg_ease=4))
+    return ARM_STEEL.fig_body(J, X, L, sk)
+
+
 # ------------------------------------------------------------------ head
 def _head_parts(X, L, body=True):
     sk = skin_tones(SKIN, L)
@@ -435,14 +580,15 @@ def _head_parts(X, L, body=True):
     F = _face()
     Pm = eye_params("sharp", **EYE)
     Pm["lid"] += X.get("_lid", 0)
-    Hh = _hair(X.get("wet"))
+    arm = X.get("_armor", False)
+    Hh = _hair(X.get("wet"), arm)
     nsvg, nd = neck(F, sk, L, 22, 24, 118, scm=7)
     ears = [ear(s_, F, sk, L, 1.02) for s_ in (-1, 1)]
     ear_ds = [e[1] for e in ears]
     out = dict(back=_hair_back(Hh, hr, L, occl=[F["d"], nd] + ear_ds))
-    NL = _neck_layers(F, sk, L, X, nsvg, nd)
+    NL = (_neck_layers_armor if arm else _neck_layers)(F, sk, L, X, nsvg, nd)
     out.update(nback=NL["back"], neck=NL["neck"], nfront=NL["front"])
-    out["torso"] = _bust_torso(F, sk, L, X)[0] if body else ""
+    out["torso"] = (_bust_armor(F, sk, L, X, nsvg, nd) if arm else _bust_torso(F, sk, L, X)[0]) if body else ""
     out["sword"] = _sword_bust(L) if body else ""
     o = [e[0] for e in ears]
     ex, et, eb = F["ear"]
@@ -454,6 +600,8 @@ def _head_parts(X, L, body=True):
     o.append(P(F["d"], stroke=LINE, sw=2.2))
     o.append(_features(F, sk, L, X, Pm))
     o.append(_brows(F, X, Pm, L))
+    if arm:
+        o.append(_scar(F, sk, L))
     o.append(_hair_front(Hh, hr, L, X, occl=[F["d"], Hh["dome"], nd] + ear_ds))
     o.append(_extras(F, sk, L, X, Pm))
     out["face"] = "".join(o)
@@ -461,12 +609,16 @@ def _head_parts(X, L, body=True):
     return out
 
 
-def _expr(expr):
+def _expr(expr, variant=None):
     """Signature default: a confident, slightly lopsided smirk under lazy lids, one brow cocked.
     Keys the caller passes always win."""
-    X = norm_expr(expr, brow=None, mouth="smirk")
+    arm = variant == "armor"
+    X = norm_expr(expr, brow=None, mouth="flat" if arm else "smirk")
     given = expr or {}
-    X["_lid"] = .1 if given.get("eyes") is None else 0.0
+    X["_lid"] = (.2 if arm else .1) if given.get("eyes") is None else 0.0
+    X["_armor"] = arm
+    if arm and given.get("brow") is None:
+        X["brow"] = "flat"
     return X
 
 
@@ -474,7 +626,7 @@ def _expr(expr):
 def head(variant=None, expr=None, lit=None, body=True, part="all"):
     """Head frame: face centre (0,0), chin ~74, hair top ~-123. body=True draws the bust to y=270 with the
     flaming hilt behind his left shoulder. part: "all" | "back" (hair behind the head) | "front"."""
-    X = _expr(expr)
+    X = _expr(expr, variant)
     L = norm_lit(lit)
     H = _head_parts(X, L, body)
     back = H["back"]
@@ -689,14 +841,14 @@ def _fig_body(J, X, L, sk):
 def figure(variant=None, expr=None, lit=None, rim="#9a7bff"):
     """Full figure (soles at y=965), 7.5 heads: weight on the viewer-left leg, fist on the viewer-right hip, chin lifted,
     Cinderbrand's flaming hilt over his left shoulder. Returns (svg, 1.04)."""
-    X = _expr(expr)
+    X = _expr(expr, variant)
     L = norm_lit(lit, rim)
     H0 = contrapposto(heads=7.5)["H"]
     J = contrapposto(heads=7.5, weight=-1, tilt=5.0, sw=H0 * .68, hw=H0 * .52, head_tilt=-3.0)
     Hp = _head_parts(X, L, body=False)
     sw_, gpos = _fig_sword(J, L)
     o = [_hf(J, Hp["back"]), sw_, _hf(J, Hp["nback"]), _hf(J, Hp["neck"])]
-    o.append(_fig_body(J, X, L, Hp["sk"]))
+    o.append(_fig_body_armor(J, X, L, Hp["sk"]) if X.get("_armor") else _fig_body(J, X, L, Hp["sk"]))
     o.append(_hf(J, Hp["nfront"]))
     o.append(_hf(J, Hp["face"]))
     return "".join(o), 1.04

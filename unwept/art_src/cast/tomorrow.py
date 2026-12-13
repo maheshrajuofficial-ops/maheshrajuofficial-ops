@@ -108,8 +108,38 @@ def _sabaton(x, y, side, base, hi, gothic):
     return p
 
 
+def _rot(pts, deg, about=(0, 0)):
+    a = math.radians(deg)
+    ca, sa = math.cos(a), math.sin(a)
+    return [(about[0] + (x - about[0]) * ca - (y - about[1]) * sa, about[1] + (x - about[0]) * sa + (y - about[1]) * ca) for x, y in pts]
+
+
+def _dent(x, y, r, rot=0):
+    """A dent in plate: a dark pocket with a lit lip on the lower edge."""
+    return B.G(B.E(0, 0, r, r * .62, "#05030a", op=.55) + B.P(f"M {-r:.1f},{r * .1:.1f} Q 0,{r * .75:.1f} {r:.1f},{r * .1:.1f}", stroke="#c8c2e0", sw=1.4, op=.55)
+               + B.P(f"M {-r:.1f},{-r * .1:.1f} Q 0,{-r * .7:.1f} {r:.1f},{-r * .1:.1f}", stroke="#05030a", sw=1.6, op=.7), x, y, 1, rot=rot)
+
+
 def _leg(side, base, hi, gothic):
-    x = side * 78
+    """The viewer-left leg is old bronze, broad and flared; the viewer-right leg is newer, narrower, with a fused grey thigh plate
+    from a third century. Different widths and positions give an asymmetric stance."""
+    k, X = (1.26, -104) if side < 0 else (.9, 74)
+    extra = []
+    if side < 0:     # strapped shin guard (grey), a dented greave and a hanging mail apron
+        extra.append(_plate(_rot([(-46, -150), (48, -176), (44, -246), (-50, -224)], 4), MID, MID_HI, corners=(0, 1, 2, 3), tension=.5)[0])
+        extra.append(_rivets([(-34, -170), (36, -196), (-36, -218), (34, -232)], 3))
+        extra.append(_dent(-12, -290, 14, 20) + _dent(22, -120, 9, -10))
+        mail = _p([(-60, -540), (60, -540), (56, -430), (30, -404), (0, -420), (-30, -396), (-56, -426)], (0, 1), .4)
+        extra.append(B.P(mail, "#2a2e3c", stroke=INK, sw=1.8) + B._clipg(mail, "".join(B.P(f"M -70,{y} l 140,0", stroke="#7a84a0", sw=1.1, op=.5) for y in range(-534, -400, 9)) + "".join(B.P(f"M {x},-540 l 0,140", stroke="#05030a", sw=1.2, op=.5) for x in range(-60, 61, 14))))
+    else:
+        extra.append(_plate(_rot([(-66, -520), (64, -560), (84, -470), (60, -424), (-60, -436)], -3), MID, MID_HI, corners=(0, 1, 2, 3, 4), tension=.5)[0])
+        extra.append(_rivets([(-46, -500), (52, -520), (60, -460), (-40, -452)], 3.2) + _fuse([(-62, -432), (0, -424), (60, -428)], 1.6))
+        extra.append(_dent(20, -300, 12, -15) + _dent(-18, -190, 8, 10) + _dent(10, -470, 10, 5))
+    return B.G(_leg_raw(side, base, hi, gothic) + "".join(extra), X, 0, 1, sx=k)
+
+
+def _leg_raw(side, base, hi, gothic):
+    x = 0
     o = []
     # greave
     gp = [(x - 50, -80), (x + 50, -80), (x + 56, -230), (x + 62, -340), (x - 62, -340), (x - 56, -230)]
@@ -138,15 +168,41 @@ def mix_hi(c, t):
 
 
 def _fauld():
-    """Skirt of overlapping lames from three centuries: uneven lengths, one lame fused to the thigh plate."""
+    """Skirt of overlapping lames from three centuries: uneven lengths (the viewer-left side hangs far lower), one lame fused to the thigh plate."""
     o = []
-    rows = [(-580, 190, MID, MID_HI), (-620, 182, OLD, OLD_HI), (-660, 172, NEW, NEW_HI)]
+    rows = [(-580, 200, MID, MID_HI), (-622, 190, OLD, OLD_HI), (-664, 176, NEW, NEW_HI)]
     for y, w, b, h in rows:
-        pts = [(-w, y - 46), (w, y - 46), (w + 14, y), (w * .5, y + 24), (0, y + 30), (-w * .5, y + 24), (-w - 14, y)]
+        pts = [(-w - 18, y - 46), (w, y - 46), (w + 14, y), (w * .5, y + 24), (0, y + 30), (-w * .5, y + 56), (-w - 22, y + 50)]
         p, d = _plate(pts, b, h, corners=(0, 1, 2, 6), tension=.5)
         o.append(p)
         o.append(_rivets([(-w + 26, y - 20), (w - 26, y - 20), (0, y - 20)], 3))
+    # long tassets hanging on the viewer-left only, from a different century, plus a short flared one on the right
+    for k, (x, ln, b, h) in enumerate(((-176, 150, OLD, OLD_HI), (-122, 190, MID, MID_HI), (-68, 120, OLD, OLD_HI))):
+        pts = [(x - 32, -560), (x + 32, -560), (x + 36, -560 + ln * .6), (x + 10, -560 + ln), (x - 30, -560 + ln * .9)]
+        p, d = _plate(_rot(pts, 3 - k * 3, (x, -560)), b, h, corners=(0, 1, 3), tension=.5)
+        o.append(p + _rivets([(x, -540)], 3))
+    pts = [(120, -566), (186, -566), (210, -520), (190, -470), (130, -490)]
+    o.append(_plate(pts, NEW, NEW_HI, corners=(0, 1, 2, 3, 4), tension=.5)[0] + _dent(164, -520, 10, -20))
     return "".join(o)
+
+
+def _body_extras():
+    """Volume over the torso: a barrel belly-plate, a riveted disc from another century on the viewer-right chest, scale lames and dents."""
+    o = []
+    belly = [(-138, -736), (138, -736), (150, -700), (134, -664), (-134, -664), (-150, -700)]
+    p, d = _plate(belly, MID, MID_HI, corners=(0, 1, 3, 4), tension=.5)
+    o.append(p + "".join(B.P(f"M {x},-732 Q {x * 1.04:.0f},-700 {x * 1.02:.0f},-668", stroke="#05030a", sw=2, op=.5) for x in (-100, -50, 0, 50, 100)) + _dent(-70, -704, 16, 8) + _dent(90, -690, 10, -14))
+    o.append(B.G(_plate(_rot([(-50, -20), (50, -14), (48, 40), (-46, 44)], -6), OLD, OLD_HI, corners=(0, 1, 2, 3), tension=.5)[0] + _rivets([(-34, -2), (34, 0), (30, 28), (-32, 30)], 3), -70, -770))
+    disc = B.C(96, -866, 48, "#1c1b26", stroke=INK, sw=2.4)
+    o.append(B.C(96, -866, 48, "#2c3042", stroke=INK, sw=2.6) + B.C(96, -866, 40, "none", stroke=MID_HI, sw=1.4, op=.6) + B.C(96, -866, 12, "#0a0812", stroke=INK, sw=1.6)
+             + _rivets([(96 + 36 * math.cos(a), -866 + 36 * math.sin(a)) for a in [k * math.tau / 7 for k in range(7)]], 2.6) + _fuse([(60, -846), (74, -868), (66, -890)], 1.4))
+    o.append(_dent(-90, -880, 13, 15) + _dent(40, -790, 9, -20) + _dent(-30, -900, 8, 5))
+    return "".join(o)
+
+
+def _rags():
+    """Banner rags knotted at the belt: three torn strips of Vigil green, the long one on the viewer-left."""
+    return (_banner(-224, -640, 48, 360, 11, -10, None, False) + _banner(-56, -610, 40, 250, 13, 3, None, False) + _banner(156, -620, 44, 210, 12, 12, None, False))
 
 
 def _torso(close=False):
@@ -294,36 +350,68 @@ def _hip_gauntlet():
 
 
 # ------------------------------------------------------------------ sword
-def _homeward():
-    """Colossal greatsword, held pommel-up in the viewer-right fist and dragged point-down: broken tip on the ground,
-    a groove ploughed behind it."""
-    o = []
-    bx, by = 250, -420          # guard centre
-    tx, ty = 500, -10           # broken tip
-    ang = math.degrees(math.atan2(ty - by, tx - bx)) - 90
-    L = math.hypot(tx - bx, ty - by)
+FIST = (220, -482)           # centre of the viewer-right gauntlet (see _arm)
+TIP = (540, -10)             # the broken tip, on the ground
+
+
+def _sword_frame():
+    ux, uy = TIP[0] - FIST[0], TIP[1] - FIST[1]
+    ln = math.hypot(ux, uy)
+    u = (ux / ln, uy / ln)
+    guard = (FIST[0] + u[0] * 62, FIST[1] + u[1] * 62)
+    ang = math.degrees(math.atan2(u[1], u[0])) - 90
+    return u, guard, ang, math.hypot(TIP[0] - guard[0], TIP[1] - guard[1])
+
+
+def _homeward_blade():
+    """Colossal greatsword Homeward, blade and guard (drawn BEHIND the arm): a slab two fists wide and longer than his leg, edges
+    chipped, a fuller down the middle and the tip snapped off on a diagonal break; dragged point-down."""
+    u, (bx, by), ang, L = _sword_frame()
     g = []
-    # blade (local: +y toward the tip): long fuller, notched edges, snapped diagonal tip
-    K = 1.9
-    blade = _p([(-40 * K, 0), (40 * K, 0), (44 * K, 200), (42 * K, L - 80), (34 * K, L - 18), (10 * K, L - 70), (-8 * K, L - 6), (-34 * K, L - 40), (-46 * K, 220)], (0, 1, 4, 5, 6, 7), .5)
-    g.append(B._plate(blade, "#2c3040", "#8a94b0", rim=VIO, rw=3.4, sw=2.4))
-    g.append(B.P(f"M 0,12 L 0,{L - 90:.0f}", stroke="#05030a", sw=12, op=.55))
-    g.append(B.P(f"M -3,12 L -3,{L - 90:.0f}", stroke="#c8cee6", sw=1.6, op=.5))
-    g.append(B.P("M 82,100 l -12,8 l 12,8 M 84,210 l -12,7 l 12,9 M -84,160 l 12,7 l -12,9 M -80,300 l 12,6 l -12,8", stroke=INK, sw=2.8))
-    g.append(_fuse([(-60, 300), (-30, 306), (8, 298), (44, 306), (60, L - 90)], 1.2, .8))   # soldiers' hands fused into the steel
-    g.append(B._glint(-60, 80, 120, -86, 3, .6))
-    # guard and grip and pommel (above the hand), local -y is toward the pommel
-    g.append(B._plate(_p([(-130, -14), (130, -14), (140, 6), (60, 24), (-60, 24), (-140, 6)], (0, 1, 2, 5), .45), IRON, IRON_HI, rim=VIO, sw=2.4))
-    g.append(B._plate(_p([(-14, -16), (14, -16), (14, -230), (-14, -230)], (0, 1, 2, 3), .3), "#2a1c18", "#6a4a3a", rim=VIO, rw=2.4, sw=2))
-    g.append("".join(B.P(f"M -14,{y} L 14,{y + 8}", stroke="#05030a", sw=2, op=.7) for y in range(-210, -30, 22)))
-    g.append(B._plate(_p([(-26, -230), (26, -230), (22, -262), (0, -274), (-22, -262)], (0, 1), .5), IRON, IRON_HI, rim=VIO, sw=2.2))
-    o.append(f'<g transform="translate({bx},{by}) rotate({ang:.2f})">{"".join(g)}</g>')
+    K = 2.5
+    blade = _p([(-40 * K, 0), (40 * K, 0), (46 * K, 140), (44 * K, L - 120), (38 * K, L - 56), (14 * K, L - 96), (4 * K, L - 40), (-6 * K, L - 74), (-24 * K, L - 4), (-42 * K, L - 70), (-46 * K, 160)],
+               (0, 1, 4, 5, 6, 7, 8, 9), .5)
+    g.append(B._plate(blade, "#2c3040", "#8a94b0", rim=VIO, rw=3.6, sw=2.6))
+    g.append(B.P(f"M 0,18 L 0,{L - 130:.0f}", stroke="#05030a", sw=22, op=.55))
+    g.append(B.P(f"M -5,18 L -5,{L - 130:.0f}", stroke="#c8cee6", sw=2, op=.5) + B.P(f"M 9,40 L 9,{L - 150:.0f}", stroke=VIO, sw=1.4, op=.5))
+    # chips and notches along both edges
+    g.append(B.P("M 104,100 l -16,9 l 16,10 M 108,230 l -15,8 l 15,10 M 110,350 l -14,8 l 14,9 M -106,170 l 15,8 l -15,10 M -108,300 l 15,7 l -15,9 M -104,420 l 14,8 l -14,8", stroke=INK, sw=3.2))
+    g.append(_fuse([(-70, 300), (-30, 308), (14, 298), (52, 310), (80, 330)], 1.3, .8))
+    g.append(B._glint(-70, 90, 150, -86, 3.2, .6) + B._glint(60, 220, 100, -84, 2.4, .4))
+    g.append(_scratches(0, 200, 6, 21, 70, op=.5))
+    # crossguard: a heavy bar with down-curved quillons, one of them bent
+    g.append(B._plate(_p([(-176, -18), (176, -18), (190, 10), (120, 30), (-120, 30), (-186, 8)], (0, 1, 2, 5), .45), IRON, IRON_HI, rim=VIO, sw=2.6))
+    g.append(_rivets([(-130, 6), (130, 6), (0, 6)], 3.6))
+    return f'<g transform="translate({bx:.1f},{by:.1f}) rotate({ang:.2f})">{"".join(g)}</g>'
+
+
+def _homeward_grip():
+    """The leather-wrapped grip and pommel (drawn OVER the forearm so the sword hangs across his arm) and the fingers of the
+    viewer-right gauntlet curled around the grip."""
+    u, (bx, by), ang, L = _sword_frame()
+    g = []
+    g.append(B._plate(_p([(-17, -8), (17, -8), (17, -250), (-17, -250)], (0, 1, 2, 3), .3), "#2a1c18", "#6a4a3a", rim=VIO, rw=2.4, sw=2.2))
+    g.append("".join(B.P(f"M -17,{y} L 17,{y + 10}", stroke="#05030a", sw=2.2, op=.75) for y in range(-236, -20, 18)))
+    g.append(B._plate(_p([(-32, -250), (32, -250), (28, -290), (0, -306), (-28, -290)], (0, 1), .5), IRON, IRON_HI, rim=VIO, sw=2.4))
+    g.append(B.C(0, -276, 8, "#0a0812", stroke=INK, sw=1.4))
+    o = [f'<g transform="translate({bx:.1f},{by:.1f}) rotate({ang:.2f})">{"".join(g)}</g>']
+    # fingers: four curled plates across the grip, over the fist
+    fg = []
+    for k in range(4):
+        cx, cy = FIST[0] + u[0] * (-18 + k * 18), FIST[1] + u[1] * (-18 + k * 18)
+        pts = [(-34, -9), (34, -9), (38, 0), (30, 9), (-34, 9), (-38, 0)]
+        fg.append(B.G(_plate(pts, mix_hi(NEW, .05 + k * .02), NEW_HI, corners=(0, 1, 3, 4), tension=.5, sw=1.8)[0], cx - 4, cy, 1, rot=ang))
+    # thumb across the top
+    tx, ty = FIST[0] - u[0] * 34 - 8, FIST[1] - u[1] * 34
+    fg.append(B.G(_plate([(-18, -10), (18, -12), (24, 2), (10, 12), (-20, 8)], mix_hi(NEW, .08), NEW_HI, corners=(0, 1, 3), tension=.5, sw=1.8)[0], tx, ty, 1, rot=ang + 20))
+    o.append("".join(fg))
     return "".join(o)
 
 
 def _ground_groove():
-    o = B.P("M 500,-6 C 560,0 640,8 800,4", stroke="#05030a", sw=16, op=.7) + B.P("M 500,-10 C 560,-5 640,3 800,-1", stroke="#4a4066", sw=2.4, op=.5)
-    o += B.P("M 520,-14 L 532,-30 L 548,-10 M 590,-8 L 600,-24 L 618,-6 M 680,-4 L 688,-18 L 706,-2", "#2a2438", stroke=INK, sw=1.6)
+    x0 = TIP[0] - 4
+    o = B.P(f"M {x0},-6 C {x0 + 40},0 {x0 + 110},8 {x0 + 240},4", stroke="#05030a", sw=18, op=.7) + B.P(f"M {x0},-10 C {x0 + 40},-5 {x0 + 110},3 {x0 + 240},-1", stroke="#4a4066", sw=2.4, op=.5)
+    o += B.P(f"M {x0 + 20},-14 L {x0 + 32},-32 L {x0 + 48},-10 M {x0 + 90},-8 L {x0 + 100},-26 L {x0 + 118},-6 M {x0 + 170},-4 L {x0 + 178},-20 L {x0 + 196},-2", "#2a2438", stroke=INK, sw=1.6)
     return o
 
 
@@ -341,13 +429,14 @@ def _tomorrow_raw(close=False):
     o.append(_banner(-70, -900, 140, 520, 5, 0))
     # dark mass behind the torso (the fused ribs) so no gap shows between plates
     o.append(B.P(_p([(-120, -700), (120, -700), (140, -940), (-140, -940)], (0, 1, 2, 3), .4), "#0a0812"))
-    o.append(_homeward())
+    o.append(_homeward_blade())
     o.append(_leg(-1, OLD, OLD_HI, True) + _leg(1, NEW, NEW_HI, False))
+    o.append(_rags())
     o.append(_fauld())
-    o.append(_arm(-1) + _torso(close))
+    o.append(_arm(-1) + _torso(close) + _body_extras())
     o.append(_gorget())
     o.append(_pauldron(-1, close) + _pauldron(1, close) + _helm_trophy())
-    o.append(_arm(1) + _hip_gauntlet())
+    o.append(_arm(1) + _homeward_grip() + _hip_gauntlet())
     o.append(G(_lantern(close), 0, -1146))
     # violet spill from the lantern onto the shoulders and gorget
     o.append(B.E(0, -960, 190, 70, VIO, op=.22, flt="blur30"))
@@ -403,6 +492,75 @@ def _capsize_mask(cx, cy, sc):
     return G(mk + sl + gap, cx, cy, sc, rot=-3)
 
 
+
+def _torn(x0, w, y0, ln, seed, lean=0.0, pal=("#4a3a78", "#120c20", "#05030a")):
+    """One torn mass of mantle: a wide slab with ragged sides, a few deep tears and a bottom edge of uneven tongues (not a comb of
+    equal spikes), cut by dark folds and trailed by a couple of long thin shreds."""
+    rnd = random.Random(seed)
+    xr = x0 + w
+    pts = [(x0, y0), (xr, y0 - 8)]
+    for f in (.3, .62, .86):
+        pts.append((xr + lean * f * .5 + rnd.uniform(-.12, .12) * w, y0 + ln * f * rnd.uniform(.85, 1.0)))
+    nb = rnd.randint(5, 7)
+    depths = [rnd.choice((.5, .62, .78, .92, 1.0)) for _ in range(nb)]
+    for i in range(nb):
+        t = 1 - i / (nb - 1)
+        x = x0 + w * t + lean * .55 + rnd.uniform(-.1, .1) * w
+        y = y0 + ln * depths[i] * (1 - .08 * (i % 2))
+        if i % 3 == 1:                      # a tear: a deep V notch between two tongues
+            pts.append((x + w * .05, y - ln * .22))
+        pts.append((x, y))
+    for f in (.84, .56, .28):
+        pts.append((x0 + lean * f * .5 + rnd.uniform(-.1, .1) * w, y0 + ln * f * rnd.uniform(.85, 1.0)))
+    d = _p(pts, tuple(range(2, len(pts))), .35)
+    fill, gd = B._lg([(0, pal[0], 1), (.35, pal[1], 1), (1, pal[2], 1)])
+    pid, df = B._ref(d)
+    o = gd + df + B._u(pid, fill)
+    inner = ""
+    for k in range(3):                      # deep folds that follow the hang of the cloth
+        fx = x0 + w * rnd.uniform(.15, .85)
+        inner += B.P(f"M {fx:.1f},{y0:.1f} C {fx + rnd.uniform(-20, 20):.1f},{y0 + ln * .3:.1f} {fx + rnd.uniform(-34, 34):.1f},{y0 + ln * .6:.1f} {fx + lean * .5 + rnd.uniform(-20, 20):.1f},{y0 + ln * rnd.uniform(.7, 1.0):.1f}",
+                     stroke="#030208", sw=rnd.uniform(14, 34), op=.5)
+        inner += B.P(f"M {fx - 12:.1f},{y0:.1f} C {fx - 8:.1f},{y0 + ln * .3:.1f} {fx - 18:.1f},{y0 + ln * .6:.1f} {fx - 10:.1f},{y0 + ln * .8:.1f}", stroke="#6a5aa0", sw=2.4, op=.3)
+    inner += B.E(x0 + w * rnd.uniform(.3, .7), y0 + ln * rnd.uniform(.35, .6), rnd.uniform(12, 24), rnd.uniform(24, 50), "#030208", op=.7)   # a hole
+    o += B._clipg(d, inner, ref=pid)
+    o += B._clipg(d, B._cres(d, -4, 0, VIO, op=.5, flt="glow", ref=pid), ref=pid)
+    o += B._u(pid, stroke=INK, sw=2.4)
+    for k in range(2):                      # long shreds hanging from the lowest tongues
+        i = max(range(nb), key=lambda j: depths[j] - .01 * j * k)
+        bx = x0 + w * (1 - i / (nb - 1)) + lean * .55
+        by = y0 + ln * depths[i]
+        o += B.P(B._strand((bx, by - 6), (bx + rnd.uniform(-24, 24), by + 60), (bx + rnd.uniform(-30, 30), by + 130), (bx + rnd.uniform(-40, 40), by + 210), 11 - 3 * k, 1, 12), pal[1], stroke=INK, sw=1.2, op=.95)
+    return o
+
+
+def _long_arm(side, reach=1.0, seed=41):
+    """A long jointed limb: heavy shoulder, a high elbow, a forearm that angles out and down, and a hand with five long fingers that
+    drag on the ground. Same flesh recipe as the body."""
+    rnd = random.Random(seed)
+    S = (side * 690, -1180)
+    E_ = (side * (830 + 40 * reach), -640)
+    Wr = (side * (900 + 70 * reach), -150)
+    up = B._bz(S, (S[0] + side * 90, S[1] + 160), (E_[0] + side * 30, E_[1] - 160), E_, 14)
+    fo = B._bz(E_, (E_[0] + side * 20, E_[1] + 160), (Wr[0] - side * 10, Wr[1] - 170), Wr, 14)
+    o = []
+    o.append(B._flesh(B._ribbon(up, [250 - 110 * (i / 13) + 40 * math.sin(math.pi * i / 13) for i in range(14)]), base="#0f0a18", hi="#40325e", rim=VIO if side > 0 else None, top_rim=False, sw=2.6, shade=(-14, -12), spec_op=.35, oil=False))
+    o.append(B._flesh(B._ribbon(fo, [124 - 54 * (i / 13) + 26 * math.sin(math.pi * i / 13) for i in range(14)]), base="#0f0a18", hi="#40325e", rim=VIO if side > 0 else None, top_rim=False, sw=2.6, shade=(-12, -10), spec_op=.35, oil=False))
+    o.append(B.E(E_[0], E_[1], 74, 70, "#0d0814", stroke=INK, sw=2.4))      # elbow knuckle
+    # palm on the ground and five long fingers trailing outward
+    palm = _p([(Wr[0] - side * 48, Wr[1] - 20), (Wr[0] + side * 60, Wr[1] - 6), (Wr[0] + side * 78, Wr[1] + 70), (Wr[0] - side * 36, Wr[1] + 120), (Wr[0] - side * 64, Wr[1] + 60)], (), .5)
+    o.append(B._flesh(palm, base="#0b0713", hi="#30244a", rim=VIO if side > 0 else None, sw=2.4, shade=(-10, -10), spec_op=.3, oil=False))
+    for k in range(5):
+        y0_ = Wr[1] + 10 + k * 22
+        x0_ = Wr[0] + side * 40
+        xe = x0_ + side * rnd.uniform(130, 200) * reach
+        ye = 4 - k * 1.5
+        f = B._strand((x0_, y0_), (x0_ + side * 60, y0_ + rnd.uniform(-10, 10)), (xe - side * 50, ye - rnd.uniform(10, 40)), (xe, ye), 30 - k * 2, 5, 12)
+        o.append(B.P(f, "#0b0713", stroke=INK, sw=2.2) + B.P(f, "none", stroke="#3a2c5a", sw=1.0, op=.4))
+    o.append(B.E(Wr[0] + side * 40, 6, 190, 16, "#000000", op=.4, flt="blur6"))
+    return "".join(o)
+
+
 @B._scoped
 def _capsize_raw():
     o = []
@@ -426,22 +584,13 @@ def _capsize_raw():
         inner += B.P(B._ribbon(c, [2 + 14 * math.sin(math.pi * i / 11) for i in range(12)]), "#5a4a8a", op=.28)
     inner += B.E(0, -300, 640, 160, VIO, op=.12, flt="blur30")
     o.append(B._clipg(body, inner))
-    # arms: the viewer-left one long, dragging a fist on the ground; the viewer-right one short and folded in
-    for side, drop in ((-1, 0), (1, 420)):
-        ax = side * 780
-        top = -1220 + drop * .4
-        arm = _p([(ax - side * 80, top), (ax + side * 150, top + 90), (ax + side * 250, -700 + drop), (ax + side * 280, -240), (ax + side * 130, -150), (ax - side * 30, -260), (ax - side * 90, -720 + drop)], (), .5)
-        o.append(B._flesh(arm, base="#0f0a18", hi="#40325e", rim=VIO if side > 0 else None, top_rim=False, sw=2.6, shade=(-14, -12), spec_op=.35, oil=False))
-        hand = _p([(ax + side * 130, -170), (ax + side * 330, -150), (ax + side * 360, -40), (ax + side * 250, 10), (ax + side * 60, 8), (ax - side * 20, -60)], (), .5)
-        o.append(B._flesh(hand, base="#0b0713", hi="#30244a", rim=VIO if side > 0 else None, sw=2.4, shade=(-10, -10), spec_op=.3, oil=False))
-        for k in range(4):
-            fx = ax + side * (80 + k * 62)
-            o.append(B.P(f"M {fx},-120 C {fx + side * 6},-80 {fx + side * 10},-40 {fx + side * 8},4", stroke="#05030a", sw=3, op=.7))
-    # torn drapes of the mantle, front and back layers, ragged bottoms
-    dp = ("#4a3a78", "#120c20", "#05030a")
-    for i, (x0, w, y0, ln, sd) in enumerate(((-620, 190, -1280, 1000, 31), (-400, 170, -1480, 1260, 32), (-190, 210, -1640, 1480, 33), (60, 190, -1640, 1500, 34),
-                                             (260, 180, -1480, 1280, 35), (430, 190, -1260, 1020, 36))):
-        o.append(B.G(_banner(x0, y0, w, ln, sd, (-1) ** i * 18, dp, False), 0, 0, 1) if False else _banner(x0, y0, w, ln, sd, (-1) ** i * 18, dp, False))
+    # arms: two long limbs, jointed and hanging far past the body, forearms and long-fingered hands dragging along the ground
+    o.append(_long_arm(-1, 1.0, 41))
+    o.append(_long_arm(1, .86, 43))
+    # torn drapes of the mantle: irregular masses of different lengths and widths, overlapping, some with long dangling shreds
+    for x0, w, y0, ln, sd, lean in ((-700, 230, -1250, 980, 31, -30), (-520, 150, -1420, 1180, 32, -16), (-340, 260, -1620, 1330, 33, 10), (-60, 170, -1650, 1500, 34, -6),
+                                    (80, 240, -1620, 1220, 35, 20), (300, 190, -1500, 1380, 36, 8), (470, 250, -1290, 960, 37, 26)):
+        o.append(_torn(x0, w, y0, ln, sd, lean))
     # neck: hunched down into the shoulders, dark skull behind the mask
     o.append(B.E(0, -1990, 440, 440, "#0a0610", stroke=INK, sw=3))
     o.append(B._clipg(_p([(-440, -2430), (440, -2430), (440, -1700), (-440, -1700)], (), .5), B.E(-80, -2060, 420, 400, "#2a1e44", op=.3, flt="blur14")))

@@ -30,6 +30,9 @@ HEADS = {
     "x_instructor": ("extras", "instructor"),
     "mags": ("mags", None), "fennick": ("fennick", None),
     "hask": ("hask", None), "cassius": ("cassius", None),
+    "vesk": ("vesk", None), "kit": ("unlit", "kit"), "moth": ("unlit", "moth"), "brannoch": ("unlit", "brannoch"),
+    "imogen": ("imogen", None), "halloran": ("halloran", None), "dorian_armor": ("dorian", "armor"),
+    "miriam_crystal": ("miriam", "crystal"),
 }
 # legacy figure key -> (module name, variant)
 FIGS = {
@@ -50,6 +53,9 @@ FIGS = {
     "x_instructor": ("extras", "instructor"),
     "mags": ("mags", None), "fennick": ("fennick", None),
     "hask": ("hask", None), "cassius": ("cassius", None),
+    "vesk": ("vesk", None), "kit": ("unlit", "kit"), "moth": ("unlit", "moth"), "brannoch": ("unlit", "brannoch"),
+    "imogen": ("imogen", None), "halloran": ("halloran", None), "dorian_armor": ("dorian", "armor"),
+    "miriam_crystal": ("miriam", "crystal"),
 }
 
 _cache = {}

@@ -58,6 +58,7 @@ on-model.
   * `jonah`: Earth, age 24
   * `jonah11`, `lily4`, `lily17`
   * `june`, `otto`, `solenne`, `dorian`, `iona`, `severin`, `miriam`, `maren`
+  * Arc 3 supporting cast: `vesk`, `kit`, `moth`, `brannoch`, `imogen`, `halloran`, `dorian_armor` (after Ch 27), `miriam_crystal` (Ch 30)
   * Plus any keys registered later in `cast/__init__.py` HEADS (supporting
     characters and extras).
 * Figure keys (the second argument to `fig`):
@@ -72,6 +73,7 @@ on-model.
   * `crumb(s, scared, mood)`
   * `cast.tomorrow.tomorrow(s)`: Tomorrow, the First Unwept (Ch 16+), origin at the feet, ~1300 tall; `tomorrow_bust()` for close-ups (vb `-330 -280 660 600`, origin at the lantern)
   * `cast.tomorrow.capsize(s)`: Capsize (Ch 19), a mountain-sized silent Hush, origin at the feet, ~2600 tall, x within +-1000
+  * `cast.hush_forms.maelstrom_knight(s)`: Jonah's evolved Hush form (Ch 23), figure frame, feet at y 965, 3.5 m (about 1.17x the Hush, horn crest to y -150 at s=1), x within +-430; s scales about the feet
   * `human_silhouette(h, col)` for crowds
 * Which look Wren wears depends on the story. Read the script: outside the Pale
   he wears the tunic; at Lanternhall he wears the coat and black gloves.

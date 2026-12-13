@@ -6,13 +6,18 @@ One-line read: the warmest person you have ever met.
   * oversized oatmeal cardigan (sleeves pulled over her palms) over a soft cream shirt, jeans, flats
   * an ink smudge on her right cheek (viewer left); a tiny pixel-heart pendant
 Figure: sketchbook held against her hip, a mug in the other sweater-paw, head tilted.
+
+variant="crystal" (Ch 30, Miriam in the Wick): she hangs suspended in a tall pointed block of white-gold crystal, eyes
+closed, a calm faint smile, her hair loosed from the bun and floating in every direction, and threads of golden light
+streaming from her chest through the facets. Default expression is eyes="closed", mouth="smile".
 """
 import math, random
 from art import *
 from cast.kit import *
+from cast.unlit import soft
 
 READY = True
-VARIANTS = [None]
+VARIANTS = [None, "crystal"]
 
 # ------------------------------------------------------------------ palette
 SKIN = "#f0d6c2"
@@ -156,6 +161,106 @@ def _hair_front(Hh, hr, L, X, occl=()):
     return "".join(o)
 
 
+# ------------------------------------------------------------------ crystal variant: floating hair and the white-gold block
+CRYS, CRYS_HI, CRYS_GOLD = "#fff3cc", "#ffffff", "#f0c85a"
+
+
+def _float_clumps(wet=False):
+    """Hair loosed from the bun, drifting out in every direction: long wavy clumps rooted around the skull."""
+    rnd = random.Random(31)
+    cs = []
+    for k in range(9):
+        a = math.radians(206 - k * (232 / 8))      # sweep from the viewer-left, over the crown, to the viewer-right
+        r0 = 46
+        root = (math.cos(a) * r0, -34 - math.sin(a) * 54)
+        dist = rnd.uniform(84, 126) * (1.1 if k % 3 == 0 else 1.0) * (1 - .5 * max(0, math.sin(a)))
+        a2 = a + rnd.uniform(-.2, .2)
+        tip = (root[0] + math.cos(a2) * dist, root[1] - math.sin(a2) * dist * .95)
+        sgn = 1 if k % 2 else -1
+        cs.append(clump(root, tip, rnd.uniform(18, 28), bend=sgn * rnd.uniform(.25, .5), curl=-sgn * rnd.uniform(.5, 1.0), belly=.5, wet=wet))
+    for k, ax in enumerate((-1, 1)):      # long drifting locks beside the shoulders
+        root = (ax * 48, 6)
+        cs.append(clump(root, (ax * 120, 70 + k * 10), 22, bend=ax * .4, curl=ax * -.8, belly=.5))
+        cs.append(clump((ax * 44, -8), (ax * 98, -14), 16, bend=-ax * .3, curl=ax * .9, belly=.5))
+    return cs
+
+
+def _float_hair_back(Hh, hr, L, occl=()):
+    cs = _float_clumps()
+    gold = mix(hr["b"], "#f2c878", .16)
+    ds = [Hh["dome"]] + [c.d for c in Hh["nape"]] + [c.d for c in cs]
+    o = [outline(ds, 1.4), hair_layer(cs, gold, 1.0, 0, shadow=hr["s"], edge=(3, 4), span=(.2, 1)), P(Hh["dome"], hr["o"]),
+         hair_layer(Hh["nape"], hr["s"], .9, 0, shadow=hr["o"])]
+    o.append(clip_to([c.d for c in cs], tline([(-90, -110), (-20, -150), (60, -130)], 5, "#fff0b8", "lens", op=.35) + tline([(-110, -20), (-100, 40)], 4, "#fff0b8", "lens", op=.3)))
+    for c in cs[::4]:
+        o.append(clump_strands(c, hr["strand_hi"], (.2,), .8, (.2, .85), .8))
+    o.append(rim_light(ds, L, occl=occl, op=.8, half=12 * L["rim_side"]))
+    return "".join(o)
+
+
+def _float_front(hr, L):
+    """A few strands drifting across in front of her face and shoulders."""
+    cs = [clump((-48, -4), (-72, 46), 7, bend=.3, curl=-.8, belly=.5), clump((46, -2), (74, 38), 7, bend=-.3, curl=.8, belly=.5),
+          clump((30, -64), (66, -96), 6, bend=-.3, curl=.9, belly=.5)]
+    return outline([c.d for c in cs], 1.0) + hair_layer(cs, hr["b"], .8, 0, span=(.1, 1)) + rim_light([c.d for c in cs], L, op=.7, half=0)
+
+
+def _crystal(L, kind, chest=None):
+    """White-gold crystal block, pointed at the top: returns (back, front). back = translucent body and glow behind her;
+    front = glass facets, bright edges and the streaming threads of light. kind: "bust" (head frame) or "figure"."""
+    if kind == "bust":
+        cx, top, sh, bot, hw = 0, -146, 20, 286, 160
+        chest = chest or (0, 168)
+    else:
+        cx, top, sh, bot, hw = 0, -42, 150, 992, 178
+        chest = chest or (0, 400)
+    mid = (top + bot) / 2
+    R_ = [(cx, top), (cx + hw * .6, top + (sh - top) * .5), (cx + hw, sh), (cx + hw, bot), (cx - hw, bot), (cx - hw, sh), (cx - hw * .6, top + (sh - top) * .5)]
+    body = spline(R_, closed=True, corners=tuple(range(7)))
+    gid = uid("cg")
+    fill = f"<defs>{lin(gid, [(0, '#fffbe8', .5), (.5, '#fde9a8', .26), (1, '#e8b84a', .42)])}</defs>"
+    back = [E(cx, mid, hw * .9, (bot - top) * .5, "#ffe27a", op=.2, flt="blur30"), fill + P(body, f"url(#{gid})")]
+    back.append(clip_to(body, soft(cx, chest[1], hw * .9, hw * .9, "#fff0b0", .6)))
+    rnd = random.Random(7)
+    # facets: ring of triangles between the outline and an inner window
+    cc = (cx, mid + (bot - mid) * .15)
+    I_ = [(cc[0] + (x - cc[0]) * .66, cc[1] + (y - cc[1]) * .66) for x, y in R_]
+    fac, edges = [], []
+    for i in range(7):
+        j = (i + 1) % 7
+        tri1 = f"M {R_[i][0]:.1f},{R_[i][1]:.1f} L {R_[j][0]:.1f},{R_[j][1]:.1f} L {I_[i][0]:.1f},{I_[i][1]:.1f} Z"
+        tri2 = f"M {R_[j][0]:.1f},{R_[j][1]:.1f} L {I_[j][0]:.1f},{I_[j][1]:.1f} L {I_[i][0]:.1f},{I_[i][1]:.1f} Z"
+        fac.append(P(tri1, "#ffffff" if i % 2 else CRYS_GOLD, op=rnd.uniform(.12, .3)) + P(tri2, CRYS_GOLD if i % 2 else "#ffffff", op=rnd.uniform(.1, .26)))
+        edges.append(f"M {R_[i][0]:.1f},{R_[i][1]:.1f} L {I_[i][0]:.1f},{I_[i][1]:.1f} M {I_[i][0]:.1f},{I_[i][1]:.1f} L {I_[j][0]:.1f},{I_[j][1]:.1f}")
+    win = spline(I_, closed=True, corners=tuple(range(7)))
+    fr = [clip_to(body, "".join(fac))]
+    fr.append(P(win, "#fff6d0", op=.06))
+    # long glass glints sweeping over the window
+    fr.append(clip_to(body, P(f"M {cx - hw * .7:.1f},{top + (bot - top) * .12:.1f} L {cx - hw * .4:.1f},{top + (bot - top) * .12:.1f} L {cx + hw * .5:.1f},{bot - (bot - top) * .12:.1f} L {cx + hw * .2:.1f},{bot - (bot - top) * .12:.1f} Z", "#ffffff", op=.1)
+                       + P(f"M {cx + hw * .52:.1f},{top + (bot - top) * .2:.1f} L {cx + hw * .64:.1f},{top + (bot - top) * .2:.1f} L {cx + hw * .8:.1f},{bot - (bot - top) * .3:.1f} L {cx + hw * .7:.1f},{bot - (bot - top) * .3:.1f} Z", "#ffffff", op=.14)))
+    fr.append(P("".join(edges), stroke="#fff6cc", sw=1.5, op=.85, flt="glow"))
+    fr.append(P(body, stroke="#ffe9a0", sw=3.0, flt="glow") + P(body, stroke="#ffffff", sw=1.1, op=.9))
+    # threads of light streaming out of her chest through the glass
+    th = ""
+    dots = []
+    cxs, cys = chest
+    span = hw * 1.5 if kind == "bust" else hw * 1.9
+    for k in range(11):
+        a = math.radians(-80 - k * (200 / 10) + 12)           # fan from lower-right over the top to lower-left
+        L1 = span * rnd.uniform(.6, 1.0)
+        x1, y1 = cxs + math.cos(a) * L1, cys + math.sin(a) * L1
+        sw_ = rnd.uniform(-.35, .35) * L1
+        c1 = (cxs + math.cos(a) * L1 * .3 - math.sin(a) * sw_, cys + math.sin(a) * L1 * .3 + math.cos(a) * sw_)
+        c2 = (cxs + math.cos(a) * L1 * .7 + math.sin(a) * sw_, cys + math.sin(a) * L1 * .7 - math.cos(a) * sw_)
+        x1 = max(cx - hw + 4, min(cx + hw - 4, x1))
+        th += f"M {cxs:.1f},{cys:.1f} C {c1[0]:.1f},{c1[1]:.1f} {c2[0]:.1f},{c2[1]:.1f} {x1:.1f},{y1:.1f} "
+        if k % 3 == 0:
+            dots.append((c2[0], c2[1]))
+    fr.append(P(th, stroke="#ffd060", sw=4.6, op=.28, flt="blur2") + P(th, stroke="#fff2b8", sw=1.5, op=.9, flt="glow") + P(th, stroke="#ffffff", sw=.5, op=.9))
+    fr.append(soft(cxs, cys, 26, 26, "#fff6c8", .9) + "".join(glow_dot(x, y, 2.6, "#fff6c8") for x, y in dots))
+    return "".join(back), "".join(fr)
+
+
 # ------------------------------------------------------------------ face
 def _ink_smudge(L):
     """Ink smudge on her right cheek (viewer left): a small blot dragged into a three-streak finger swipe."""
@@ -243,11 +348,14 @@ def _extras(F, sk, L, X, Pm):
 
 
 # ------------------------------------------------------------------ expression
-def _expr(expr):
-    """Signature default: a warm closed smile with crinkled (smiling) eyes and soft brows. Caller keys win."""
-    X = norm_expr(expr, mouth="smile")
+def _expr(expr, variant=None):
+    """Signature default: a warm closed smile with crinkled (smiling) eyes and soft brows. Caller keys win.
+    The crystal variant sleeps: eyes closed, a calm faint smile."""
+    cry = variant == "crystal"
+    X = norm_expr(expr, mouth="smile", **(dict(eyes="closed") if cry else {}))
     given = expr or {}
-    X["_smile"] = given.get("eyes") is None and X["mouth"] in ("smile", "smirk")
+    X["_smile"] = given.get("eyes") is None and X["mouth"] in ("smile", "smirk") and not cry
+    X["_crystal"] = cry
     return X
 
 
@@ -398,7 +506,10 @@ def _head_parts(X, L, body=True, tilt=0.0):
     ears = [ear(s_, F, sk, L, .96) for s_ in (-1, 1)]
     ear_ds = [e[1] for e in ears]
     out = dict(F=F, sk=sk, hr=hr, nd=nd, Pm=Pm)
-    out["back"] = _tilt(_hair_back(Hh, hr, L, occl=[F["d"], nd] + ear_ds), tilt)
+    if X.get("_crystal"):
+        out["back"] = _tilt(_float_hair_back(Hh, hr, L, occl=[F["d"], nd] + ear_ds), tilt)
+    else:
+        out["back"] = _tilt(_hair_back(Hh, hr, L, occl=[F["d"], nd] + ear_ds), tilt)
     NL = _neck_layers(F, sk, L, X, _tilt(nsvg, tilt), nd)
     out.update(nback=NL["back"], nfront=NL["front"], neck=_tilt(nsvg, tilt), B=NL["B"])
     out["shirt"], out["cardi"] = _bust_torso(F, sk, L, X, NL["B"]) if body else ("", "")
@@ -414,6 +525,8 @@ def _head_parts(X, L, body=True, tilt=0.0):
     o.append(_hair_front(Hh, hr, L, X, occl=[F["d"], Hh["dome"], nd] + ear_ds))
     o.append(_brows(F, X, Pm, L, True))
     o.append(_extras(F, sk, L, X, Pm))
+    if X.get("_crystal"):
+        o.append(_float_front(hr, L))
     out["face"] = _tilt("".join(o), tilt)
     return out
 
@@ -422,12 +535,17 @@ def _head_parts(X, L, body=True, tilt=0.0):
 def head(variant=None, expr=None, lit=None, body=True, part="all"):
     """Head frame: face centre (0,0), chin ~70, bun top ~-130. body=True draws the bust to y=270.
     part: "all" | "back" (hair behind the head) | "front" (everything else)."""
-    X = _expr(expr)
+    X = _expr(expr, variant)
     L = norm_lit(lit)
     H = _head_parts(X, L, body, HEAD_TILT if body else 0.0)
+    cry = X.get("_crystal") and body
     if part == "back":
-        return H["back"]
+        return (_crystal(L, "bust")[0] if cry else "") + H["back"]
     front = (H["nback"] + H["B"]["svg"] + H["shirt"] + H["nfront"] + H["cardi"] if body else H["neck"]) + H["face"]
+    if cry:
+        cb, cf = _crystal(L, "bust")
+        front += cf
+        return front if part == "front" else cb + H["back"] + front
     return front if part == "front" else H["back"] + front
 
 
@@ -714,9 +832,12 @@ def _fig_upper(J, X, L, sk):
 @svg_scope
 def figure(variant=None, expr=None, lit=None, rim="#9a7bff"):
     """Full figure (soles at y=965), 8 heads, soft contrapposto with the weight on the viewer-left leg."""
-    X = _expr(expr)
+    X = _expr(expr, variant)
     L = norm_lit(lit, rim)
     J = contrapposto(heads=8, weight=-1, tilt=6.5, sw=72, hw=70, free_out=1.35)
     Hp = _head_parts(X, L, body=False, tilt=FIG_TILT)
     o = [_hf(J, Hp["back"]), _hf(J, Hp["nback"]), _fig_lower(J, X, L, Hp["sk"]), _hf(J, Hp["nfront"]), _fig_upper(J, X, L, Hp["sk"]), _hf(J, Hp["face"])]
+    if X.get("_crystal"):
+        cb, cf = _crystal(L, "figure", chest=(J["pit"][0], J["pit"][1] + 66))
+        o = [cb] + o + [cf]
     return "".join(o), .97
