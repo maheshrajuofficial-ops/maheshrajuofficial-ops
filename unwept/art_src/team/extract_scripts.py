@@ -43,16 +43,18 @@ def items(ink):
 
 def main():
     t = open(SRC, encoding="utf8").read()
-    arts = list(re.finditer(r'<article class="chapter" id="ch-(\d+)" data-label="([^"]+)">', t))
+    arts = list(re.finditer(r'<article class="chapter" id="(ch-\d+|epilogue)" data-label="([^"]+)">', t))
     index = []
     os.makedirs(OUT, exist_ok=True)
     for k, m in enumerate(arts):
-        n, label = int(m.group(1)), html.unescape(m.group(2))
+        # the epilogue is stored as "chapter 41" so the whole pipeline can draw it
+        n = 41 if m.group(1) == "epilogue" else int(m.group(1)[3:])
+        label = html.unescape(m.group(2))
         end = arts[k + 1].start() if k + 1 < len(arts) else t.find("</article>", m.start()) + 10
         body = t[m.start():end]
         title = label.split("·", 1)[1].strip()
-        lines = [f"# Chapter {n} · {title.title()}", ""]
-        panels = re.findall(r'<figure class="panel ([^"]*)" id="c\d+-p(\d+)">(.*?)</figure>', body, re.S)
+        lines = [f"# {'Epilogue' if n == 41 else f'Chapter {n}'} · {title.title()}", ""]
+        panels = re.findall(r'<figure class="panel ([^"]*)" id="c\d+-[pe](\d+)">(.*?)</figure>', body, re.S)
         for cls, pn, inner in panels:
             mood = " ".join(c[2:] for c in cls.split() if c.startswith("m-")) or "dusk"
             size = " ".join(c[2:] for c in cls.split() if c.startswith("s-")) or "md"

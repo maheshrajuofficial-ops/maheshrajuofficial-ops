@@ -155,7 +155,7 @@ def p5():
     g += sil([(300 + i * 60 + (i % 2) * 14, h * .82 + (i % 3) * 6, .42) for i in range(5)], "#2a3a4a")
     g += hd("x_student_f", 520, h * .74, .7, CRY, SUN) + hd("x_citizen_m", 640, h * .75, .75, dict(eyes="closed", mouth="flat", brow="soft"), SUN, flip=True)
     g += lawn(h, h * .91, 7, "#3a6a30")
-    return pt(h, g + vignette(W, h, .35), zone="top", at=[(38, 4, 50), (4, 22, 44), (4, 34, 44)])
+    return pt(h, g + vignette(W, h, .35), zone="top", at=[(38, 4, 50), (54, 22, 42), (54, 34, 42)])
 
 
 # ---------------------------------------------------------------- P6

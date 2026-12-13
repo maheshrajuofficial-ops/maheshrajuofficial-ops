@@ -44,7 +44,9 @@ function chapterPrompt(n) {
 
 Work in ${ROOT} (run Python from there). Your complete instructions are in CHAPTER_GUIDE.md: read it first and follow it exactly, including the strict build and the git commit and push at the end. Then read the chapter_kit.py docstring, your script cast/ref/chapters/ch${nn}.md, four or five panel functions in panels.py as composition examples, locations.py, and the HEADS/FIGS keys in cast/__init__.py (supporting characters and extras may have been added).
 
-Your file is chapters/ch${nn}.py. If it already exists, an earlier run was cut off: keep what is there and draw only the missing panels.
+${n === 41 ? `Chapter 41 is the EPILOGUE, "Player One": 12 panels, the last pages of the book. Lily Reed is now in her late twenties, on Earth. Draw her with the "lily17" key (hair in a messy bun with a pencil, an old oversized gray hoodie; dress her with props, framing and a desk or apartment setting so she reads older). Miriam and Jonah appear only in her dream at the lake (use "miriam" and Jonah's earth or tunic look). The script header says "Epilogue"; the file is still chapters/ch41.py and the build command uses 41. Give these 12 panels extra care: they are the ending.
+
+` : ''}Your file is chapters/ch${nn}.py. If it already exists, an earlier run was cut off: keep what is there and draw only the missing panels.
 
 Work in batches of about 10 panels per edit. Render each batch once with lettering (python3 cast/preview.py --chapter ${n} --panels ... --out cast/_preview/ch${nn}_<batch>.png), Read the image, and fix clear problems. Do at most 2 render rounds per batch.
 

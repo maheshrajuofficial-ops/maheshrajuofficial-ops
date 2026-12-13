@@ -349,7 +349,13 @@ def panels_html(items, ch):
     return "".join(out)
 
 
+def no_of(n):
+    return "EPILOGUE" if n == 41 else f"CHAPTER {n}"
+
+
 def arc_of(n):
+    if n == 41:
+        return "AFTER THE LAKE"
     return ("ARC 1 · UNLIT" if n <= 10 else "ARC 2 · THE HUSH" if n <= 20 else "ARC 3 · STILLWATER" if n <= 30 else "ARC 4 · FATHOM")
 
 
@@ -367,13 +373,13 @@ def book(outdir, chapters):
         else:
             _, items, rep = chapter_kit.build_chapter(n)
         prev_a = f'<a href="ch{n - 1:02d}.html">← Ch {n - 1}</a>' if n > 1 else ""
-        next_a = f'<a href="ch{n + 1:02d}.html">Ch {n + 1} →</a>' if n < 40 else ""
-        card = (f'<section id="ch{n}" class="chapter"><div class="ch-card"><div class="ch-arc">{arc_of(n)}</div><div class="ch-no">CHAPTER {n}</div>'
+        next_a = f'<a href="ch{n + 1:02d}.html">{"Epilogue" if n == 40 else f"Ch {n + 1}"} →</a>' if n < 41 else ""
+        card = (f'<section id="ch{n}" class="chapter"><div class="ch-card"><div class="ch-arc">{arc_of(n)}</div><div class="ch-no">{no_of(n)}</div>'
                 f'<h2>{esc(titles[n].upper())}</h2><div class="ch-rule"></div></div>')
-        nxt = (f'<p class="end2">Next: <b><a href="ch{n + 1:02d}.html">Chapter {n + 1} · {esc(titles[n + 1])}</a></b></p>' if n < 40 else '<p class="end2">The end.</p>')
-        end = f'<div class="ch-end"><div class="ch-rule"></div><p class="end1">END OF CHAPTER {n}</p>{nxt}</div></section>'
+        nxt = (f'<p class="end2">Next: <b><a href="ch{n + 1:02d}.html">{no_of(n + 1).title()} · {esc(titles[n + 1])}</a></b></p>' if n + 1 in titles else '<p class="end2">Thank you for reading.</p>')
+        end = f'<div class="ch-end"><div class="ch-rule"></div><p class="end1">{"THE END" if n == 41 else f"END OF CHAPTER {n}"}</p>{nxt}</div></section>'
         nav = f'<a href="index.html#contents">Contents</a>{prev_a}{next_a}'
-        open(os.path.join(outdir, f"ch{n:02d}.html"), "w").write(html_page(f"UNWEPT · Chapter {n}", nav, rep.get("defs", "") + card + panels_html(items, n) + end))
+        open(os.path.join(outdir, f"ch{n:02d}.html"), "w").write(html_page(f"UNWEPT · {no_of(n).title()}", nav, rep.get("defs", "") + card + panels_html(items, n) + end))
         done = rep["total"] - len(rep["missing"])
         status[str(n)] = dict(done=done, total=rep["total"], overflow=rep["overflow"], errors=rep["errors"])
         size = os.path.getsize(os.path.join(outdir, f"ch{n:02d}.html"))
@@ -393,11 +399,13 @@ def book(outdir, chapters):
             badge, cls, href = f'{st["done"]}/{st["total"]} panels', "wip", f' href="ch{n:02d}.html"'
         else:
             badge, cls, href = "Coming soon", "soon", ""
-        cards.append(f'<a class="toc-c {cls}"{href}><span class="toc-n">{n:02d}</span><span class="toc-t">{esc(c["title"])}</span><span class="toc-b">{badge}</span></a>')
+        cards.append(f'<a class="toc-c {cls}"{href}><span class="toc-n">{"EP" if n == 41 else f"{n:02d}"}</span><span class="toc-t">{esc(c["title"])}</span><span class="toc-b">{badge}</span></a>')
     arcs = ""
     for a0, a1 in ((1, 10), (11, 20), (21, 30), (31, 40)):
         arcs += f'<h3 class="toc-arc">{arc_of(a0)}</h3><div class="toc-g">' + "".join(cards[a0 - 1:a1]) + "</div>"
-    toc = f'<section id="contents" class="toc"><h2 class="sec-h">CONTENTS</h2><p class="sec-sub">Forty chapters. New chapters appear here as they are drawn.</p>{arcs}</section>'
+    if len(cards) > 40:
+        arcs += '<h3 class="toc-arc">EPILOGUE</h3><div class="toc-g">' + "".join(cards[40:]) + "</div>"
+    toc = f'<section id="contents" class="toc"><h2 class="sec-h">CONTENTS</h2><p class="sec-sub">Forty chapters and an epilogue.</p>{arcs}</section>'
     cov = cover().replace('href="#ch1"', 'href="ch01.html"')
     nav = '<a href="#cast">Cast</a><a href="#contents">Contents</a>'
     open(os.path.join(outdir, "index.html"), "w").write(html_page("UNWEPT", nav, cov + toc + cast()))
@@ -405,7 +413,7 @@ def book(outdir, chapters):
 
 
 if OUT == "--book":
-    want = [int(x) for x in ONLY.split(",")] if ONLY and ONLY != "all" else list(range(1, 41))
+    want = [int(x) for x in ONLY.split(",")] if ONLY and ONLY != "all" else list(range(1, 42))
     book(os.path.join("..", "book"), want)
     raise SystemExit
 parts = []
