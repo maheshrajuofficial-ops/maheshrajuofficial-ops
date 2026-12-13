@@ -1134,3 +1134,39 @@ def loc_keep_field(W, h, seed=1, horizon=.5, ditch=True, night=False):
         out.append(R(px - 3, y0 - 20, 6, 90, "#0e0a14") + C(px, y0 - 28, 12, "#ffe6a8", flt="glow") + rglow(px, y0 - 28, 50, "#ffcf7a", .35))
     out.append(mist(-100, y0 + 20, W + 200, 90, n=5, color="#c8b8c0", op=.14, seed=seed))
     return "".join(out)
+
+
+def flame_wall(x0, x1, ybase, ytop, seed=1, col="#ffb03a", text=None, tsize=30, op=1.0):
+    """A wall of living gold Stakefire spanning x0..x1 from ybase up to ytop, with optional burning rule text across it."""
+    from random import Random
+    rnd = Random(seed)
+    w, hh = x1 - x0, ybase - ytop
+    out = [R(x0, ytop + hh * .25, w, hh * .75, "#ff8a1a", op=.28 * op, flt="blur14"),
+           rglow((x0 + x1) / 2, ytop + hh * .6, max(w, hh) * .7, "#ffb040", .35 * op)]
+    for layer, (c, k) in enumerate(((col, 1.0), ("#ffd98a", .72), ("#fff4c8", .44))):
+        d = f"M {x0} {ybase}"
+        n = max(5, int(w / 34))
+        for i in range(n):
+            xa, xb = x0 + w * i / n, x0 + w * (i + 1) / n
+            top = ytop + hh * (1 - k) + rnd.uniform(0, hh * .16) + (hh * .12 if layer else 0)
+            d += f" L {xa:.0f} {ybase - hh * .5 * k:.0f} Q {(xa + xb) / 2 - 8:.0f} {top + hh * .3:.0f} {(xa + xb) / 2 + rnd.uniform(-8, 8):.0f} {top:.0f} Q {xb - 4:.0f} {top + hh * .35:.0f} {xb:.0f} {ybase - hh * .5 * k:.0f}"
+        d += f" L {x1} {ybase} Z"
+        out.append(P(d, c, op=(.88 if layer == 0 else .9) * op, flt="glow" if layer == 0 else None))
+    if text:
+        lines = text.split("|")
+        for i, ln in enumerate(lines):
+            ty = ytop + hh * .55 + i * (tsize + 4) - (len(lines) - 1) * (tsize + 4) / 2
+            out.append(T((x0 + x1) / 2, ty, ln, tsize, "#fff8d8", font="VT323", anchor="middle", weight="bold", stroke="#4a1400", sw=5, op=.97 * op))
+    return "".join(out)
+
+
+def loc_labyrinth(W, h, seed=1, hue="gold", wall=True, hy=.55):
+    """The Rule-Labyrinth (Stakefire Labyrinth) under Lanternhall: a stone vault corridor tinted by hue (gold, green, blue, red) with a gold flame-wall across it."""
+    tint = {"gold": "#ffb03a", "green": "#5aff9a", "blue": "#5ab0ff", "red": "#ff5a3a"}.get(hue, "#ffb03a")
+    out = [loc_corridor(W, h, seed=seed, hy=hy)]
+    out.append(R(0, 0, W, h, tint, op=.12))
+    out.append(rglow(W / 2, h * hy, 360, tint, .28))
+    if wall:
+        y0 = h * hy
+        out.append(flame_wall(W * .38, W * .62, y0 + 50, y0 - 150, seed=seed))
+    return "".join(out)
