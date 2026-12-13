@@ -6,6 +6,7 @@ Never change an existing function's signature or look.
 from art import *  # noqa: F401,F403
 from scenes import *  # noqa: F401,F403
 import math
+from beasts import human_silhouette
 
 
 def loc_spill(W, h, seed=1, horizon=.62):
@@ -966,4 +967,170 @@ def loc_training_yard(W, h, seed=1, horizon=.5, mist_on=True):
         out.append(R(x, ry, 9, h - ry + 4, "#2a1c12", stroke="#0a0604", sw=2))
     if mist_on:
         out.append(mist(-100, y0 + 10, W + 200, 130, n=8, color="#d8c8d8", op=.28, seed=seed))
+    return "".join(out)
+
+
+def loc_festival_canyon(W, h, seed=1, banner="THE GRADING TRIALS"):
+    """Festival over the Kindle Ward canyon: warm dusk sky, stone towers both sides, rope bridges packed with crowds, hanging banners, food stalls and lantern-kites."""
+    from random import Random
+    rnd = Random(seed)
+    out = [vgrad(W, h, [(0, "#2a1c3a"), (.3, "#8a4a58"), (.55, "#e89a68"), (1, "#3a2028")])]
+    out.append(rglow(W * .5, h * .42, 380, "#ffd8a0", .35))
+    for side in (-1, 1):
+        for k, (tw, th, col) in enumerate(((150, .85, "#3a2a40"), (110, .68, "#2a1c30"), (90, .52, "#1c1224"))):
+            x0 = 0 if side < 0 else W - tw
+            x0 += side * 0 + (k * 70 * (1 if side < 0 else -1))
+            out.append(R(x0, h * (1 - th), tw, h * th, col, stroke="#0e0814", sw=3))
+            for wy in range(int(h * (1 - th)) + 30, int(h * .9), 54):
+                out.append(R(x0 + 18, wy, 14, 22, "#ffcf7a", op=.75 if (wy // 54 + k) % 3 else .2))
+                out.append(R(x0 + tw - 34, wy, 14, 22, "#ffcf7a", op=.6 if (wy // 54 + k) % 2 else .15))
+            out.append(P(f"M {x0 - 8} {h * (1 - th)} L {x0 + tw / 2} {h * (1 - th) - 60} L {x0 + tw + 8} {h * (1 - th)} Z", "#1a1020", stroke="#0e0814", sw=3))
+    # bridges with crowd
+    crid = uid("cr")
+    out.append(f'<defs><g id="{crid}">{human_silhouette(120, "#150e1c")}</g></defs>')
+    for by, op in ((h * .46, .9), (h * .64, 1.0), (h * .8, 1.0)):
+        out.append(P(f"M 150 {by:.0f} Q 400 {by + 30:.0f} 650 {by:.0f}", stroke="#14101c", sw=16))
+        out.append(P(f"M 150 {by - 34:.0f} Q 400 {by - 4:.0f} 650 {by - 34:.0f}", stroke="#3a2a44", sw=3))
+        for i in range(14):
+            x = 190 + i * 32 + rnd.uniform(-6, 6)
+            t = (x - 150) / 500
+            yy = by + 30 * 4 * t * (1 - t) - 4
+            sc = .36 + (by / h) * .12
+            out.append(f'<use href="#{crid}" transform="translate({x:.1f},{yy:.1f}) scale({sc:.3f})"/>')
+    # banners
+    for i, (bx, by) in enumerate(((260, h * .3), (540, h * .3), (400, h * .57))):
+        out.append(P(f"M {bx - 110} {by - 20:.0f} L {bx + 110} {by - 20:.0f}", stroke="#14101c", sw=3))
+        out.append(P(f"M {bx - 100} {by - 18:.0f} L {bx + 100} {by - 18:.0f} L {bx + 100} {by + 52:.0f} L {bx} {by + 38:.0f} L {bx - 100} {by + 52:.0f} Z", "#8a1c24", stroke="#d8a840", sw=3))
+        out.append(T(bx, by + 22, banner if i == 2 else "YEAR 312", 24 if i == 2 else 30, "#ffd56b", font="VT323", anchor="middle"))
+    # stalls
+    for sx in (60, 740, 330, 480):
+        sy = h * .93
+        out.append(R(sx - 40, sy - 40, 80, 40, "#3a2418", stroke="#0e0814", sw=2))
+        out.append(P(f"M {sx - 50} {sy - 40} L {sx} {sy - 78} L {sx + 50} {sy - 40} Z", "#c84a3a" if sx % 120 else "#d8a840", stroke="#0e0814", sw=2))
+        out.append(rglow(sx, sy - 20, 60, "#ffb050", .4))
+        out.append(mist(sx - 20, sy - 120, 50, 70, n=3, color="#f0e0d0", op=.3, seed=sx))
+    # lantern kites
+    for i in range(16):
+        kx, ky = rnd.uniform(40, W - 40), rnd.uniform(h * .06, h * .4)
+        col = rnd.choice(["#ffd56b", "#ff8a5a", "#ffb0c0", "#9ad8ff"])
+        out.append(P(f"M {kx:.0f} {ky:.0f} L {kx + rnd.uniform(-30, 30):.0f} {ky + 70:.0f}", stroke="#0e0814", sw=1, op=.6))
+        out.append(P(f"M {kx - 12:.0f} {ky:.0f} L {kx:.0f} {ky - 18:.0f} L {kx + 12:.0f} {ky:.0f} L {kx:.0f} {ky + 18:.0f} Z", col, stroke="#4a2a1c", sw=1.5, flt="glow"))
+    out.append(R(0, 0, W, h, "#000", op=.06))
+    return "".join(out)
+
+
+def loc_amphitheater(W, h, seed=1, box=True):
+    """Lanternhall AMPHITHEATER seen from across the bowl: stone tiers packed with thousands of spectators, a white-and-gold draped Concord box high at centre, arena floor below."""
+    from random import Random
+    rnd = Random(seed)
+    out = [vgrad(W, h, [(0, "#2a2038"), (.3, "#8a5a60"), (.5, "#d89a70"), (1, "#241a2a")])]
+    out.append(rglow(W * .5, h * .2, 360, "#ffe0b0", .3))
+    n = 9
+    top = h * .16
+    floor = h * .78
+    step = (floor - top) / n
+    cols = ["#4a3a5a", "#6a3a3a", "#3a4a6a", "#5a5030", "#2a4a44", "#6a5a6a", "#8a7a68"]
+    for i in range(n):
+        yt = top + i * step
+        out.append(P(f"M -20 {yt + step:.0f} Q {W / 2} {yt + step - 26:.0f} {W + 20} {yt + step:.0f} L {W + 20} {yt:.0f} Q {W / 2} {yt - 26:.0f} -20 {yt:.0f} Z", "#2a2030" if i % 2 else "#34283a", stroke="#0e0a14", sw=2))
+        cnt = 30 + i * 3
+        for k in range(cnt):
+            x = 8 + k * (W - 16) / (cnt - 1) + rnd.uniform(-4, 4)
+            t = (x / W - .5) * 2
+            yy = yt + step - (1 - t * t) * 26 - 4
+            c = cols[rnd.randrange(7)]
+            out.append(C(x, yy - 13 - i * .6, 5 + i * .35, c, op=.92) + R(x - 5 - i * .3, yy - 8, 10 + i * .6, 11, c, rx=3, op=.88))
+    # aisles
+    for ax in (150, 400, 650):
+        out.append(P(f"M {ax} {top:.0f} L {ax + (ax - 400) * .6:.0f} {floor:.0f}", stroke="#0e0a14", sw=10, op=.55))
+    # top rim and lantern poles
+    out.append(R(0, top - 30, W, 34, "#120c18"))
+    for x in range(30, W, 70):
+        out.append(P(f"M {x - 14} {top - 4:.0f} L {x - 14} {top - 24:.0f} Q {x} {top - 44:.0f} {x + 14} {top - 24:.0f} L {x + 14} {top - 4:.0f} Z", "#ffcf7a", op=.28))
+    if box:
+        bx, by = W / 2, top + 2
+        out.append(R(bx - 170, by - 80, 340, 90, "#e8e4ee", stroke="#8a7a50", sw=4))
+        out.append(R(bx - 182, by - 94, 364, 18, "#d8a840", stroke="#6a4a18", sw=3))
+        for k in range(8):
+            out.append(P(f"M {bx - 160 + k * 46} {by - 76} q 20 40 0 80", stroke="#b8a060", sw=3, op=.7))
+            out.append(C(bx - 140 + k * 40, by - 28, 8, "#f2eef6", stroke="#8a8aa0", sw=1.5) + R(bx - 148 + k * 40, by - 20, 16, 24, "#f2eef6", rx=4, op=.9))
+        out.append(rglow(bx, by - 30, 220, "#fff2d0", .35))
+    out.append(R(0, floor, W, h - floor, "#3a3240"))
+    out.append(E(W / 2, floor + (h - floor) * .5, W * .46, (h - floor) * .42, "#c4a678", op=.85, stroke="#14101c", sw=3))
+    out.append(mist(-100, floor - 10, W + 200, 80, n=6, color="#d8c0c8", op=.2, seed=seed))
+    return "".join(out)
+
+
+def loc_gauntlet(W, h, seed=1, horizon=.5):
+    """The GAUNTLET course across the canyon: rope bridges, swinging lantern pendulums, fire jets and caged Murmurs under a hot orange sky."""
+    from random import Random
+    rnd = Random(seed)
+    y0 = h * horizon
+    out = [vgrad(W, h, [(0, "#2a1020"), (.35, "#8a3a30"), (.55, "#e88a4a"), (1, "#1a0c10")])]
+    out.append(rglow(W * .5, y0, 420, "#ffcf8a", .35))
+    for x0, tw, th in ((0, 160, .7), (120, 90, .5), (W - 150, 150, .74), (W - 220, 80, .5)):
+        out.append(R(x0, h * (1 - th), tw, h * th, "#2a1624", stroke="#0e0610", sw=3))
+        for wy in range(int(h * (1 - th)) + 24, int(h * .85), 48):
+            out.append(R(x0 + 16, wy, 12, 20, "#ffcf7a", op=.5))
+    out.append(P(f"M 0 {h * .86:.0f} Q {W / 2} {h * .98:.0f} {W} {h * .86:.0f} L {W} {h} L 0 {h} Z", "#0e0610"))
+    # net below
+    out.append(R(0, h * .84, W, h * .16, "#241418", op=.9))
+    for x in range(0, W, 26):
+        out.append(P(f"M {x} {h * .84:.0f} L {x + 40} {h:.0f}", stroke="#6a4a38", sw=1.2, op=.6))
+    # bridges
+    for by, x1, x2 in ((y0 + 10, 100, 700), (y0 + h * .18, 60, 740)):
+        out.append(P(f"M {x1} {by:.0f} Q {W / 2} {by + 40:.0f} {x2} {by:.0f}", stroke="#2a1a10", sw=14))
+        out.append(P(f"M {x1} {by - 40:.0f} Q {W / 2} {by:.0f} {x2} {by - 40:.0f}", stroke="#5a4028", sw=3))
+        for i in range(0, 21):
+            t = i / 20
+            x = x1 + (x2 - x1) * t
+            yy = by + 40 * 2 * t * (1 - t)
+            out.append(P(f"M {x:.0f} {yy - 40 + 40 * 2 * t * (1 - t) - 40 * 2 * t * (1 - t):.0f} L {x:.0f} {yy:.0f}", stroke="#5a4028", sw=1.5, op=.8))
+            out.append(R(x - 7, yy - 3, 14, 6, "#3a2818"))
+    # pendulums
+    for px in (240, 400, 560):
+        out.append(P(f"M {px} 0 L {px + rnd.uniform(-40, 40):.0f} {h * .3:.0f}", stroke="#14101c", sw=3))
+        out.append(C(px + rnd.uniform(-40, 40), h * .31, 20, "#ffd98a", flt="glow", stroke="#b8863a", sw=3) + rglow(px, h * .31, 80, "#ffb040", .4))
+    # fire jets
+    for fx in (210, 330, 470, 590):
+        fy = y0 + h * .17
+        out.append(P(f"M {fx - 12} {fy} Q {fx - 22} {fy - 50} {fx} {fy - 90} Q {fx + 22} {fy - 50} {fx + 12} {fy} Z", "#ff8a2a", op=.9, flt="glow") + P(f"M {fx - 6} {fy} Q {fx - 8} {fy - 30} {fx} {fy - 50} Q {fx + 8} {fy - 30} {fx + 6} {fy} Z", "#fff0a0"))
+        out.append(rglow(fx, fy - 40, 70, "#ff7a1a", .35))
+    # cages
+    for cx in (110, 690):
+        out.append(R(cx - 30, y0 - 80, 60, 70, "#14101c", stroke="#5a4a58", sw=3))
+        for k in range(5):
+            out.append(R(cx - 26 + k * 12, y0 - 78, 3, 66, "#5a4a58"))
+        out.append(C(cx, y0 - 46, 7, "#b48cff", flt="glow"))
+    return "".join(out)
+
+
+def loc_keep_field(W, h, seed=1, horizon=.5, ditch=True, night=False):
+    """LANTERN KEEP field: a grassy rolling hill under a dusk (or night) sky, low stone walls, muddy ditches, a far lantern post on each flank and the city canyon behind."""
+    from random import Random
+    rnd = Random(seed)
+    y0 = h * horizon
+    sky = [(0, "#04060e"), (.6, "#0a1024"), (1, "#1a2030")] if night else [(0, "#1c1430"), (.4, "#6a4a60"), (.6, "#d8946a"), (1, "#2a2030")]
+    out = [vgrad(W, y0 + 40, sky)]
+    if night:
+        out.append(particles(0, 0, W, y0, n=50, color="#ffffff", rmax=1.2, seed=seed))
+    else:
+        out.append(rglow(W * .5, y0, 360, "#ffcf8a", .3))
+    for i in range(9):
+        x = i * 100 - 20
+        out.append(R(x, y0 - 90 - rnd.uniform(0, 70), 70, 170, "#1e1628", stroke="#0e0814", sw=2))
+    out.append(P(f"M 0 {y0:.0f} Q {W * .3} {y0 - 40:.0f} {W * .6} {y0 - 10:.0f} T {W} {y0 - 20:.0f} L {W} {h} L 0 {h} Z", "#2a3a2a" if not night else "#10181a"))
+    out.append(P(f"M 0 {y0 + 40:.0f} Q {W * .5} {y0 + 10:.0f} {W} {y0 + 50:.0f} L {W} {h} L 0 {h} Z", "#3a4a30" if not night else "#16201e"))
+    for i in range(16):
+        yy = y0 + 20 + i * (h - y0) / 17
+        out.append(P(f"M 0 {yy:.0f} Q {W / 2} {yy - 10:.0f} {W} {yy + 4:.0f}", stroke="#0a1008", sw=1.2, op=.35))
+    for wx, wy, ww in ((80, y0 + 40, 150), (560, y0 + 70, 180), (300, y0 + 130, 120)):
+        out.append(R(wx, wy, ww, 22, "#5a5660", stroke="#14101c", sw=2) + R(wx, wy, ww, 5, "#8a8690", op=.5))
+    if ditch:
+        dy = h * .84
+        out.append(P(f"M 0 {dy:.0f} Q {W / 2} {dy - 18:.0f} {W} {dy:.0f} L {W} {dy + 70:.0f} Q {W / 2} {dy + 50:.0f} 0 {dy + 80:.0f} Z", "#1a1008", stroke="#0a0604", sw=3))
+        out.append(P(f"M 40 {dy + 20:.0f} Q {W / 2} {dy + 8:.0f} {W - 40} {dy + 22:.0f}", stroke="#5a4028", sw=6, op=.6))
+    for px in (70, 730):
+        out.append(R(px - 3, y0 - 20, 6, 90, "#0e0a14") + C(px, y0 - 28, 12, "#ffe6a8", flt="glow") + rglow(px, y0 - 28, 50, "#ffcf7a", .35))
+    out.append(mist(-100, y0 + 20, W + 200, 90, n=5, color="#c8b8c0", op=.14, seed=seed))
     return "".join(out)
