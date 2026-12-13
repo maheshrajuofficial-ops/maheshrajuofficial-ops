@@ -1579,3 +1579,107 @@ def loc_cinders(W, h, seed=1, horizon=.5, sky="#2a1f2e"):
     out.append(mist(0, hy - 10, W, (h - hy) * .5, n=8, color="#7a6e7e", op=.18, seed=seed))
     out.append(particles(0, hy, W, h - hy, n=30, color="#a89aa0", rmax=1.6, seed=seed, op=.5))
     return "".join(out)
+
+
+def loc_tribunal(W, h, seed=1, hy=.5):
+    """Vigil Fringe HQ inquiry hall: a dim stone hall with tall arches, hanging Vigil banners, a raised dark-wood judges' bench in the centre, a floor of flagstones and gallery rails at both sides."""
+    from random import Random
+    rnd = Random(seed)
+    fy = h * hy
+    out = [vgrad(W, h, [(0, "#0c0a12"), (.5, "#1c1822"), (1, "#0e0c14")])]
+    for i in range(5):
+        x = 80 + i * 160
+        out.append(P(f"M {x - 50},{fy} L {x - 50},{fy * .45} Q {x},{fy * .1} {x + 50},{fy * .45} L {x + 50},{fy} Z", "#100d16", stroke="#2c2634", sw=3))
+        out.append(rglow(x, fy * .6, 70, "#c8905a", .12))
+    for x in (30, 770):
+        out.append(R(x - 18, 0, 36, fy + 30, "#2a2430", stroke="#0a0810", sw=3))
+    for x in (230, 570):
+        out.append(P(f"M {x - 30},0 L {x + 30},0 L {x + 26},{fy * .7} L {x},{fy * .78} L {x - 26},{fy * .7} Z", "#5a1818", stroke="#1a0808", sw=2, op=.9) + P(f"M {x},{fy * .14} l 0,{fy * .36} M {x - 16},{fy * .3} l 32,0", stroke="#c8a85a", sw=3, op=.7))
+    out.append(R(0, fy, W, h - fy, "#1a1620"))
+    for i in range(1, 9):
+        y = fy + (h - fy) * (i / 9) ** 1.5
+        out.append(R(0, y, W, 2, "#0a0810", op=.7))
+    out.append(R(170, fy - 24, 460, 70, "#2a1a14", stroke="#0a0604", sw=3) + R(170, fy - 24, 460, 8, "#5a3a28") + R(250, fy - 60, 300, 36, "#2a1a14", stroke="#0a0604", sw=3))
+    out.append(P(f"M 0,{fy + 40} L 120,{fy + 40} L 120,{h} L 0,{h} Z", "#120e16", op=.7) + P(f"M {W},{fy + 40} L {W - 120},{fy + 40} L {W - 120},{h} L {W},{h} Z", "#120e16", op=.7))
+    out.append(R(0, 0, W, h, "#0a0610", op=.2) + vignette(W, h, .6))
+    return "".join(out)
+
+
+def loc_white_study(W, h, seed=1, night=True):
+    """Severin's private study in the Crown: white marble walls lined floor to ceiling with shelves of white-leather ledgers with gold spines, a pale marble floor, cold lamp light (night=True dims it)."""
+    from random import Random
+    rnd = Random(seed)
+    out = [vgrad(W, h, [(0, "#9aa0b4"), (.6, "#c8ccda"), (1, "#7a8098")])]
+    rows = 6
+    for r in range(rows):
+        y = 30 + r * (h * .72 / rows)
+        out.append(R(0, y + 52, W, 8, "#8a8aa0") + R(0, y + 60, W, 3, "#3a3a50", op=.5))
+        x = 0
+        while x < W:
+            bw = rnd.uniform(14, 28)
+            bh = rnd.uniform(42, 58)
+            out.append(R(x, y + 52 - bh, bw - 2, bh, rnd.choice(["#f2f0f4", "#e6e4ec", "#dcdae4"]), stroke="#8a8aa0", sw=1) + R(x + 2, y + 52 - bh * .7, bw - 6, 3, "#d8a830", op=.8))
+            x += bw
+    fy = h * .78
+    out.append(R(0, fy, W, h - fy, "#b0b4c6") + R(0, fy, W, 6, "#6a6e84"))
+    for i in range(1, 6):
+        out.append(P(f"M {W * i / 6},{fy} L {W * (i / 6 - .5) * 2.4 + W / 2},{h}", stroke="#8a8ea4", sw=1.5, op=.6))
+    out.append(rglow(W * .5, h * .3, 380, "#fff4d8", .35))
+    if night:
+        out.append(R(0, 0, W, h, "#0a1030", op=.5))
+    out.append(vignette(W, h, .55))
+    return "".join(out)
+
+
+def loc_ashgrave_room(W, h, seed=1, rain=True):
+    """An elegant white room high in the Ashgrave tower: pale panelled walls, a tall arched window with rain-streaked glass on a stormy city, a pale rug and gilt trim."""
+    out = [vgrad(W, h, [(0, "#d8d4dc"), (.6, "#ece8ee"), (1, "#b8b0bc")])]
+    for x in range(40, 800, 120):
+        out.append(R(x, h * .12, 90, h * .6, "#ebe6ec", stroke="#c4bccb", sw=2) + R(x + 8, h * .12 + 8, 74, h * .6 - 16, "none", stroke="#d8c8a0", sw=1.5, op=.7))
+    wx, wy, ww, wh = 250, h * .08, 300, h * .66
+    out.append(P(f"M {wx},{wy + wh} L {wx},{wy + 90} Q {wx + ww / 2},{wy - 40} {wx + ww},{wy + 90} L {wx + ww},{wy + wh} Z", "#2a3248", stroke="#c8a85a", sw=8))
+    out.append(R(wx + 10, wy + wh * .5, ww - 20, wh * .5 - 6, "#14182a", op=.8) + rglow(wx + ww / 2, wy + wh * .5, 140, "#ffcf8a", .22))
+    for i in range(6):
+        bx = wx + 30 + i * 46
+        out.append(R(bx, wy + wh * .55 - (i % 3) * 22, 30, wh * .45, "#0e1220", op=.8))
+    if rain:
+        out.append(rain_lines(wx, wy, ww, wh))
+    out.append(P(f"M {wx + ww / 2},{wy + 30} L {wx + ww / 2},{wy + wh}", stroke="#c8a85a", sw=4) + P(f"M {wx},{wy + wh * .45} L {wx + ww},{wy + wh * .45}", stroke="#c8a85a", sw=4))
+    out.append(R(0, h * .78, W, h * .22, "#a89aa8") + E(400, h * .92, 300, 40, "#8a7a98", op=.7) + R(0, h * .78, W, 8, "#c8a85a", op=.7))
+    out.append(R(0, 0, W, h, "#10142a", op=.25) + vignette(W, h, .5))
+    return "".join(out)
+
+
+def rain_lines(x, y, w, h, n=40):
+    from random import Random
+    rnd = Random(int(w))
+    s = ""
+    for i in range(n):
+        a = x + rnd.uniform(6, w - 6)
+        b = y + rnd.uniform(60, h - 30)
+        s += P(f"M {a:.0f},{b:.0f} l -3,{rnd.uniform(16, 40):.0f}", stroke="#b8c8ee", sw=1.4, op=.35)
+    return s
+
+
+def loc_pipe_inside(W, h, seed=1, depth=14, glow="#6a8aff"):
+    """The inside of a trunk conduit seen straight down its length: concentric brass-banded rings shrinking to a dark vanishing point, frost on the floor, a pale glow far ahead (colour via glow)."""
+    from random import Random
+    rnd = Random(seed)
+    cx, cy = W * .5, h * .46
+    out = [R(0, 0, W, h, "#0a0806")]
+    for i in range(depth):
+        t = i / depth
+        k = (1 - t) ** 1.9
+        rx, ry = 520 * k + 14, 480 * k + 12
+        shade = int(40 + 70 * (1 - t) ** 2)
+        col = f"#{shade + 20:02x}{shade:02x}{shade - 20:02x}"
+        out.append(E(cx, cy, rx, ry, col, stroke="#120c06", sw=3 if i % 2 == 0 else 1.5))
+    out.append(E(cx, cy, 20, 18, "#02020a") + rglow(cx, cy, 90, glow, .55))
+    for i in range(9):
+        a = i / 9 * 6.283
+        out.append(P(f"M {cx + math.cos(a) * 26:.0f},{cy + math.sin(a) * 24:.0f} L {cx + math.cos(a) * 560:.0f},{cy + math.sin(a) * 520:.0f}", stroke="#1a1208", sw=2, op=.5))
+    out.append(P(f"M 0,{h} L {cx - 40},{cy + 30} L {cx + 40},{cy + 30} L {W},{h} Z", "#9ab0c8", op=.35))
+    for i in range(30):
+        out.append(E(rnd.uniform(60, 740), rnd.uniform(h * .75, h), rnd.uniform(8, 26), 3, "#e8f0ff", op=.35))
+    out.append(vignette(W, h, .6))
+    return "".join(out)
