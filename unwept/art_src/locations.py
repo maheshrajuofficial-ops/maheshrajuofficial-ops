@@ -1170,3 +1170,67 @@ def loc_labyrinth(W, h, seed=1, hue="gold", wall=True, hy=.55):
         y0 = h * hy
         out.append(flame_wall(W * .38, W * .62, y0 + 50, y0 - 150, seed=seed))
     return "".join(out)
+
+
+def reading_halo(cx, cy, r=150, n=12, glow="#6ab8ff", spin=0.0, droop=False, cracked=0, s=1.0):
+    """Auditor Reading Chair halo: a ring of blue lenses on jointed brass arms around (cx, cy). droop=True: dead and hanging; cracked=N: first N lenses shattered."""
+    out = []
+    for i in range(n):
+        a = math.radians(i * 360 / n + spin)
+        lx, ly = cx + math.cos(a) * r * 1.15, cy + math.sin(a) * r * .8
+        if droop:
+            ly += 40 * s
+        ax, ay = cx + math.cos(a) * r * 2.2, cy + math.sin(a) * r * 1.5 - 60
+        mx, my = (ax + lx) / 2 + 14, (ay + ly) / 2 - 18
+        out.append(P(f"M {ax:.0f} {ay:.0f} L {mx:.0f} {my:.0f} L {lx:.0f} {ly:.0f}", stroke="#2a2018", sw=11 * s))
+        out.append(P(f"M {ax:.0f} {ay:.0f} L {mx:.0f} {my:.0f} L {lx:.0f} {ly:.0f}", stroke="#b8924a", sw=6 * s))
+        out.append(C(mx, my, 6 * s, "#e8c878", stroke="#2a2018", sw=2))
+        rr = 26 * s
+        if droop:
+            out.append(C(lx, ly, rr, "#2a2e36", stroke="#6a5a38", sw=5))
+            out.append(C(lx, ly, rr * .6, "#0c1018"))
+        elif i < cracked:
+            out.append(C(lx, ly, rr, "#1a2230", stroke="#b8924a", sw=5) + cracks(lx, ly, n=5, length=rr * .9, color="#dff2ff", seed=i + 3, sw=2))
+        else:
+            out.append(rglow(lx, ly, rr * 2.6, glow, .45) + C(lx, ly, rr, "#0c1a2e", stroke="#b8924a", sw=5))
+            out.append(C(lx, ly, rr * .68, glow, op=.8, flt="glow") + C(lx - rr * .2, ly - rr * .2, rr * .17, "#fff", op=.9))
+    return "".join(out)
+
+
+def loc_reading_room(W, h, seed=1, chair=True, halo=True, hy=.72, glow="#6ab8ff"):
+    """The Reading Room under Lanternhall: a smooth white circular chamber, cold light, curved wall panels, ringed floor, a tall chair at the centre inside a halo of blue lenses on brass arms (chair=False / halo=False to omit)."""
+    fy = h * hy
+    out = [vgrad(W, h, [(0, "#8a98b0"), (.55, "#cdd6e4"), (1, "#9aa6ba")])]
+    for i in range(-5, 6):
+        x = W / 2 + i * 150
+        out.append(P(f"M {x * 1.0:.0f} 0 Q {W / 2 + (x - W / 2) * 1.12:.0f} {fy * .5:.0f} {W / 2 + (x - W / 2) * 1.2:.0f} {fy:.0f}", stroke="#7a889c", sw=3, op=.55))
+    out.append(R(0, 0, W, h * .09, "#f4f8ff", op=.5) + rglow(W / 2, 0, W * .6, "#ffffff", .45))
+    out.append(R(0, fy, W, h - fy, "#6a7688") + R(0, fy, W, 6, "#ffffff", op=.35))
+    for k in range(1, 5):
+        out.append(E(W / 2, fy + (h - fy) * .55, 120 * k + 40, (h - fy) * .09 * k, "none", stroke="#aab6c8", sw=2, op=.5))
+    if chair:
+        cx = W / 2
+        out.append(E(cx, fy + 14, 120, 18, "#000", op=.4, flt="blur6"))
+        out.append(R(cx - 70, fy - 250, 140, 250, "#242028", rx=18, stroke="#0a080c", sw=4))
+        out.append(R(cx - 92, fy - 90, 40, 100, "#34303a", rx=8, stroke="#0a080c", sw=3) + R(cx + 52, fy - 90, 40, 100, "#34303a", rx=8, stroke="#0a080c", sw=3))
+        out.append(R(cx - 80, fy - 70, 160, 30, "#34303a", rx=8))
+    if halo:
+        out.append(reading_halo(W / 2, fy - 210, r=130, n=10, glow=glow, s=.9))
+    out.append(R(0, 0, W, h, "#10182a", op=.12))
+    return "".join(out)
+
+
+def loc_stairwell(W, h, seed=1):
+    """A narrow Lanternhall stone stairwell seen from the landing: heavy stone walls, a flight of steps climbing to a dim lantern, cold shadow."""
+    out = [vgrad(W, h, [(0, "#0e0c16"), (1, "#1c1624")])]
+    for i in range(9):
+        y = h * .86 - i * h * .075
+        x0 = 260 + i * 36
+        out.append(R(x0, y, W - x0 - 60 + i * 20, h * .07, "#2c2434" if i % 2 else "#34293c", stroke="#0a0810", sw=2))
+        out.append(R(x0, y, W - x0 - 60 + i * 20, 4, "#6a5a78", op=.4))
+    out.append(P(f"M 0 0 L 240 {h * .12:.0f} L 240 {h * .9:.0f} L 0 {h} Z", "#1a141f") + P(f"M {W} 0 L {W - 60} {h * .1:.0f} L {W - 60} {h * .5:.0f} L {W} {h * .55:.0f} Z", "#1a141f"))
+    for r in range(8):
+        out.append(R(0, 50 + r * h * .11, 240, 2, "#0a0810", op=.6))
+    out.append(rglow(W * .72, h * .2, 260, "#ffcf8a", .35) + C(W * .72, h * .2, 14, "#fff0c0", flt="glow"))
+    out.append(mist(0, h * .5, W, h * .5, n=4, color="#4a3a66", op=.16, seed=seed))
+    return "".join(out)
