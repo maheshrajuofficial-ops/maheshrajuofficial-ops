@@ -102,7 +102,7 @@ def p5():
     h = 560
     g = loc_kindle_gate(W, h, seed=5, horizon=.84) + R(0, 0, W, h, "#10081a", op=.35)
     g += hd("june", 600, 270, 1.5, dict(eyes="normal", mouth="tiny", blush=True, look=(-5, 1), brow="soft"), DA, flip=True)
-    s, _ = shot_hand(h, "fist", x=210, y=h * .74, s=2.6, ang=-20, glove=True, skin="#e9d9d0", lit=DA)
+    s, _ = shot_hand(h, "fist", x=215, y=h + 40, s=2.6, ang=165, glove=True, skin="#e9d9d0", lit=DA)
     g += s
     return panel(h, g + vignette(W, h, .5), zone="left", at=[(4, 4, 38), (4, 28, 30), (56, 66, 38), (4, 60, 36), None])
 

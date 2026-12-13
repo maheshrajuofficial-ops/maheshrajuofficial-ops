@@ -122,8 +122,8 @@ def p5():
     h = 660
     g = loc_shallows(W, h, seed=5, horizon=.5) + R(0, 0, W, h, "#0a0614", op=.4)
     g += hd("otto", 190, 200, 1.0, dict(eyes="normal", mouth="flat", brow="worried", look=(4, 2)), DU)
-    s, _ = shot_hand(h, "hold", x=560, y=250, s=2.7, ang=-8, glove=True, skin="#e9e3ec", lit=DU)
-    g += bread(560, 205, 1.6, rot=-10) + s + vignette(W, h, .5)
+    s, _ = shot_hand(h, "hold", x=565, y=575, s=2.7, ang=172, glove=True, skin="#e9e3ec", lit=DU)
+    g += bread(560, 420, 1.6, rot=-10) + s + vignette(W, h, .5)
     return panel(h, g, zone="bottom", at=[(4, 62, 44), (52, 62, 44)])
 
 
@@ -152,7 +152,7 @@ def p8():
     s, z = shot_close("iona", h, dict(eyes="half", brow="flat", mouth="flat", look=(-3, 2)), DU, side=1)
     g += s
     g += R(150, 160, 9, 520, "#2a1a10") + R(152, 160, 3, 520, "#6a4a30", op=.6)
-    hs, _ = shot_hand(h, "hold", x=155, y=520, s=2.6, ang=0, skin="#c8923a", lit=DU)
+    hs, _ = shot_hand(h, "hold", x=163, y=715, s=2.6, ang=180, skin="#c8923a", lit=DU)
     g += hs + vignette(W, h, .6)
     return panel(h, g, zone="left", at=[(3, 5, 40), (3, 35, 40), (3, 52, 40)])
 

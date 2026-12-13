@@ -413,7 +413,7 @@ def p29():
     g = loc_sewer_tunnel(W, h, seed=29, pipes=False) + dim(h, .4) + rglow(250, 480, 260, "#b78cff", .4)
     s, z = shot_close("wren", h, dict(hl=False, eyes="half", mouth="flat", look=(-4, 3)), VI, side=1)
     g += s
-    hs, _ = shot_hand(h, "hold", x=240, y=470, s=2.6, ang=0, glove=True, lit=VI)
+    hs, _ = shot_hand(h, "hold", x=248, y=640, s=2.6, ang=180, glove=True, lit=VI)
     g += hs + knot(250, 440, 44, "#b78cff", seed=29) + vignette(W, h, .6)
     return panel(h, g, zone="left", at=[(3, 3, 44), (3, 22, 44)])
 
@@ -445,7 +445,7 @@ def p31():
     g += R(30, h * .56, 250, 110, "#3a3048", rx=8, stroke="#0a0710", sw=3) + hd("otto", 100, h * .62, .6, dict(eyes="closed", mouth="open", brow="soft"), NI, rot=-90)
     s, _ = shot_bust("wren", h, dict(hl=False, mouth="flat", eyes="half", look=(-3, 4)), NI, side=1, s=1.5)
     g += s
-    hs, _ = shot_hand(h, "hold", x=420, y=h * .62, s=1.7, ang=0, glove=True, lit=NI)
+    hs, _ = shot_hand(h, "hold", x=428, y=445, s=1.7, ang=180, glove=True, lit=NI)
     g += hs + monocle(430, h * .5, 36)
     g += R(470, h * .56, 120, 50, "#e8dcb8", stroke="#6a5a38", sw=2) + T(478, h * .56 + 18, "READ YOUR OWN", 14, "#2a1a08") + T(478, h * .56 + 34, "GRADE! 2 COPPERS", 14, "#2a1a08")
     g += vignette(W, h, .55)

@@ -271,7 +271,7 @@ def p17():
         x = i * 28 + (i % 3) * 5
         g += P(f"M {x} {h} q 6 -60 -4 -{110 + (i * 37) % 70}", stroke="#5a7a50", sw=4, op=.9)
     g += rglow(650, 60, 300, "#ffffff", .5)
-    return panel(h, g, zone="right", at=[(58, 30)])
+    return panel(h, g, zone="right")
 
 
 # ---------------------------------------------------------------- P18
@@ -554,8 +554,8 @@ def p42():
     for i in range(5):
         sheet += R(236, 720 + i * 16, 328, 4, "#8a7a5a", op=.6)
     g += sheet
-    for x in (170, 630):
-        sh, _ = shot_hand(h, "hold", x=x, y=620, s=1.5, ang=0, skin="#d8c0a8", lit=lit("violet"), side=1 if x < 400 else -1)
+    for x, an in ((120, -90), (680, 90)):
+        sh, _ = shot_hand(h, "hold", x=x, y=640, s=1.5, ang=an, skin="#d8c0a8", lit=lit("violet"), side=1 if x < 400 else -1, sleeve="#4a3a2c")
         g += sh
     return panel(h, g + vignette(W, h, .45), zone="split", at=[(4, 3, 50), (2, 22, 30), (70, 22, 28)])
 

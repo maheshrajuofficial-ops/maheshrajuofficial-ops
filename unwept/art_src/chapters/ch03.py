@@ -502,9 +502,9 @@ def p28():
     g += P(f"M -20 80 L 820 40 L 820 140 L -20 200 Z", "#14101c", stroke="#2e2540", sw=3)
     g += P(f"M -20 {h} L -20 420 L 300 380 L 520 420 L 820 390 L 820 {h} Z", "#0a0710", stroke="#2e2540", sw=3)
     s, _ = shot_bust("wren_tunic", h, J(eyes="half", brow="flat", look=(0, 4), mouth="flat"), V, side=-1, s=1.4)
-    g += s + biscuit(600, 460, 1.4, 12) + hud_box(480, 380, 240, 170, "#ffcf6a", None) * 0
-    s2, _ = shot_hand(h, "relaxed", x=610, y=400, s=1.6, ang=14, skin="#cfc6d8", lit=V, side=-1)
-    g += s2 + biscuit(612, 520, 1.1, 14)
+    g += s + hud_box(480, 380, 240, 170, "#ffcf6a", None) * 0
+    s2, _ = shot_hand(h, "open", x=600, y=h + 30, s=1.8, ang=186, skin="#cfc6d8", lit=V, side=-1, sleeve="#5a5048")
+    g += s2 + biscuit(598, 470, 1.1, 14)
     return panel(h, g + vignette(W, h, .75), zone="top", at=[(48, 5, 46), (56, 28, 36)])
 
 

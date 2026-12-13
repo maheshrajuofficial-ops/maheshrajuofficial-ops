@@ -632,7 +632,7 @@ def p47():
     g += hd("x_child", 110, h - 120, .95, dict(eyes="normal", mouth="smile"), DU)
     sl = R(0, 0, 380, 340, "#122418") + R(130, -20, 110, 400, "#2c6a3c", stroke="#0a1a10", sw=4)
     sl += P("M 130 40 L 240 40 M 130 120 L 240 120 M 130 200 L 240 200", stroke="#1a4a28", sw=3)
-    sl += _kit.hand(190, 150, pose="fist", side=1, s=2.0, ang=0, col="#e8d4c4", L=_kit.norm_lit(DU))
+    sl += _kit.hand(190, 335, pose="fist", side=1, s=2.0, ang=180, col="#e8d4c4", L=_kit.norm_lit(DU), arm=300, sleeve="#3a2a22")
     g += ghost_inset(390, 150, 370, 340, G(sl, 0, 0), .6)
     g += vignette(W, h, .5)
     return panel(h, g, zone="top", at=[(48, 4, 46)])
