@@ -1438,3 +1438,74 @@ def loc_iron_door(W, h, seed=1):
     out.append(d)
     out.append(vignette(W, h, .65))
     return "".join(out)
+
+
+def loc_ashmere(W, h, seed=1, horizon=.56, smoke=True):
+    """Ashmere, a drowned city of the Seven Crowns: half-sunk towers along a black canal, a ruined granary tower smoking on the right."""
+    from random import Random
+    rnd = Random(seed)
+    hy = h * horizon
+    out = [vgrad(W, h, [(0, "#0b0618"), (.45, "#2a1546"), (.78, "#6a3a6a"), (1, "#1a0f2a")])]
+    out.append(rglow(W * .3, hy - 40, W * .4, "#d8b0e8", .22))
+    for layer, (col, n, hm) in enumerate((("#2a1a40", 9, .3), ("#180e2a", 7, .42))):
+        for i in range(n):
+            x = rnd.uniform(-30, W)
+            w = rnd.uniform(40, 90) * (1 + layer * .3)
+            top = hy - rnd.uniform(.1, hm) * h
+            out.append(P(f"M {x:.0f},{hy + 8} L {x + rnd.uniform(-5, 5):.0f},{top + 14:.0f} L {x + w * .4:.0f},{top:.0f} "
+                         f"L {x + w * .7:.0f},{top + rnd.uniform(6, 26):.0f} L {x + w:.0f},{top + 20:.0f} L {x + w:.0f},{hy + 8} Z", col))
+            if layer == 1:
+                for wy in range(int(top + 34), int(hy - 10), 38):
+                    out.append(R(x + w * .3, wy, w * .14, 16, "#05030a", rx=5))
+    gx, gw = W * .66, 110
+    gt = hy - h * .52
+    out.append(P(f"M {gx},{hy + 8} L {gx + 4},{gt + 40} L {gx + 18},{gt + 20} L {gx + 40},{gt + 34} L {gx + 62},{gt} L {gx + 84},{gt + 28} L {gx + gw},{gt + 50} L {gx + gw - 4},{hy + 8} Z",
+                 "#0f0a1a", stroke="#3a2650", sw=2))
+    out.append(R(gx + 36, gt + 90, 26, 34, "#e8a050", rx=4, op=.7, flt="glow") + R(gx + 30, hy - 60, 40, 60, "#05030a", rx=18))
+    if smoke:
+        out.append(mist(gx - 30, gt - 150, 200, 190, n=6, color="#3a3040", op=.55, seed=seed + 4, rmin=30, rmax=70))
+    out.append(vgrad(W, h - hy, [(0, "#1a1028"), (1, "#05030a")], 0, hy))
+    out.append(P(f"M {W * .47},{hy + 8} L {W * .53},{hy + 8} L {W * .92},{h} L {W * .08},{h} Z", "#04030a"))
+    out.append(P(f"M {W * .47},{hy + 8} L {W * .08},{h}", stroke="#4a3a6a", sw=2, op=.6) + P(f"M {W * .53},{hy + 8} L {W * .92},{h}", stroke="#4a3a6a", sw=2, op=.6))
+    for _ in range(18):
+        t = rnd.uniform(.05, 1)
+        y = hy + 12 + t * (h - hy - 12)
+        xm = W * .5 + rnd.uniform(-.4, .4) * t * W * .4
+        out.append(R(xm - 30 * t, y, 60 * t + 10, 1.8, "#8a7ac8", op=round(rnd.uniform(.12, .4), 2)))
+    out.append(mist(-80, hy - 20, W + 160, 120, n=7, color="#8a6ab0", op=.3, seed=seed + 1, rmin=120, rmax=240))
+    return "".join(out)
+
+
+def loc_granary(W, h, seed=1, fires=3):
+    """Inside the Ashmere granary tower: a cavernous smoky hall of beams, hanging fungus strips, rag shelters, cookfires and huddled silhouettes."""
+    from random import Random
+    rnd = Random(seed)
+    fl = h * .78
+    out = [vgrad(W, h, [(0, "#0a0608"), (.5, "#201210"), (1, "#0a0605")])]
+    for i in range(7):
+        x = i * W / 6
+        out.append(P(f"M {x - 18:.0f},0 L {x + 18:.0f},0 L {x + 14:.0f},{fl:.0f} L {x - 14:.0f},{fl:.0f} Z", "#150c0a", op=.8))
+    for y in (h * .12, h * .24):
+        out.append(R(0, y, W, 16, "#120a08") + R(0, y + 2, W, 2, "#3a2418", op=.6))
+    for k in range(22):
+        x = rnd.uniform(10, W - 10)
+        y0 = h * (.12 if rnd.random() < .5 else .24) + 16
+        ln = rnd.uniform(30, 110)
+        out.append(P(f"M {x:.0f},{y0:.0f} q {rnd.uniform(-8, 8):.0f},{ln / 2:.0f} {rnd.uniform(-6, 6):.0f},{ln:.0f}", stroke="#6a6a58", sw=rnd.uniform(3, 6), op=.75))
+    out.append(R(0, fl, W, h - fl, "#0c0807") + R(0, fl, W, 3, "#3a2418", op=.6))
+    for i in range(5):
+        x = 30 + i * 160 + rnd.uniform(-20, 20)
+        w = rnd.uniform(110, 150)
+        top = fl - rnd.uniform(70, 120)
+        out.append(P(f"M {x:.0f},{fl:.0f} L {x + w * .35:.0f},{top:.0f} L {x + w:.0f},{fl:.0f} Z", "#2a2220", stroke="#0a0605", sw=2, op=.9))
+        out.append(P(f"M {x + w * .35:.0f},{top:.0f} L {x + w * .5:.0f},{fl:.0f}", stroke="#4a3a30", sw=1.5, op=.6))
+    for i in range(fires):
+        fx = W * (i + .6) / (fires + .2)
+        out.append(rglow(fx, fl + 10, 220, "#ff8a2a", .5) + P(f"M {fx - 14:.0f},{fl + 18:.0f} q 4,-30 14,-34 q 10,4 14,34 Z", "#ffb040", flt="glow") + E(fx, fl + 18, 26, 6, "#1a0c06"))
+        out.append(mist(fx - 60, fl - 260, 120, 240, n=4, color="#3a3030", op=.4, seed=seed + i, rmin=30, rmax=60))
+    rid = uid("hs")
+    out.append(f'<defs><g id="{rid}">{human_silhouette(220, "#0a0606")}</g></defs>')
+    for _ in range(9):
+        sc = .8 + rnd.random() * .3
+        out.append(f'<use href="#{rid}" transform="translate({rnd.uniform(60, W - 60):.0f},{fl + 40 + rnd.uniform(0, 30):.0f}) scale({sc:.2f},{sc:.2f})"/>')
+    return "".join(out)
