@@ -1509,3 +1509,38 @@ def loc_granary(W, h, seed=1, fires=3):
         sc = .8 + rnd.random() * .3
         out.append(f'<use href="#{rid}" transform="translate({rnd.uniform(60, W - 60):.0f},{fl + 40 + rnd.uniform(0, 30):.0f}) scale({sc:.2f},{sc:.2f})"/>')
     return "".join(out)
+
+
+def windmill(x, y, s=1, col="#0c0814", rot=12, op=1.0):
+    """A far windmill silhouette: tapered tower with four blades; base at (x, y)."""
+    g = P(f"M {-14},0 L {-8},{-90} L {8},{-90} L {14},0 Z", col, op=op) + P(f"M {-10},{-90} L 0,{-102} L 10,{-90} Z", col, op=op)
+    bl = "".join(G(P("M 0,0 L 0,-70 M 0,-70 L 9,-70 L 9,-30 L 0,-30", col, stroke=col, sw=3, op=op), 0, -92, 1, rot=rot + a) for a in (0, 90, 180, 270))
+    return G(g + bl, x, y, s)
+
+
+def loc_stillwater(W, h, seed=1, horizon=.52, time="dusk", mills=True):
+    """Stillwater's black mirror lake: far shore with turning windmills, sky by time (dawn|dusk|night), mirror water with reflections, mud shore strip at the bottom."""
+    from random import Random
+    rnd = Random(seed)
+    hy = h * horizon
+    sky = {"dawn": [(0, "#2a1e3a"), (.6, "#8a5a62"), (1, "#e8b088")], "dusk": [(0, "#0c0a16"), (.6, "#2a1c3a"), (1, "#7a4a5a")],
+           "night": [(0, "#04060e"), (.6, "#0a1024"), (1, "#1c2448")]}[time]
+    out = [vgrad(W, h, sky)]
+    glowc = {"dawn": "#ffd0a0", "dusk": "#c87a6a", "night": "#5a6aff"}[time]
+    out.append(rglow(W * .5, hy, W * .6, glowc, .3 if time != "night" else .14))
+    if time == "night":
+        out.append(particles(0, 0, W, hy * .8, n=40, color="#ffffff", rmax=1.1, seed=seed))
+    out.append(P(f"M 0,{hy} L 0,{hy - 22} Q {W * .2},{hy - 40} {W * .4},{hy - 18} Q {W * .7},{hy - 44} {W},{hy - 20} L {W},{hy} Z", "#100a1a", op=.9))
+    if mills:
+        for mx, ms in ((W * .16, .55), (W * .33, .4), (W * .72, .5), (W * .88, .38)):
+            out.append(windmill(mx, hy - 14, ms, rot=rnd.uniform(0, 80), col="#0e0818"))
+    out.append(R(0, hy, W, h - hy, "#06050e"))
+    for i in range(9):
+        y = hy + 6 + (h - hy) * (i / 9) ** 1.4 * .8
+        out.append(R(rnd.uniform(0, W * .6), y, rnd.uniform(120, 360), 2, glowc if i % 2 else "#8a7ad8", op=.22))
+    out.append(P(f"M 0,{h * .9} Q {W * .3},{h * .86} {W * .6},{h * .91} T {W},{h * .88} L {W},{h} L 0,{h} Z", "#120c14"))
+    out.append(R(0, h * .955, W, h * .045, "#0a070c"))
+    for i in range(7):
+        rx = rnd.uniform(0, W)
+        out.append(P(f"M {rx:.0f},{h * .93:.0f} l {rnd.uniform(-6, 6):.0f},-30 M {rx + 6:.0f},{h * .93:.0f} l {rnd.uniform(-8, 8):.0f},-24", stroke="#1c1420", sw=2))
+    return "".join(out)
