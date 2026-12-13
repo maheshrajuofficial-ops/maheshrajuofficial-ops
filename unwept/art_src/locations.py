@@ -924,3 +924,46 @@ def loc_war_room(W, h, seed=1):
         out.append(rglow(lx, h * .3, 260, "#ffb060", .3))
     out.append(R(0, 0, W, h, "#000", op=.12))
     return "".join(out)
+
+
+def loc_training_yard(W, h, seed=1, horizon=.5, mist_on=True):
+    """Lanternhall TRAINING YARD at dawn: a sand sparring ring ringed by stone, weapon racks of practice blades along the back wall, a wooden rail across the front-left, grey-rose dawn sky and thin ground mist."""
+    from random import Random
+    rnd = Random(seed)
+    y0 = h * horizon
+    out = [vgrad(W, h, [(0, "#2a2a44"), (.3, "#6a5a70"), (.5, "#c89890"), (1, "#1a1620")])]
+    out.append(rglow(W * .72, y0 * .8, 300, "#ffd0a0", .28))
+    # back wall with arches and a far tower
+    out.append(R(0, y0 - 150, W, 150, "#2a2434", stroke="#14101c", sw=3))
+    for x in range(30, W, 110):
+        out.append(P(f"M {x} {y0} L {x} {y0 - 70} Q {x + 35} {y0 - 120} {x + 70} {y0 - 70} L {x + 70} {y0} Z", "#14101c", stroke="#3a3248", sw=2))
+        out.append(R(x + 4, y0 - 150, 8, 150, "#fff", op=.05))
+    out.append(R(W - 190, y0 - 330, 70, 200, "#1e1828", stroke="#14101c", sw=3))
+    out.append(P(f"M {W - 198} {y0 - 330} Q {W - 155} {y0 - 400} {W - 112} {y0 - 330} Z", "#8a5e28", stroke="#3a2610", sw=2))
+    # practice weapon racks
+    for rx in (90, 330, 560):
+        out.append(R(rx, y0 - 76, 110, 8, "#4a3220") + R(rx + 4, y0 - 76, 6, 80, "#3a2616") + R(rx + 100, y0 - 76, 6, 80, "#3a2616"))
+        for k in range(7):
+            sx = rx + 12 + k * 14
+            out.append(P(f"M {sx} {y0 - 70} L {sx + rnd.uniform(-3, 3):.1f} {y0 - 128 - rnd.uniform(0, 14):.0f}", stroke="#8a7a6a", sw=4))
+            out.append(R(sx - 4, y0 - 90, 8, 4, "#3a2616"))
+    # ground and sand ring
+    out.append(R(0, y0, W, h - y0, "#3a3438"))
+    for i in range(10):
+        y = y0 + (i / 10) ** 1.6 * (h - y0)
+        out.append(R(0, y, W, 2, "#14101c", op=.55))
+    cy = y0 + (h - y0) * .5
+    out.append(E(W / 2, cy, 380, (h - y0) * .46, "#4a3a2e", stroke="#14101c", sw=4))
+    out.append(E(W / 2, cy, 358, (h - y0) * .42, "#c4a678"))
+    out.append(E(W / 2, cy, 358, (h - y0) * .42, "#7a5a3a", op=.25, flt="blur14"))
+    for i in range(26):
+        out.append(P(f"M {rnd.uniform(120, 680):.0f} {rnd.uniform(cy - (h - y0) * .3, cy + (h - y0) * .35):.0f} q {rnd.uniform(-40, 40):.0f} {rnd.uniform(-5, 5):.0f} {rnd.uniform(20, 70):.0f} {rnd.uniform(-4, 4):.0f}", stroke="#8a6a44", sw=1.5, op=.5))
+    out.append(E(W / 2, cy, 120, (h - y0) * .12, "none", stroke="#8a6a44", sw=2, op=.5))
+    # front rail
+    ry = h * .86
+    out.append(R(-10, ry, W * .55, 9, "#2a1c12", stroke="#0a0604", sw=2))
+    for x in range(10, int(W * .55), 70):
+        out.append(R(x, ry, 9, h - ry + 4, "#2a1c12", stroke="#0a0604", sw=2))
+    if mist_on:
+        out.append(mist(-100, y0 + 10, W + 200, 130, n=8, color="#d8c8d8", op=.28, seed=seed))
+    return "".join(out)
