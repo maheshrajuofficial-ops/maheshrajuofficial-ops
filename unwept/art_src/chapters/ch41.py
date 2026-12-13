@@ -320,4 +320,4 @@ def p12():
     g += R(0, 600, W, 120, "#3a2a22") + R(0, 600, W, 8, "#6a5040")
     g += R(420, 580, 300, 20, "#22222c", rx=4) + R(560, 570, 120, 18, "#3a5a9a", rx=4, stroke="#8ab8ff", sw=2) + T(620, 586, "START", 14, "#fff", font="VT323", anchor="middle")
     g += rglow(620, 575, 80, "#8ab8ff", .5)
-    return panel(h, g + vignette(W, h, .45), zone="bottom", at=[(6, 76, 46)])
+    return panel(h, g + vignette(W, h, .45), zone="bottom", at=[(56, 66), (6, 82, 46)])
