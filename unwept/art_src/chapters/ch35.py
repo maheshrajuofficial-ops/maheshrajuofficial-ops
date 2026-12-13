@@ -624,7 +624,7 @@ def p49():
     h = 640
     g = gate(h, 3549, .1, .85, .8, .3)
     g += hd(JK, 260, h * .62, 1.3, JE(dict(eyes="half", mouth="flat", brow="worried", welling=True)), WL)
-    g += shot_hand(h, "open", x=620, y=h * .3, s=2.6, ang=-10, lit=WL)[0]
+    g += shot_hand(h, "open", x=620, y=h * .78, s=2.6, ang=175, lit=WL, sleeve="#e8e4ec")[0]
     g += vignette(W, h, .5)
     return pt(h, g, zone="top", at=[(48, 3, 46)])
 

@@ -27,14 +27,14 @@ def lt(mood):
     return light_for(mood) or VI
 
 
-def ghand(x, y, s=1.4, side=1, ang=180, pose="open", lit=None, glove=False, skin="#e9e3ec"):
+def ghand(x, y, s=1.4, side=1, ang=180, pose="open", lit=None, glove=False, skin="#e9e3ec", arm=0, sleeve=None):
     from cast import kit
 
     def mk():
         L = kit.norm_lit(lit)
         sk = kit.skin_tones(skin, L)
-        return kit.hand(0, 0, pose=pose, side=side, s=s, ang=ang, col=skin, sk=sk, L=L, glove=glove)
-    return f'<g transform="translate({x},{y})">' + reuse("gh33", (pose, side, s, ang, skin, str(lit), glove), mk) + '</g>'
+        return kit.hand(0, 0, pose=pose, side=side, s=s, ang=ang, col=skin, sk=sk, L=L, glove=glove, arm=arm, sleeve=sleeve)
+    return f'<g transform="translate({x},{y})">' + reuse("gh33", (pose, side, s, ang, skin, str(lit), glove, arm, sleeve), mk) + '</g>'
 
 
 def chip(x, y, s=1.0, rot=0, cord=True):
@@ -369,7 +369,7 @@ def p19():
     mp += R(-150, 10, 300, 100, "#b8a67a", stroke="#3a2a1a", sw=3) + T(0, 66, "SIPHON CHAMBER", 22, "#8a1a20", font="VT323", anchor="middle")
     mp += P("M 0,-30 L 0,10", stroke="#8a1a20", sw=3) + P("M -170,150 L -170,60 L -150,60", stroke="#3a2a1a", sw=2.5, op=.7)
     g += G(mp, 560, h * .52, 1, rot=-3)
-    g += rhand(500, h * .66, 1.6, 1, 150, "open", GOLD)
+    g += rhand(610, h * .75, 1.6, 1, 170, "open", GOLD, arm=700, sleeve="#e8e4ec")
     g += rglow(120, h * .6, 260, "#ffcf7a", .2)
     g += vignette(W, h, .55)
     return pt(h, clipg(h, g), zone="left", at=[(2, 4, 36)])

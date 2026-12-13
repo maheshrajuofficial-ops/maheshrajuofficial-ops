@@ -193,7 +193,7 @@ def p6():
 
 # ---------------------------------------------------------------- P7
 def p7():
-    h = 560
+    h = 700
     g = hall(h, 327, "dusk", 8, .72, tint=.15)
     g += tom(700, h * .72, .36)
     ty = h * .8
@@ -201,7 +201,7 @@ def p7():
     cast = [("vesk", 120, E_N), ("otto", 255, E_SM), ("dorian", 400, E_N), ("iona", 540, E_S), ("june", 650, E_SM)]
     out = ""
     for k, x, e in cast:
-        out += hd(k, x, h * .66, .55, e, VI)
+        out += hd(k, x, h * .74, .55, e, VI)
     g += out + table(h, .83) + vignette(W, h, .55)
     return pt(h, g, zone="top")
 
@@ -275,13 +275,13 @@ def p14():
     return pt(h, g, zone="top", at=[(52, 4, 44), (52, 20, 44)])
 
 
-def rhand(x, y, s=1.4, side=1, ang=180, pose="open", lit=None, skin="#e9e3ec"):
+def rhand(x, y, s=1.4, side=1, ang=180, pose="open", lit=None, skin="#e9e3ec", arm=0, sleeve=None):
     from cast import kit
     def mk():
         L = kit.norm_lit(lit)
         sk = kit.skin_tones(skin, L)
-        return kit.hand(0, 0, pose=pose, side=side, s=s, ang=ang, col=skin, sk=sk, L=L)
-    return f'<g transform="translate({x},{y})">' + reuse("rh32", (pose, side, s, ang, skin, str(lit)), mk) + '</g>'
+        return kit.hand(0, 0, pose=pose, side=side, s=s, ang=ang, col=skin, sk=sk, L=L, arm=arm, sleeve=sleeve)
+    return f'<g transform="translate({x},{y})">' + reuse("rh32", (pose, side, s, ang, skin, str(lit), arm, sleeve), mk) + '</g>'
 
 
 def clipg(h, c):
@@ -392,7 +392,7 @@ def p23():
     g = hall(h, 343, "dusk", 0, tint=.25, bn=True)
     g += crowd(14, 20, W - 20, h * .96, 1.3, 23, "#0a060c", rows=2)
     for i, (x, y, s, sd) in enumerate(((90, 560, 1.5, 1), (200, 500, 1.7, -1), (300, 590, 1.4, 1), (410, 520, 1.6, -1), (500, 600, 1.4, 1), (600, 480, 1.7, -1), (710, 560, 1.5, 1))):
-        g += rhand(x, y, s, sd, 180, "open", VI)
+        g += rhand(x, y, s, sd, 180, "open", VI, arm=700, sleeve="#3a2a30")
     g += tom(120, h * .98, .55) + R(0, 0, 0, 0, "#000")
     g += vignette(W, h, .55)
     return pt(h, clipg(h, g), zone="top")
@@ -403,8 +403,8 @@ def p24():
     h = 640
     g = hall(h, 344, "dusk", 8, .86, tint=.35)
     g += hd("kit", 280, h * .56, 1.15, dict(eyes="dead", mouth="flat", brow="flat"), VI)
+    g += rhand(520, h * .5, 1.3, -1, 176, "open", VI, arm=700, sleeve="#5a4a50")
     g += hd("moth", 560, h * .78, .72, dict(eyes="normal", mouth="smile", brow="soft"), VI)
-    g += rhand(440, h * .52, 1.3, -1, 170, "open", VI)
     g += vignette(W, h, .55)
     return pt(h, clipg(h, g), zone="top", at=[(52, 4, 44)])
 
@@ -574,7 +574,7 @@ def p35():
     g = hall(h, 355, "dusk", 0, tint=.45) + table(h, .72)
     g += hd(JK, 220, h * .38, 1.9, JE(dict(eyes="normal", brow="flat")), VI)
     g += table(h, .72)
-    g += rhand(560, h * .6, 1.8, 1, 0, "fist", VI)
+    g += rhand(560, h * .6, 1.8, 1, 90, "fist", VI, arm=500, sleeve="#5a5048")
     g += P(f"M 520,{h * .74} l 30,12 l -16,16 l 46,18 M 600,{h * .75} l -20,20 l 36,14", stroke="#0a0604", sw=3)
     g += vignette(W, h, .6)
     return pt(h, clipg(h, g), zone="top")
@@ -690,7 +690,7 @@ def p44():
     g = hall(h, 364, "dusk", 0, tint=.4) + table(h, .3, "#241812")
     g += R(0, h * .3, W, h * .7, "#241812") + rglow(400, h * .62, 420, "#ffb35a", .2)
     g += citymap(100, 300, 600, 420, 2)
-    g += rhand(250, 330, 1.7, 1, 150, "fist", VI)
+    g += rhand(250, 400, 1.7, 1, 170, "fist", VI, arm=700, sleeve="#5a5048")
     g += P("M 150,590 q 20,-80 90,-170", stroke="#e9e3ec", sw=0, op=0)
     g += vignette(W, h, .6)
     return pt(h, clipg(h, g), zone="top", at=[(5, 3, 62), (50, 19, 45), (5, 29, 55)])
@@ -743,8 +743,8 @@ def p49():
     g = hall(h, 369, "dusk", 0, tint=.45) + R(0, h * .88, W, h * .12, "#0c0806")
     g += shadow(300, h * .9, 80, .5) + shadow(480, h * .9, 60, .5)
     g += hd("kit", 280, h * .66, 1.2, dict(eyes="dead", mouth="flat", brow="flat"), VI)
+    g += rhand(520, h * .72, 1.2, -1, 176, "open", VI, arm=700, sleeve="#5a4a50")
     g += hd("moth", 560, h * .84, .8, dict(eyes="normal", mouth="smile", brow="soft"), VI)
-    g += rhand(430, h * .8, 1.2, -1, 170, "open", VI)
     g += vignette(W, h, .6)
     return pt(h, g, zone="top")
 

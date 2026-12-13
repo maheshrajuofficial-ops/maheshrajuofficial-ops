@@ -37,6 +37,7 @@ def warden_svg():
     g += R(-22, -330, 44, 80, "#fff6d8", stroke=GLD, sw=4, rx=10, flt="glow")
     g += R(-12, -318, 24, 56, "#fff", op=.9, rx=8)
     g += P("M -26,-330 L 0,-352 L 26,-330 Z", GLD, stroke="#6a4a18", sw=2) + C(0, -358, 5, GLD)
+    g += FA(-24, -354, 48, 104)
     return g
 
 
@@ -713,9 +714,9 @@ def p48():
     h = 680
     g = loc_wick_gears(W, h, 3648) + dim(h, .5)
     g += R(0, h * .86, W, 30, "#e8dcc0", stroke="#6a5a58", sw=3, op=.8)
-    s, z = shot_hand(h, "hold", x=190, y=60, s=2.6, ang=0, skin="#f1e4e0", lit=DAWN)
-    g += s + bone_chip(190, 330, 1.2, cord=False)
-    g += rglow(190, 360, 120, "#ffc8a0", .4)
+    s, z = shot_hand(h, "hold", x=190, y=h * .9, s=2.6, ang=180, skin="#f1e4e0", lit=DAWN, sleeve="#1e2433")
+    g += s + bone_chip(190, 400, 1.2, cord=False)
+    g += rglow(190, 420, 120, "#ffc8a0", .4)
     g += hd("cassius", 560, 500, 1.3, dict(eyes="dead", mouth="flat", brow="flat"), GOLD, rot=6)
     g += vignette(W, h, .5)
     return pt(h, g, zone="right", at=[(50, 4, 45)])

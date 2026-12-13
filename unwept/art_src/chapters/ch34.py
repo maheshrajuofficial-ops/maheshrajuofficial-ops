@@ -577,10 +577,10 @@ def p34():
     h = 640
     g = loc_bakery(W, h, 3434, False)
     g += dim(h, .2, "#1a0a2a")
+    g += rglow(600, h * .7, 200, "#ffcf8a", .4)
+    g += rhand(500, h * .72, 1.5, 1, -90, "open", lt("dusk"), arm=300, sleeve="#6a7494")
     g += hd("maren", 250, h * .62, 1.45, dict(eyes="normal", mouth="smile", brow="soft"), lt("dusk"))
-    g += rglow(600, h * .6, 200, "#ffcf8a", .4)
-    g += rhand(560, h * .52, 1.5, -1, 90, "open", lt("dusk"))
-    g += roll(600, h * .5, 1.5, True)
+    g += roll(600, h * .7, 1.5, True)
     g += vignette(W, h, .5)
     return pt(h, g, zone="top", at=[(30, 3, 66)])
 

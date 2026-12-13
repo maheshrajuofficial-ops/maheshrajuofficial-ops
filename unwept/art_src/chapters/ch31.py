@@ -87,7 +87,7 @@ def seated(key, x, ly_px, s, rim="#9a7bff"):
 
 
 def jmask(x, y, s=1.3, crack=False, op=None):
-    return G(hush_mask(0, 0, 1, True, crack), x, y, s, op=op)
+    return G(hush_mask(0, 0, 1, True, crack) + FA(-34, -48, 68, 114), x, y, s, op=op)
 
 
 # ---------------------------------------------------------------- P1
@@ -531,7 +531,7 @@ def masked(x, y, s, partial=None, expr=None, rot=0, crack=False):
         e.update(expr)
     g = hd(JK, x, y, s, e, VI, rot=rot)
     if partial is None:
-        return g + G(hush_mask(0, 0, 1, True, crack), x, y - 6 * s, s * 1.2, rot=rot)
+        return g + G(hush_mask(0, 0, 1, True, crack) + FA(-34, -48, 68, 114), x, y - 6 * s, s * 1.2, rot=rot)
     cid = uid("mk")
     r = 70 * s * (1 - partial) * 1.3
     d = f"M {x - 400},{y - 400} h 800 v 800 h -800 Z M {x - r},{y} a {r},{r} 0 1 0 {2 * r},0 a {r},{r} 0 1 0 {-2 * r},0 Z"

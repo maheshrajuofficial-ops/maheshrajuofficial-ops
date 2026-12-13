@@ -597,7 +597,7 @@ def p44():
     for k, x, y, sc in (("maren", 110, 640, .5), ("otto", 400, 700, .5), ("imogen", 690, 640, .5), ("x_child", 250, 780, .4), ("x_citizen_m", 560, 790, .4)):
         ghosts += hd(k, x, y, sc, None, VIOL, rot=0)
     g += s + G(ghosts, 0, 0, 1, op=.4) + threads(400, 200, 30, 44, r0=420, col="#c8a8ff", op=.5)
-    return pt(h, g + vignette(W, h, .5), zone="bottom", at=[(4, 38, 92)])
+    return pt(h, g + vignette(W, h, .5), zone="top")
 
 
 # ---------------------------------------------------------------- P45

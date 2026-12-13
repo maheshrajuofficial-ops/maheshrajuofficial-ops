@@ -271,7 +271,7 @@ def p21():
 def p22():
     h = 480
     g = hb(h, 3922, .6, .5)
-    s, z = shot_hand(h, "open", x=300, y=250, s=3.0, lit=WL, skin="#ead8c8")
+    s, z = shot_hand(h, "open", x=300, y=h * .95, s=3.0, ang=180, lit=WL, skin="#ead8c8", sleeve="#4a5a3a")
     g += s + hd(JK, 640, 260, .9, dict(eyes="closed", mouth="frown", brow="worried", tears=True), WL)
     return pt(h, g + vignette(W, h, .55), zone="top")
 
