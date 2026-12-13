@@ -736,3 +736,101 @@ def loc_tinder_alley(W, h, seed=1):
         t = (i / 10) ** 1.5
         out.append(R(W * (.3 - .3 * t), h * .62 + (h * .38) * t, W * (.4 + .6 * t), 2, "#05050a", op=.7))
     return "".join(out)
+
+
+def loc_rooftops(W, h, seed=1, towers=3, glow="#6a5aff", rings=False):
+    """Night city of Lanternhall and the wards: layered slate rooftops with lit windows, a few brass-belled bell towers (rings=True draws sound rings), the Wick glowing in the haze."""
+    from random import Random
+    rnd = Random(seed)
+    out = [vgrad(W, h, [(0, "#05060f"), (.45, "#171a3a"), (1, "#3a2a50")])]
+    out.append(particles(0, 0, W, h * .4, n=50, color="#ffffff", rmax=1.3, seed=seed))
+    out.append(rglow(W * .5, h * .62, W * .6, glow, .22))
+    for layer, (col, base, hh) in enumerate((("#161830", .66, .16), ("#0e1024", .78, .2), ("#080912", .92, .24))):
+        x = -30
+        while x < W + 30:
+            bw = rnd.uniform(60, 130)
+            top = h * base - rnd.uniform(.3, 1) * h * hh
+            out.append(P(f"M {x:.0f} {h:.0f} L {x:.0f} {top:.0f} L {x + bw / 2:.0f} {top - bw * .28:.0f} L {x + bw:.0f} {top:.0f} L {x + bw:.0f} {h:.0f} Z", col))
+            for _ in range(int(bw // 34)):
+                if rnd.random() < .35:
+                    wx, wy = x + rnd.uniform(8, bw - 18), top + rnd.uniform(14, 70)
+                    out.append(R(wx, wy, 8, 12, "#ffcf8a", op=.65 - layer * .12))
+            x += bw - 6
+    for i in range(towers):
+        tx = W * (.16 + .68 * (i + rnd.uniform(0, .3)) / max(1, towers))
+        ty = h * (.3 + .12 * rnd.random())
+        tw = 34 + rnd.random() * 14
+        out.append(R(tx - tw / 2, ty, tw, h, "#0b0c1a", stroke="#262a4a", sw=2))
+        out.append(P(f"M {tx - tw / 2 - 8:.0f} {ty:.0f} L {tx:.0f} {ty - tw * 1.5:.0f} L {tx + tw / 2 + 8:.0f} {ty:.0f} Z", "#0b0c1a", stroke="#262a4a", sw=2))
+        out.append(P(f"M {tx - 10:.0f} {ty + 34:.0f} L {tx - 10:.0f} {ty + 14:.0f} Q {tx:.0f} {ty + 4:.0f} {tx + 10:.0f} {ty + 14:.0f} L {tx + 10:.0f} {ty + 34:.0f} Z", "#ffcf8a", op=.8))
+        out.append(P(f"M {tx - 7:.0f} {ty + 32:.0f} Q {tx:.0f} {ty + 10:.0f} {tx + 7:.0f} {ty + 32:.0f} Z", "#c8963c"))
+        out.append(rglow(tx, ty + 24, 70, "#ffcf8a", .35))
+        if rings:
+            for k, r in enumerate((60, 110, 170)):
+                out.append(E(tx, ty + 24, r, r * .8, "none", stroke="#ffe0a0", sw=3 - k * .7, op=.45 - k * .12))
+    out.append(mist(-60, h * .74, W + 120, h * .2, n=5, color="#6a5aa8", op=.16, seed=seed, rmin=80, rmax=190))
+    return "".join(out)
+
+
+def loc_cinder_lane(W, h, seed=1, flood=0.0, dorm=True):
+    """CINDER LANE in Tinder East at night: a soot-stained brick apprentices' dormitory (left, lit windows, door), a cobbled lane running away to a vanishing point, blue-violet glow of the burning ward behind; flood=0..1 spreads black water over the lane."""
+    from random import Random
+    rnd = Random(seed)
+    out = [vgrad(W, h, [(0, "#0a0a1c"), (.5, "#2a1a46"), (1, "#0a0810")])]
+    out.append(rglow(W * .6, h * .45, W * .55, "#6a5aff", .3))
+    hy = h * .5
+    out.append(P(f"M 0 {h * .08:.0f} L {W * .34:.0f} {h * .26:.0f} L {W * .34:.0f} {hy + 20:.0f} L 0 {h * .88:.0f} Z", "#2a1e22" if dorm else "#1c1a26"))
+    for r in range(9):
+        t = r / 9
+        out.append(P(f"M 0 {h * (.1 + .78 * t):.0f} L {W * .34:.0f} {h * (.26 + .24 * t) + 10:.0f}", stroke="#120a0c", sw=1.5, op=.7))
+    for i in range(4):
+        for j in range(2):
+            t0 = .08 + i * .22
+            x0, x1 = W * (.04 + t0 * .26), W * (.04 + (t0 + .14) * .26)
+            yt = h * (.2 + t0 * .12) + j * h * .2 * (1 - t0 * .5)
+            out.append(P(f"M {x0:.0f} {yt:.0f} L {x1:.0f} {yt + 4:.0f} L {x1:.0f} {yt + 50 * (1 - t0 * .4):.0f} L {x0:.0f} {yt + 56 * (1 - t0 * .4):.0f} Z", "#ffcf8a" if rnd.random() < .6 else "#0a0810", op=.7))
+    out.append(P(f"M {W} {h * .12:.0f} L {W * .66:.0f} {h * .3:.0f} L {W * .66:.0f} {hy + 20:.0f} L {W} {h * .84:.0f} Z", "#16141e"))
+    out.append(R(W * .34, h * .26, W * .32, hy - h * .26 + 20, "#120e1c"))
+    out.append(P(f"M 0 {h * .88:.0f} L {W * .34:.0f} {hy + 20:.0f} L {W * .66:.0f} {hy + 20:.0f} L {W} {h * .84:.0f} L {W} {h} L 0 {h} Z", "#1a1620"))
+    for i in range(12):
+        t = (i / 12) ** 1.6
+        out.append(R(W * (.34 - .34 * t), hy + 20 + (h - hy - 20) * t, W * (.32 + .68 * t), 2, "#07060c", op=.6))
+    if flood > 0:
+        fy = h * (1 - .5 * flood)
+        out.append(P(f"M 0 {h} L 0 {fy + 30:.0f} Q {W * .3:.0f} {fy:.0f} {W * .6:.0f} {fy + 14:.0f} T {W} {fy + 6:.0f} L {W} {h} Z", "#05040c", op=.94))
+        out.append(P(f"M 0 {fy + 40:.0f} Q {W * .3:.0f} {fy + 14:.0f} {W * .6:.0f} {fy + 26:.0f} T {W} {fy + 16:.0f}", stroke="#8aa0d8", sw=2, op=.4))
+    out.append(mist(0, hy - 40, W, 160, n=4, color="#6a5aa8", op=.14, seed=seed, rmin=70, rmax=150))
+    return "".join(out)
+
+
+def loc_outer_ward(W, h, seed=1, horizon=.6, fire=True):
+    """The OUTER WARD during a breach: tenement roofs on both sides burning blue-violet flame, a wide street flooded with black water, embers in the smoke."""
+    from random import Random
+    rnd = Random(seed)
+    hy = h * horizon
+    out = [vgrad(W, h, [(0, "#06061a"), (.5, "#2a1a5a"), (1, "#0a0618")])]
+    out.append(rglow(W * .5, hy - 60, W * .8, "#5a6aff", .4))
+    for side in (-1, 1):
+        for k in range(5):
+            t = k / 5
+            x0 = W * .5 + side * (W * .12 + t * W * .44)
+            bw = 150 - k * 14
+            top = hy - 190 * (1.5 - t * .8) - rnd.uniform(0, 80)
+            xa, xb = (x0, x0 + side * bw)
+            out.append(P(f"M {xa:.0f} {hy + 30:.0f} L {xa:.0f} {top:.0f} L {(xa + xb) / 2:.0f} {top - 34:.0f} L {xb:.0f} {top:.0f} L {xb:.0f} {hy + 30:.0f} Z", "#0e0a1e" if k < 3 else "#18102a", stroke="#2a2050", sw=2))
+            for _ in range(3):
+                wx, wy = min(xa, xb) + rnd.uniform(10, bw - 30), top + rnd.uniform(20, 130)
+                out.append(R(wx, wy, 14, 20, "#8a7aff", op=.5))
+            if fire:
+                fx = (xa + xb) / 2
+                for q in range(3):
+                    fh = rnd.uniform(60, 130)
+                    out.append(P(f"M {fx - 26 + q * 22:.0f} {top:.0f} Q {fx - 40 + q * 26:.0f} {top - fh * .6:.0f} {fx - 14 + q * 22:.0f} {top - fh:.0f} Q {fx + 4 + q * 22:.0f} {top - fh * .4:.0f} {fx + 12 + q * 22:.0f} {top:.0f} Z", "#7a8aff", op=.75, flt="glow2"))
+                out.append(rglow(fx, top - 30, 160, "#6a7aff", .35))
+    out.append(P(f"M 0 {h} L 0 {hy + 30:.0f} L {W} {hy + 30:.0f} L {W} {h} Z", "#07050f"))
+    out.append(P(f"M 0 {hy + 50:.0f} Q {W * .3:.0f} {hy + 36:.0f} {W * .6:.0f} {hy + 52:.0f} T {W} {hy + 44:.0f}", stroke="#8aa0d8", sw=2, op=.4))
+    for i in range(6):
+        out.append(P(f"M {W * (.1 + .15 * i):.0f} {hy + 90 + i * 30:.0f} L {W * (.2 + .15 * i):.0f} {hy + 92 + i * 30:.0f}", stroke="#6a7aff", sw=2, op=.3))
+    out.append(particles(0, 0, W, h, n=45, color="#a9b8ff", rmax=2.2, seed=seed))
+    out.append(mist(-40, hy - 60, W + 80, 160, n=5, color="#4a3a8a", op=.25, seed=seed, rmin=80, rmax=190))
+    return "".join(out)
