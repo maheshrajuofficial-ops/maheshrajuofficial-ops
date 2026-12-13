@@ -891,3 +891,36 @@ def loc_tinder_market(W, h, seed=1, wet=True):
         out.append(E(W * .5, h * .86, 240, 26, "#ffe8b0", op=.14, flt="blur14"))
         out.append(E(W * .3, h * .94, 120, 12, "#ffe8b0", op=.1, flt="blur6"))
     return "".join(out)
+
+
+def loc_war_room(W, h, seed=1):
+    """Vigil Fringe HQ War Room: dim stone chamber, a big city-map table in perspective stuck with red pins, hanging brass lamps, shuttered window slits."""
+    from random import Random
+    rnd = Random(seed)
+    out = [vgrad(W, h, [(0, "#14121c"), (1, "#0a0810")])]
+    for r in range(int(h * .55 // 48) + 1):
+        out.append(R(0, r * 48, W, 2, "#05040a", op=.6))
+        for bx in range((r % 2) * 55, W, 110):
+            out.append(R(bx, r * 48, 2, 48, "#05040a", op=.4))
+    for i in range(4):
+        x = 90 + i * 200
+        out.append(R(x, h * .1, 40, h * .28, "#05040a", stroke="#2a2434", sw=3) + R(x + 8, h * .1 + 6, 6, h * .28 - 12, "#8a7ab0", op=.35))
+    out.append(R(0, h * .56, W, h * .44, "#1c1410"))
+    for i in range(6):
+        out.append(R(0, h * .58 + i * h * .07, W, 2, "#0a0604", op=.7))
+    ty = h * .6
+    out.append(P(f"M 90 {ty} L 710 {ty} L 790 {h * .9} L 10 {h * .9} Z", "#3a2a20", stroke="#0a0604", sw=4))
+    out.append(P(f"M 112 {ty + 8} L 688 {ty + 8} L 756 {h * .87} L 44 {h * .87} Z", "#cdbf9c"))
+    for i in range(14):
+        a, b = rnd.uniform(120, 680), rnd.uniform(ty + 14, h * .85)
+        out.append(P(f"M {a:.0f} {b:.0f} q {rnd.uniform(-60, 60):.0f} {rnd.uniform(-8, 8):.0f} {rnd.uniform(30, 90):.0f} {rnd.uniform(-6, 6):.0f}", stroke="#6a5a40", sw=1.6, op=.6))
+    out.append(P(f"M 140 {ty + 30} Q 400 {ty + 60} 660 {ty + 26}", stroke="#4a6a8a", sw=7, op=.55))
+    for i in range(9):
+        px, py = rnd.uniform(160, 640), rnd.uniform(ty + 22, h * .83)
+        out.append(C(px, py, 5, "#c01e2a", stroke="#3a0a10", sw=1.5) + R(px - .8, py, 1.6, 9, "#3a0a10"))
+    for lx in (200, 600):
+        out.append(P(f"M {lx} 0 L {lx} {h * .22}", stroke="#0a0810", sw=3))
+        out.append(P(f"M {lx - 28} {h * .32} L {lx + 28} {h * .32} L {lx + 16} {h * .22} L {lx - 16} {h * .22} Z", "#b8883a", stroke="#3a2610", sw=2))
+        out.append(rglow(lx, h * .3, 260, "#ffb060", .3))
+    out.append(R(0, 0, W, h, "#000", op=.12))
+    return "".join(out)
