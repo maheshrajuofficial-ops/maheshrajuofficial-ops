@@ -2058,3 +2058,56 @@ def loc_wick_heart(W, h, seed=1, glow=1.0):
     out.append(_crystal_shards(rnd, 0, W, 0, h, 22, op=.35))
     out.append(particles(0, 0, W, h, n=44, color="#ffe9b0", rmax=2.4, seed=seed, op=.8))
     return "".join(out)
+
+
+def loc_clear_lake(W, h, seed=1, horizon=.52, time="dawn", tower=True, town=True, reeds=True):
+    """Stillwater a year later: a deep CLEAR lake mirroring a blue-and-gold sky (time dawn|day|sunset), mossy reed shores, a far stone town with windmills and glass greenhouses, a road to the crystal Wick tower of Lanthorn on the horizon."""
+    from random import Random
+    rnd = Random(seed)
+    hy = h * horizon
+    sky = {"dawn": [(0, "#4a5a9a"), (.55, "#e8a8a0"), (1, "#ffe0a8")], "day": [(0, "#4a8ad8"), (.6, "#9ac8f0"), (1, "#f0e8c8")],
+           "sunset": [(0, "#2a3a7a"), (.5, "#c8708a"), (1, "#ffc070")]}[time]
+    glowc = {"dawn": "#fff0c0", "day": "#ffffff", "sunset": "#ffd080"}[time]
+    wat = {"dawn": [(0, "#e8b898"), (.4, "#6a8ab8"), (1, "#2a4a78")], "day": [(0, "#bce0f4"), (.4, "#4a8ac0"), (1, "#1a4a7a")],
+           "sunset": [(0, "#ffb878"), (.4, "#8a6a9a"), (1, "#2a3a6a")]}[time]
+    o = [vgrad(W, h, sky)]
+    sx = W * .5
+    o.append(rglow(sx, hy - 20, W * .55, glowc, .7))
+    o.append(C(sx, hy - 24, 38, "#fffbe8", op=.9, flt="glow2"))
+    for i in range(5):
+        cy = rnd.uniform(.08, .36) * hy
+        cx = rnd.uniform(0, W)
+        o.append(E(cx, cy, rnd.uniform(90, 200), rnd.uniform(9, 18), "#fff0d8", op=.28, flt="blur6"))
+    o.append(P(f"M 0,{hy} L 0,{hy - 34} Q {W * .18},{hy - 62} {W * .38},{hy - 26} Q {W * .62},{hy - 58} {W * .82},{hy - 30} Q {W * .92},{hy - 44} {W},{hy - 26} L {W},{hy} Z", "#5a7a78", op=.8))
+    if tower:
+        tx = W * .5 + 150
+        o.append(rglow(tx, hy - 120, 120, "#ffffff", .5))
+        o.append(P(f"M {tx - 9},{hy - 22} L {tx - 3},{hy - 150} L {tx},{hy - 176} L {tx + 3},{hy - 150} L {tx + 9},{hy - 22} Z", "#f4fbff", op=.95, flt="glow"))
+        o.append(P(f"M {tx - 3},{hy - 150} L {tx},{hy - 176} L {tx + 3},{hy - 150} L {tx},{hy - 30} Z", "#bfe8ff", op=.8))
+        for k, c in enumerate(("#ffd0d0", "#d0ffd8", "#d0d8ff")):
+            o.append(P(f"M {tx},{hy - 170} L {tx + 40 + k * 22},{hy - 190 + k * 26}", stroke=c, sw=1.6, op=.5, flt="glow"))
+    if town:
+        for i, (mx, ms) in enumerate(((W * .08, .6), (W * .24, .42), (W * .68, .46), (W * .9, .55))):
+            o.append(windmill(mx, hy - 12, ms, rot=rnd.uniform(0, 80), col="#3a4a5a"))
+        x = 10
+        while x < W - 30:
+            bw, bh = rnd.uniform(24, 44), rnd.uniform(18, 34)
+            if abs(x - (W * .5 + 150)) > 40:
+                o.append(R(x, hy - bh, bw, bh, "#b8a898", op=.85))
+                o.append(P(f"M {x - 3},{hy - bh} L {x + bw / 2},{hy - bh - 12} L {x + bw + 3},{hy - bh} Z", "#8a5a4a", op=.9))
+                if rnd.random() < .35:
+                    o.append(E(x + bw / 2, hy - 8, 16, 9, "#cfeaff", op=.65, stroke="#fff", sw=1))
+            x += bw + rnd.uniform(4, 22)
+    o.append(vgrad(W, h - hy, wat, 0, hy))
+    for i in range(9):
+        y = hy + 5 + (h - hy) * (i / 9) ** 1.5 * .85
+        o.append(R(rnd.uniform(0, W * .5), y, rnd.uniform(160, 420), 2, glowc, op=.3))
+    o.append(P(f"M {sx - 26},{hy + 4} L {sx + 26},{hy + 4} L {sx + 70},{h * .86} L {sx - 70},{h * .86} Z", glowc, op=.22, flt="blur6"))
+    o.append(P(f"M 0,{h * .92} Q {W * .3},{h * .88} {W * .6},{h * .93} T {W},{h * .9} L {W},{h} L 0,{h} Z", "#3a5a3a"))
+    o.append(R(0, h * .965, W, h * .035, "#2a4430"))
+    if reeds:
+        for i in range(26):
+            rx = rnd.uniform(0, W)
+            ry = h * rnd.uniform(.9, .94)
+            o.append(P(f"M {rx:.0f},{ry:.0f} q {rnd.uniform(-5, 5):.0f},-{rnd.uniform(18, 40):.0f} {rnd.uniform(-8, 8):.0f},-{rnd.uniform(34, 62):.0f}", stroke="#2e5a34", sw=2.4))
+    return "".join(o)
