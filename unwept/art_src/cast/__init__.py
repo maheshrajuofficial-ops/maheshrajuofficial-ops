@@ -29,6 +29,7 @@ HEADS = {
     "x_child": ("extras", "child"),
     "x_instructor": ("extras", "instructor"),
     "mags": ("mags", None), "fennick": ("fennick", None),
+    "hask": ("hask", None), "cassius": ("cassius", None),
 }
 # legacy figure key -> (module name, variant)
 FIGS = {
@@ -48,6 +49,7 @@ FIGS = {
     "x_child": ("extras", "child"),
     "x_instructor": ("extras", "instructor"),
     "mags": ("mags", None), "fennick": ("fennick", None),
+    "hask": ("hask", None), "cassius": ("cassius", None),
 }
 
 _cache = {}

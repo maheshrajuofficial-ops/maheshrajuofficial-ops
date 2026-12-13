@@ -70,6 +70,8 @@ on-model.
   * `murmur(s, facing)`, `murmur_skull()`
   * `wail(s)`, `dirge(s)`, `lament(s)` (origin at the feet)
   * `crumb(s, scared, mood)`
+  * `cast.tomorrow.tomorrow(s)`: Tomorrow, the First Unwept (Ch 16+), origin at the feet, ~1300 tall; `tomorrow_bust()` for close-ups (vb `-330 -280 660 600`, origin at the lantern)
+  * `cast.tomorrow.capsize(s)`: Capsize (Ch 19), a mountain-sized silent Hush, origin at the feet, ~2600 tall, x within +-1000
   * `human_silhouette(h, col)` for crowds
 * Which look Wren wears depends on the story. Read the script: outside the Pale
   he wears the tunic; at Lanternhall he wears the coat and black gloves.
