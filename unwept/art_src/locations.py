@@ -1327,3 +1327,114 @@ def loc_weeping_vents(W, h, seed=1, horizon=.62, surge=False):
     nr = f"M 0 {h} L 0 {h * .9:.0f} " + "".join(f"L {x} {h * .9 + rnd.uniform(-10, 14):.0f} " for x in range(60, W + 60, 70)) + f"L {W} {h} Z"
     g += P(nr, "#05030a", stroke="#1a1030", sw=2)
     return g
+
+
+# ---------------------------------------------------------------- Chapter 18: the Harvest
+def harvest_bell(x, y, s=1, glow="#ffd9a0"):
+    """The colossal green-bronze HARVEST BELL hanging from a crossbeam (x,y = top of the beam centre), lantern sigils round the rim."""
+    g = R(-210, -14, 420, 28, "#2a2018", stroke="#0a0604", sw=3) + R(-210, -14, 420, 5, "#8a6a40", op=.5)
+    g += R(-18, 14, 36, 40, "#3a2a1a", stroke="#0a0604", sw=2)
+    body = P("M -40,54 C -70,80 -110,170 -150,300 C -170,350 -176,380 -190,420 L 190,420 C 176,380 170,350 150,300 C 110,170 70,80 40,54 Z", "#3f7a5c", stroke="#0a1a12", sw=4)
+    body += P("M -34,60 C -62,90 -96,170 -134,300 L -96,300 C -66,170 -40,100 -22,62 Z", "#7ac0a0", op=.35)
+    body += P("M 34,60 C 62,90 96,170 134,300 L 150,300 C 110,170 70,80 40,54 Z", "#14301f", op=.45)
+    for yy in (150, 250, 380):
+        body += P(f"M {-60 - (yy - 150) * .42:.0f},{yy} Q 0,{yy + 16} {60 + (yy - 150) * .42:.0f},{yy}", stroke="#c8a060", sw=7, op=.85)
+    for i, xx in enumerate((-90, -30, 30, 90)):
+        body += C(xx, 330, 15, "none", stroke="#d8c080", sw=2.5, op=.8) + P(f"M {xx - 8} 330 L {xx + 8} 330 M {xx} 322 L {xx} 338", stroke="#d8c080", sw=2, op=.8)
+    for xx, yy in ((-70, 200), (60, 210), (-20, 120)):
+        body += E(xx, yy, 18, 9, "#7ac0a0", op=.35, flt="blur4")
+    body += E(0, 420, 190, 18, "#0a1a12") + E(0, 418, 176, 11, "#050a08")
+    g += body + C(0, 422, 24, "#2a2018", stroke="#0a0604", sw=2)
+    return G(rglow(0, 250, 300, glow, .22) + g, x, y, s)
+
+
+def loc_harvest_bell(W, h, seed=1, dawn=True):
+    """The summit of the Crown at dawn: a stone parapet above a sea of misty rooftops, the huge Harvest Bell hung from a beam, a rope trailing down."""
+    out = [vgrad(W, h, [(0, "#3a3060"), (.45, "#c88a80"), (.7, "#f0c090"), (1, "#5a4a60")] if dawn else [(0, "#10142a"), (1, "#3a3a60")])]
+    out.append(rglow(W * .22, h * .56, 330, "#ffe2b0", .6) + C(W * .22, h * .56, 36, "#fff4d8", op=.9, flt="glow"))
+    out.append(particles(0, 0, W, h * .3, n=26, color="#ffffff", rmax=1.2, seed=seed, op=.5))
+    from random import Random
+    rnd = Random(seed)
+    for layer, (col, base) in enumerate((("#8a6a78", .72), ("#5a4660", .8))):
+        x = -30
+        while x < W + 30:
+            bw = rnd.uniform(50, 110)
+            top = h * base - rnd.uniform(.4, 1) * h * .1
+            out.append(R(x, top, bw, h * .5, col, op=.9))
+            x += bw - 2
+    out.append(mist(0, h * .62, W, h * .2, n=6, color="#f0d8c8", op=.3, seed=seed, rmin=70, rmax=170))
+    out.append(R(0, h * .86, W, h * .14, "#2a2230") + R(0, h * .86, W, 8, "#8a7a88", op=.6))
+    for i in range(7):
+        out.append(R(i * 128 + 10, h * .8, 70, h * .06, "#3a3040", stroke="#1a141c", sw=2))
+    out.append(harvest_bell(W * .56, 0, s=min(1.0, h / 600 * .95)))
+    return "".join(out)
+
+
+def loc_great_shrine(W, h, seed=1):
+    """The GREAT SHRINE chamber in the Crown: a vast white marble hall dominated by a towering wall of gold and crystal pulsing with light, gold sigils on the floor."""
+    out = [vgrad(W, h, [(0, "#16141e"), (.5, "#2a2838"), (1, "#14121a")])]
+    y0 = h * .72
+    out.append(R(0, y0, W, h - y0, "#b8b8c8") + R(0, y0, W, h - y0, "#10101c", op=.45))
+    out.append(R(110, 0, 580, y0 + 4, "#f6e6a8", stroke="#c89a30", sw=5))
+    out.append(rglow(400, y0 * .5, 520, "#fff0b0", .65))
+    for i in range(9):
+        x = 130 + i * 62
+        out.append(P(f"M {x} {y0} L {x - 12} {y0 * .42:.0f} L {x + 6} 18 L {x + 30} {y0 * .4:.0f} L {x + 40} {y0} Z", "#fff8d8", stroke="#e0b850", sw=2, op=.85))
+        out.append(P(f"M {x + 8} {y0 - 6} L {x + 4} 60", stroke="#ffffff", sw=3, op=.55))
+    out.append(C(400, y0 * .42, 70, "#ffffff", op=.55, flt="blur14") + C(400, y0 * .42, 28, "#fffbe8", flt="glow"))
+    for x in (40, 760):
+        out.append(R(x - 34, 0, 68, y0 + 6, "#d8d8e0", stroke="#8a8a98", sw=2) + R(x - 34, 0, 14, y0, "#8a8a9a", op=.5))
+    for k, (x, y, r) in enumerate(((400, y0 + (h - y0) * .55, 160), (130, y0 + (h - y0) * .35, 60), (670, y0 + (h - y0) * .35, 60))):
+        out.append(E(x, y, r * 1.5, r * .3, "none", stroke="#d8a830", sw=4, op=.85) + E(x, y, r, r * .2, "none", stroke="#d8a830", sw=3, op=.85))
+    out.append(R(0, 0, W, h, "#0a0814", op=.18) + vignette(W, h, .5))
+    return "".join(out)
+
+
+def loc_ledger_vault(W, h, seed=1):
+    """The LOWER LEDGER vault under Vigil HQ: a long dark vault in perspective, shelves of white leather ledgers with gold Tally sigils, cold lantern light."""
+    from random import Random
+    rnd = Random(seed)
+    y0 = h * .56
+    out = [vgrad(W, h, [(0, "#0a0910"), (1, "#16141e")])]
+    out.append(P(f"M 0 0 L {W * .36} {y0 - 120} L {W * .36} {y0 + 70} L 0 {h} Z", "#16131c") + P(f"M {W} 0 L {W * .64} {y0 - 120} L {W * .64} {y0 + 70} L {W} {h} Z", "#16131c"))
+    out.append(P(f"M 0 {h} L {W * .36} {y0 + 70} L {W * .64} {y0 + 70} L {W} {h} Z", "#201c26"))
+    out.append(rglow(W / 2, y0 - 20, 160, "#9ac0ff", .3))
+    for side in (-1, 1):
+        for r in range(7):
+            xa = 0 if side < 0 else W
+            xb = W * .36 if side < 0 else W * .64
+            ya0 = 30 + r * 70
+            yb0 = (y0 - 120) + r * 27
+            out.append(P(f"M {xa} {ya0} L {xb} {yb0} L {xb} {yb0 + 8} L {xa} {ya0 + 14} Z", "#3a3040", op=.9))
+            for k in range(10):
+                if rnd.random() < .85:
+                    u0, u1 = k / 10, (k + .75) / 10
+                    xx0 = xa + (xb - xa) * u0 ** 1.3
+                    xx1 = xa + (xb - xa) * u1 ** 1.3
+                    yy0 = ya0 + (yb0 - ya0) * u0 ** 1.3
+                    yy1 = ya0 + (yb0 - ya0) * u1 ** 1.3
+                    hh = 52 * (1 - u0 * .62)
+                    out.append(P(f"M {xx0:.0f} {yy0:.0f} L {xx1:.0f} {yy1:.0f} L {xx1:.0f} {yy1 - hh * .8:.0f} L {xx0:.0f} {yy0 - hh:.0f} Z", "#e8e4ec", stroke="#6a6070", sw=1, op=.85))
+                    out.append(P(f"M {xx0 + (xx1 - xx0) * .3:.0f} {yy0 - hh * .5:.0f} l {(xx1 - xx0) * .4:.0f} 0", stroke="#d8a830", sw=2, op=.8))
+    out.append(R(0, 0, W, h, "#080810", op=.35) + vignette(W, h, .6))
+    return "".join(out)
+
+
+def loc_iron_door(W, h, seed=1):
+    """A dark stone corridor beneath Vigil HQ ending in a heavy iron door stamped LOWER LEDGER with a red wax seal boss; lantern-lit floor."""
+    y0 = h * .62
+    out = [vgrad(W, h, [(0, "#0a0910"), (1, "#14111a")])]
+    out.append(P(f"M 0 0 L {W * .3} {y0 - 200} L {W * .3} {y0 + 60} L 0 {h} Z", "#1a1620") + P(f"M {W} 0 L {W * .7} {y0 - 200} L {W * .7} {y0 + 60} L {W} {h} Z", "#1a1620"))
+    out.append(P(f"M 0 {h} L {W * .3} {y0 + 60} L {W * .7} {y0 + 60} L {W} {h} Z", "#241f2a"))
+    d = R(W * .3, y0 - 200, W * .4, 260, "#2a2a32", stroke="#0a0a10", sw=4)
+    for i in range(6):
+        d += R(W * .3, y0 - 200 + i * 44, W * .4, 3, "#0a0a10", op=.8)
+    for i in range(5):
+        d += C(W * .3 + 18 + i * (W * .4 - 36) / 4, y0 - 180, 5, "#5a5a66")
+    d += R(W * .5 - 4, y0 - 200, 8, 260, "#0a0a10", op=.7)
+    d += C(W * .5, y0 - 70, 32, "#8a1a22", stroke="#2a0608", sw=3) + C(W * .5, y0 - 70, 20, "none", stroke="#d8a830", sw=2, op=.8)
+    d += T(W * .5, y0 - 140, "LOWER LEDGER", 22, "#c8c0b0", font="VT323", anchor="middle")
+    d += T(W * .5, y0 - 118, "CONCORD SEAL - NO ENTRY", 17, "#c8c0b0", font="VT323", anchor="middle")
+    out.append(d)
+    out.append(vignette(W, h, .65))
+    return "".join(out)
