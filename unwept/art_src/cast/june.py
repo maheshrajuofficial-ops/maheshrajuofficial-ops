@@ -455,10 +455,10 @@ def _skeleton():
     J["navel"], J["crotch"] = sq(J["navel"]), sq(J["crotch"])
     J["chest_y"] = sq((0, J["chest_y"]))[1]
     w, f = -1, 1
-    J["knee"][w] = vadd(lerp(J["hip"][w], J["ankle"][w], .5), (-w * H * .03, 0))
+    J["knee"][w] = stand_knee(J["hip"][w], J["ankle"][w], w, H, .012)
     ln = dist(J["hip"][f], J["ankle"][f]) * 1.012
     J["thigh"], J["shin"] = ln * .505, ln * .495
-    J["knee"][f] = ik2(J["hip"][f], J["ankle"][f], J["thigh"], J["shin"], bend=f)
+    J["knee"][f] = stand_knee(J["hip"][f], J["ankle"][f], f, H, .035)
     J["upper"], J["fore"] = H * 1.15, H * .9
     return J
 

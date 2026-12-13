@@ -270,7 +270,7 @@ def maelstrom_knight(s=1):
     """Jonah's Maelstrom Knight (Ch 23). Figure frame: x centred on 0, feet at y = 965 (3.5 m; 1.17 x the Hush), horn crest at about
     y = -150 at s = 1. s scales about the feet."""
     k = 3.5 / 3.0 * 965 / 1130          # drawn 1130 tall; map to 3.5/3 of the Hush's 965-unit height
-    return G(_knight_raw(), 0, 965, k * s)
+    return G(_knight_raw() + FA(-46, -1022, 92, 148), 0, 965, k * s)
 
 
 # ================================================================== THE DEEPWARDEN (Arc 3-4, Ch 29 and Ch 31+)
@@ -478,4 +478,4 @@ def _dw_raw():
 
 def deepwarden(x=0, gy=965, s=1.0):
     """Thirty-metre colossus of black tide and plating (Arc 3-4). Feet at (x, gy); about 1250 tall at s=1; s scales about the feet."""
-    return G(_dw_raw(), x, gy, s)
+    return G(_dw_raw() + FA(-152, -1302, 304, 304), x, gy, s)

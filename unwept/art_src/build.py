@@ -323,7 +323,8 @@ def chapter():
 CSS = open("comic.css").read()
 FONTS = open("fonts/fonts.css").read()
 
-PROG_JS = "<script>(function(){var b=document.getElementById('bar');function f(){var h=document.documentElement,m=h.scrollHeight-h.clientHeight;b.style.width=(m>0?h.scrollTop/m*100:0)+'%';}addEventListener('scroll',f,{passive:true});f();})();</script>"
+LAYOUT_JS = "<script>" + open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "team", "layout.js")).read() + "</script>"
+PROG_JS = LAYOUT_JS + "<script>(function(){var b=document.getElementById('bar');function f(){var h=document.documentElement,m=h.scrollHeight-h.clientHeight;b.style.width=(m>0?h.scrollTop/m*100:0)+'%';}addEventListener('scroll',f,{passive:true});f();})();</script>"
 
 
 def html_page(title, nav, body):

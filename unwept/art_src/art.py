@@ -251,3 +251,14 @@ def pixels(grid, x0, y0, ps, pal):
             if ch in pal and pal[ch]:
                 out.append(f'<rect x="{x0 + i * ps}" y="{y0 + j * ps}" width="{ps + .3}" height="{ps + .3}" fill="{pal[ch]}"/>')
     return "".join(out)
+
+
+def FE(x, y, w, h):
+    """Invisible eye-band marker: lettering must never sit on the eyes (stronger than FA)."""
+    return f'<rect class="fe" x="{x:.0f}" y="{y:.0f}" width="{w:.0f}" height="{h:.0f}" fill="none"/>'
+
+
+def FA(x, y, w, h):
+    """Invisible face marker. The page's lettering script keeps captions and bubbles off every face it
+    marks; put one over any face you draw yourself (local coordinates, inside the same transform)."""
+    return f'<rect class="fa" x="{x:.0f}" y="{y:.0f}" width="{w:.0f}" height="{h:.0f}" fill="none"/>'

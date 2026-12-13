@@ -446,13 +446,13 @@ def _tomorrow_raw(close=False):
 
 def tomorrow(s=1):
     """Tomorrow, the First Unwept. Origin at the feet (centre); ~1300 tall at s=1."""
-    return G(_tomorrow_raw(False), 0, 0, s)
+    return G(_tomorrow_raw(False) + FA(-62, -1392, 124, 248), 0, 0, s)
 
 
 def tomorrow_bust():
     """Close-up: origin at the lantern's centre; use vb '-330 -280 660 600'."""
     raw = _tomorrow_raw(True)
-    return G(f'<g>{B._clipg("M -600,-1500 H 600 V -640 H -600 Z", raw)}</g>', 0, 1146, 1)
+    return G(f'<g>{B._clipg("M -600,-1500 H 600 V -640 H -600 Z", raw)}</g>' + FA(-62, -1392, 124, 248), 0, 1146, 1)
 
 
 # ------------------------------------------------------------------ public: Capsize
@@ -604,4 +604,4 @@ def _capsize_raw():
 
 def capsize(s=1):
     """Capsize: a mountain-sized malformed Hush. Origin at the feet (centre); ~2600 tall at s=1; x within about +-1000."""
-    return G(_capsize_raw(), 0, 0, s)
+    return G(_capsize_raw() + FA(-232, -2652, 464, 604), 0, 0, s)

@@ -1294,6 +1294,15 @@ def ik2(a, c, l1, l2, bend=1):
     return vadd(vadd(a, vmul(dv, x)), vmul(vperp(dv), h * bend))
 
 
+def stand_knee(hip, ankle, side, H, out=.03):
+    """Knee of a front-view STANDING leg: on the hip-ankle line, nudged slightly OUTWARD
+    (side -1 = viewer-left leg, +1 = viewer-right). Never bend a standing knee inward: knees
+    knocking together reads as an awkward 'needs the bathroom' pose. In a front view the extra
+    bone length of a relaxed leg is foreshortening toward the viewer, not a sideways bend."""
+    m = lerp(hip, ankle, .5)
+    return (m[0] + side * H * out, m[1])
+
+
 def contrapposto(heads=7.5, top=18, ground=965, head_top=-108, head_crown=-72, head_chin=72, weight=-1, tilt=5.0,
                  sw=None, hw=None, shift=None, head_tilt=0.0, free_out=1.0):
     """Standing front-view contrapposto skeleton in the figure frame (soles on `ground`).
@@ -1331,8 +1340,8 @@ def contrapposto(heads=7.5, top=18, ground=965, head_top=-108, head_crown=-72, h
     J["upper"], J["fore"] = H * 1.36, H * 1.0
     ankle_y = ground - .26 * H
     J["ankle"] = {w: (pit[0] + w * H * .1, ankle_y), f: (J["hip"][f][0] + f * H * .26 * free_out, ankle_y + H * .025)}
-    J["knee"] = {w: vadd(lerp(J["hip"][w], J["ankle"][w], .5), (-w * H * .03, 0)),
-                 f: ik2(J["hip"][f], J["ankle"][f], J["thigh"], J["shin"], bend=f)}
+    J["knee"] = {w: stand_knee(J["hip"][w], J["ankle"][w], w, H, .012),
+                 f: stand_knee(J["hip"][f], J["ankle"][f], f, H, .035)}
     J["toe_out"] = {w: .55, f: .85}
     return J
 
@@ -1495,28 +1504,28 @@ def torso_shape(J, ease=0.0, k=1.0, waist_k=1.0, hem_y=None, hem_flare=0.0, neck
 _FINGERS = {  # side=+1 (viewer-right arm), back of the hand toward the viewer: wrist (0,0), hand hangs toward +y.
     # fingers listed little -> index (index next to the thumb, toward -x); each = joints MCP..tip
     "relaxed": dict(
-        palm=[(-10, 0), (-13, 12), (-14.5, 27), (-12.5, 39), (-7.5, 45.5), (1, 48), (8.5, 46.5), (13.5, 40.5), (14, 22), (10.5, 0)],
+        palm=[(-9, 0), (-12.5, 12), (-14.5, 27), (-12.5, 39), (-7.5, 45.5), (1, 48), (8.5, 46.5), (15.2, 40), (14.6, 22), (9.5, 0)],
         fingers=[[(12, 38), (14, 51), (13.6, 60), (11.4, 66.5)], [(6.8, 43), (8.2, 59), (7.6, 71), (5.4, 78.5)],
                  [(.5, 45), (.8, 62), (-.4, 75), (-2.6, 83.5)], [(-6.4, 42.5), (-7.6, 58), (-7, 70), (-4.4, 77.5)]],
         widths=[[8.6, 8, 7.4, 6.6], [9.6, 9, 8.2, 7.2], [10, 9.4, 8.6, 7.6], [9.8, 9.2, 8.4, 7.4]],
-        thumb=[(-6, 9), (-14, 24), (-17.5, 38), (-16.5, 50)], thumb_w=[15, 12, 10, 8.4]),
+        thumb=[(-8.5, 15), (-14.5, 27), (-16.5, 39), (-15, 49)], thumb_w=[12.5, 10.6, 9.2, 8]),
     "fist": dict(
         palm=[(-11, 0), (-14, 16), (-15, 33), (-12, 45), (0, 50), (10, 48.5), (15, 42), (15, 20), (11.5, 0)],
         fingers=[[(12.5, 41), (16, 48), (14, 55)], [(7, 46), (10, 55), (7, 61)], [(.5, 48), (3, 58), (0, 63.5)], [(-6.5, 46), (-4.5, 57), (-7.5, 62)]],
         widths=[[8.4, 8, 7], [9.4, 9, 8], [9.8, 9.4, 8.4], [9.6, 9.2, 8.2]],
-        thumb=[(-7, 12), (-15, 28), (-11, 44), (-1, 51)], thumb_w=[14, 12, 10, 8.4]),
+        thumb=[(-8.5, 16), (-15, 29), (-11, 44), (-1, 51)], thumb_w=[12.5, 11, 9.6, 8.2]),
     "hold": dict(
         palm=[(-12, 0), (-14.5, 18), (-14.5, 36), (-11, 46), (0, 49.5), (10, 48), (15, 41), (15.5, 20), (12.5, 0)],
         fingers=[[(12.5, 40), (17, 49), (15.5, 58), (11, 62)], [(7, 45), (12, 56), (10, 66.5), (4.5, 70)],
                  [(.5, 47), (4.6, 60), (2.4, 71), (-2.5, 74)], [(-6.5, 45), (-4, 59), (-6, 69.5), (-10, 72.5)]],
         widths=[[8.4, 7.8, 7.2, 6.4], [9.4, 8.8, 8, 7], [9.8, 9.2, 8.4, 7.4], [9.6, 9, 8.2, 7.2]],
-        thumb=[(-7, 10), (-16, 26), (-14, 40), (-7.5, 48)], thumb_w=[14, 11.5, 9.6, 8]),
+        thumb=[(-8.5, 15), (-16, 27), (-14, 40), (-7.5, 48)], thumb_w=[12.5, 10.6, 9.4, 8]),
     "open": dict(
-        palm=[(-12, 0), (-15, 18), (-15, 38), (-11, 48), (0, 51), (10, 49), (15, 42), (15, 20), (12.5, 0)],
+        palm=[(-10, 0), (-14, 16), (-15, 38), (-11, 48), (0, 51), (10, 49), (16.4, 41), (15.4, 20), (10.5, 0)],
         fingers=[[(12.5, 41), (16, 56), (17.5, 66), (18.6, 73)], [(6.5, 46.5), (8, 66), (8.8, 78), (9.4, 86)],
                  [(.2, 48), (-.6, 69), (-1, 82), (-1.2, 91)], [(-7, 46), (-10, 65), (-12, 77), (-13.4, 85)]],
         widths=[[8.6, 7.8, 7.2, 6.4], [9.6, 8.8, 8, 7], [10, 9.2, 8.4, 7.4], [9.8, 9, 8.2, 7.2]],
-        thumb=[(-7, 8), (-19, 24), (-26, 36), (-30, 46)], thumb_w=[14, 11.6, 10, 8.2]),
+        thumb=[(-9.5, 15), (-19.5, 26), (-26, 36), (-30, 45)], thumb_w=[12.5, 10.6, 9.4, 7.8]),
 }
 
 
@@ -1547,12 +1556,30 @@ def _finger_axis(pts):
     return resample(spline_pts(pts, n=5), 10)
 
 
+def _forearm(n, sleeve, L, b, sh, lw):
+    """Forearm in hand-local coords: wrist at (0,0), running toward -y for n units (behind the hand).
+    sleeve = cloth colour (a sleeve with a cuff) or None (bare skin with tones b/sh)."""
+    if sleeve:
+        tn = cloth_tones(sleeve, L, .25)
+        d = (f"M -17,-3 C -18.5,{-n * .3:.1f} -22,{-n * .7:.1f} -24,{-n:.1f} L 24,{-n:.1f} "
+             f"C 22,{-n * .7:.1f} 18.5,{-n * .3:.1f} 17,-3 Q 0,2 -17,-3 Z")
+        g = P(d, tn["b"], stroke=LINE, sw=lw) + clip_to(d, crescent(d, (5, 0), tn["s"], .8))
+        g += tline([(-15, -12), (0, -8.5), (15, -12)], lw * .8, mix(LINE, tn["b"], .4), op=.7)  # cuff seam
+        g += clip_to(d, tline([(-6, -30), (-9, -n * .8)], 2.2, tn["h"], op=.35))
+        return g
+    d = (f"M -9.5,0 C -11,{-n * .25:.1f} -14.5,{-n * .6:.1f} -15.5,{-n:.1f} L 15.5,{-n:.1f} "
+         f"C 14.5,{-n * .6:.1f} 11,{-n * .25:.1f} 9.5,0 Z")
+    return P(d, b, stroke=LINE, sw=lw * .75) + clip_to(d, crescent(d, (3.5, 0), sh, .7))
+
+
 def hand(x, y, pose="relaxed", side=1, s=1.0, ang=0.0, col="#f0dccd", sk=None, L=None, glove=False, cuff=None,
-         line_w=1.5, prop_under=""):
+         line_w=1.5, prop_under="", arm=0, sleeve=None):
     """Hand with readable fingers and thumb. (x, y) = wrist centre; the hand hangs along +y rotated by
     `ang` degrees; side=+1 for the viewer-right arm (mirrored for -1). pose: relaxed|fist|hold|open|pocket.
     prop_under: svg (in hand-local coords) drawn behind the fingers - e.g. a handle for 'hold'.
-    glove=True treats col as glove leather (seams, sheen). Returns svg. Grip point for 'hold' is
+    glove=True treats col as glove leather (seams, sheen). arm=N draws a forearm N units long behind the
+    hand, opposite the fingers (sleeve=cloth colour for a sleeved arm, None for bare skin), so a hand in a
+    close-up is attached to someone instead of floating cut off at the wrist. Returns svg. Grip point for 'hold' is
     hand_grip(x, y, side, s, ang). Line work: one clean silhouette, finger separations as tapered lines."""
     L = L or LIT_DEFAULTS
     if pose == "pocket":
@@ -1573,13 +1600,15 @@ def hand(x, y, pose="relaxed", side=1, s=1.0, ang=0.0, col="#f0dccd", sk=None, L
     th, tl, tr_, tax, tw = _finger_geo(Hd["thumb"], Hd["thumb_w"])
     curled = pose in ("fist", "hold")
     lw = line_w
+    if arm:
+        out.append(_forearm(arm, sleeve, L, b, sh, lw))
 
     def seps():
         g = []
         for i in range(3):
             A, B = geo[i][3], geo[i + 1][3]
             mid = [lerp(p, q, .5) for p, q in zip(A, B)]
-            j0, j1 = (3, 11) if not curled else (4, 12)
+            j0, j1 = (1, 11) if not curled else (4, 12)
             g.append(tline(mid[j0:j1], lw * .8, sep, "tail"))
         if curled:  # middle-joint creases across the curled fingers
             for g_ in geo:
@@ -1598,24 +1627,24 @@ def hand(x, y, pose="relaxed", side=1, s=1.0, ang=0.0, col="#f0dccd", sk=None, L
 
     if curled:
         out.append(outline([palm, th], lw * .75))
-        out.append(P(palm, b) + clip_to(palm, crescent(palm, (6, 2), sh, .9)))
+        out.append(P(palm, b) + clip_to(palm, crescent(palm, (3, 1.5), sh, .75)))
         out.append(prop_under)
         out.append(outline(fds, lw * .75))
         out.append("".join(P(f, b) for f in fds))
-        out.append(clip_to(fds, crescent(fds, (2, 4.5), sh, .9)))
+        out.append(clip_to(fds, crescent(fds, (1.2, 2.6), sh, .75)))
         out.append(seps())
     else:
         out.append(outline([palm, th] + fds, lw * .75))
         out.append("".join(P(f, b) for f in fds) + P(palm, b))
-        out.append(clip_to([palm] + fds, crescent([palm] + fds, (5, 2.5), sh, .9)))
+        out.append(clip_to([palm] + fds, crescent([palm] + fds, (1.8, 1.2), sh, .6)))
         out.append(seps())
         out.append(prop_under)
     # knuckle / tendon hints on the back of the hand
     out.append(clip_to(palm, tline([(-3, 14), (-5, 38)], 1.2, sh, op=.35) + tline([(5, 14), (6, 38)], 1.2, sh, op=.3)
-                       + tline([(-8, 40), (2, 43.5), (12, 38.5)], 2.2, hi, op=.4)))
+                       + tline([(-8, 40), (2, 43.5), (12, 38.5)], 1.6, hi, op=.25)))
     # thumb: no line at its root (it grows out of the palm), a thin line where it overlaps the hand
-    out.append(P(th, b) + clip_to(th, crescent(th, (3.2, 1.5), sh, .85)))
-    k0 = len(tr_) * 2 // 5
+    out.append(P(th, b) + clip_to(th, crescent(th, (1.8, 1.0), sh, .7)))
+    k0 = len(tr_) // 2
     out.append(tline(tr_[k0:], lw * .8, LINE, "tail" if False else "head"))
     if glove:
         out.append(clip_to(palm, tline([(-3, 6), (-4, 34)], 1, light(b, .25), op=.6) + tline([(5, 6), (6, 34)], 1, light(b, .25), op=.6)))

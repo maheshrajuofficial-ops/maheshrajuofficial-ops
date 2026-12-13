@@ -73,7 +73,7 @@ def reset_page():
 def hd(key, x, y, s, expr=None, lit=None, rot=0, flip=False, body=True, over=None):
     """Head/bust of a cast member, face centre at (x, y)."""
     inner = reuse("hd", (key, expr, lit, body), lambda: head(key, expr, lit, body=body))
-    return G(inner, x, y, s, rot=rot, sx=(-s if flip else None))
+    return G(inner + FA(-72, -80, 144, 158) + FE(-60, -28, 120, 48), x, y, s, rot=rot, sx=(-s if flip else None))
 
 
 def fig(key, fkey, x, ground, s, expr=None, rim="#9a7bff", lit=None):
@@ -90,7 +90,8 @@ def fig(key, fkey, x, ground, s, expr=None, rim="#9a7bff", lit=None):
         _CACHE[k] = box["sc"]
     sc = _CACHE.get(k, 1.0)
     kk = s * sc
-    return G(inner, x, ground - 965 * kk, kk)
+    fa = FA(-95, 30, 190, 240) if key.startswith("lily4") else FA(-62, 38, 124, 150)
+    return G(inner + fa, x, ground - 965 * kk, kk)
 
 
 def back_head(key, rim="#b48cff", body=True, cloth="#6c6a68"):
@@ -107,28 +108,34 @@ def _wrap(name):
     return w
 
 
-hush, murmur_skull = _wrap("hush"), _wrap("murmur_skull")
+murmur_skull = _wrap("murmur_skull")
+_hush_raw = _wrap("hush")
+
+
+def hush(*a, **k):
+    """Full-body Hush, frame ~ x[-220,220] y[0,1000], feet at ~965 (one stored drawing per page)."""
+    return _hush_raw(*a, **k) + FA(-42, 38, 84, 124)
 
 
 def murmur(s=1, facing=-1, chest=True, rim=_beasts.VIO):
     """Murmur, origin at its feet; one stored drawing per page, scaled per use."""
-    return G(reuse("murmur", (chest, rim), lambda: _beasts.murmur(1, -1, chest, rim)), 0, 0, s, sx=-facing * s)
+    return G(reuse("murmur", (chest, rim), lambda: _beasts.murmur(1, -1, chest, rim)) + FA(-198, -168, 100, 115), 0, 0, s, sx=-facing * s)
 
 
 def wail(s=1):
-    return G(reuse("wail", (), lambda: _beasts.wail(1)), 0, 0, s)
+    return G(reuse("wail", (), lambda: _beasts.wail(1)) + FA(-218, -562, 70, 104), 0, 0, s)
 
 
 def dirge(s=1):
-    return G(reuse("dirge", (), lambda: _beasts.dirge(1)), 0, 0, s)
+    return G(reuse("dirge", (), lambda: _beasts.dirge(1)) + FA(-48, -472, 96, 104), 0, 0, s)
 
 
 def lament(s=1):
-    return G(reuse("lament", (), lambda: _beasts.lament(1)), 0, 0, s)
+    return G(reuse("lament", (), lambda: _beasts.lament(1)) + FA(-62, -830, 124, 185), 0, 0, s)
 
 
 def crumb(s=1, scared=False, mood=None):
-    return G(reuse("crumb", (scared, mood), lambda: _beasts.crumb(1, scared, mood)), 0, 0, s)
+    return G(reuse("crumb", (scared, mood), lambda: _beasts.crumb(1, scared, mood)) + FA(-30, -46, 60, 48), 0, 0, s)
 
 
 _NUM = re.compile(r"(-?\d+\.\d)\d+")

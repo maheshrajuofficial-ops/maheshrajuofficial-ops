@@ -295,12 +295,13 @@ def p13():
     h = 440
     a = mood_bg("violet", h, seed=18) + fog(h, 5, .5, 4) + G(hush(), 120, h - 965 * .26, .26) + fog(h, 4, .4, 14, y0=h * .3)
     b = mood_bg("violet", h, seed=19) + fog(h, 5, .4, 6) + G(hush(), 70, h - 965 * .46, .46) + fog(h, 3, .35, 16, y0=h * .5)
+    # a bead of sweat: the moment of fear that pulls it closer
+    b += hd("wren_tunic", 300, h - 40, .62, J(eyes="normal", brow="worried", sweat=True), V)
     cw = 396
     def cell(inner, x):
         cid = uid("c")
         return f'<defs><clipPath id="{cid}"><rect x="{x}" y="0" width="{cw}" height="{h}"/></clipPath></defs><g clip-path="url(#{cid})">{G(inner, x, 0, 1)}</g>'
     g = cell(a, 0) + cell(b, 404)
-    g += hd("wren_tunic", 130 + 404 * 0, h + 120, .6, J(eyes="closed"), V) * 0
     return panel(h, g + vignette(W, h, .5), zone="top", at=[(30, 4, 40), (4, 80, 40)])
 
 
@@ -318,7 +319,7 @@ def p14():
 def p15():
     h = 480
     g = mood_bg("dusk", h, seed=21)
-    s, _ = shot_eyes("wren_tunic", h, J(eyes="wide", brow="flat", look=(0, 0), hl=True), dict(V, rim="#c9a5ff"))
+    s, _ = shot_eyes("wren_tunic", h, J(eyes="half", brow="flat", look=(0, 0)), dict(V, rim="#c9a5ff"))
     g += s + vignette(W, h, .7)
     return panel(h, g, zone="bottom")
 
@@ -329,7 +330,7 @@ def p16():
     g = mood_bg("dusk", h, seed=22) + fog(h, 4, .35, 9)
     gy = h * .9
     g += R(0, gy, W, h, "#07050b") + E(300, gy, 90, 10, "#000", op=.5, flt="blur6")
-    g += fig(*JF, 250, gy, .5, J(eyes="wide", brow="flat", hl=True), rim="#b48cff", lit=V)
+    g += fig(*JF, 250, gy, .5, J(eyes="half", brow="flat"), rim="#b48cff", lit=V)
     hs = G(hush(), 640, gy - 965 * .45, .45)
     g += hs + P(f"M 640 {gy - 400} l 4 -10 l -6 -6", stroke="#c9a5ff", sw=2, op=.5)
     for i in range(3):

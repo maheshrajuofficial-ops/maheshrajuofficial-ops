@@ -114,6 +114,9 @@ const ids = want ? want.split(',').map(n => 'c' + ch + 'p' + n) : null;
 await p.evaluate((ids) => { document.querySelector('.topbar').style.display = 'none';
   document.querySelectorAll('.ch-card,.ch-end,.foot,.gut').forEach(e => e.style.display = 'none');
   document.querySelectorAll('figure.pn').forEach(f => { if (ids && !ids.includes(f.id)) f.style.display = 'none'; else f.style.marginBottom = '14px'; }); }, ids);
+await p.evaluate(() => window.unweptLayoutAll && window.unweptLayoutAll());
+const qa = await p.evaluate(() => window.unweptQA ? window.unweptQA() : []);
+for (const q of qa) if (!ids || ids.includes(q.id)) console.log('LETTERING ' + q.id + ': ' + q.issues.join(', '));
 await p.waitForTimeout(300); await p.screenshot({ path: out, fullPage: true }); await b.close(); })();""")
         subprocess.run(["node", js, page_, out, str(a.chapter), a.panels or "", str(a.scale)], check=True)
         os.remove(js)

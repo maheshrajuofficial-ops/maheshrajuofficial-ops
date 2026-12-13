@@ -122,6 +122,31 @@ Hard rules (the user rejected a draft that broke them):
     Never draw a bent or broken-looking limb.
 * Never draw a body part with primitive shapes (a pill for an arm, an oval for a
   hand).
+* A hand is never cut off at the wrist. The user called floating hands "severed".
+  * `shot_hand` draws a sleeved forearm from the wrist off the panel edge opposite
+    the fingers. Choose `ang` so that arm comes from the side the owner is on:
+    `ang=0` fingers down (arm from the top edge), `180` fingers up (arm from the
+    bottom), `90` fingers toward the left (arm from the right edge), `-90` fingers
+    toward the right (arm from the left). `sleeve=` sets the sleeve colour (match
+    the owner's outfit), `sleeve=None` gives a bare arm.
+  * When the owner is in the same panel, the arm must lead back to their body: a
+    hand beside a bust holds its object with fingers up and the arm coming from
+    the bottom edge under the bust (`ang` about 160–200), never an arm from the
+    top edge.
+  * `kit.hand(...)` does the same with `arm=<length>` and `sleeve=`. Use `arm=0`
+    only when something real hides the wrist (a sleeve, a table edge, the body).
+* Standing legs are straight. The kit no longer bends a relaxed knee inward; do
+  not add knock-knees or knees bent toward each other.
+* Every chapter page runs a lettering layout script (`team/layout.js`). It moves
+  captions, bubbles and sound effects off each other, off the panel edge, off
+  every eye band and off every marked face, at the reader's real screen width.
+  Faces drawn by `hd`, `fig`, the `shot_*` helpers and the shared creatures are
+  marked automatically. Anything with a face that you draw yourself (a local
+  creature, a mask, a statue, a portrait) needs a marker: add `FA(x, y, w, h)`
+  over the face in the drawing's own coordinates, inside the same transform. The
+  user complained about text covering enemy creatures' faces.
+* `python3 cast/preview.py --chapter N --panels ...` prints `LETTERING cNpM: ...`
+  for any panel that still has text over text, eyes or a face. Fix those.
 * Check that no lettering covers a face or eyes in your render. If it does,
   change the zone, use `at=`, or make the panel taller. A full figure at scale
   0.55 or more in a panel under 700px tall has its head in the top 10%, right

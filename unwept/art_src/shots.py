@@ -75,12 +75,19 @@ def shot_back(key, h, rim="#b48cff", x=400, s=1.6, cloth="#6c6a68"):
     return _clip(h, G(_bh(key, rim=rim, cloth=cloth), x, h - 250 * s, s)), "top"
 
 
-def shot_hand(h, pose="open", x=400, y=None, s=3.2, ang=0, glove=False, skin="#e9e3ec", lit=None, side=1):
+def shot_hand(h, pose="open", x=400, y=None, s=3.2, ang=0, glove=False, skin="#e9e3ec", lit=None, side=1,
+              sleeve="#262a3a", arm=None):
+    """Hand close-up. The forearm (in a sleeve of colour `sleeve`; None = bare arm) always runs from the
+    wrist off the panel edge opposite the fingers, so the hand never floats cut off at the wrist.
+    ang rotates the hand: 0 = fingers down (arm comes from the top edge), 180 = fingers up (arm from the
+    bottom edge), 90 = fingers toward -x (arm from the right edge), -90 = fingers toward +x."""
     from cast import kit
     L = kit.norm_lit(lit)
     sk = kit.skin_tones(skin, L)
     yy = y if y is not None else h * .3
-    return _clip(h, kit.hand(x, yy, pose=pose, side=side, s=s, ang=ang, col=skin, sk=sk, L=L, glove=glove)), "top"
+    n = arm if arm is not None else (W + h) / max(s, .5)
+    return _clip(h, kit.hand(x, yy, pose=pose, side=side, s=s, ang=ang, col=skin, sk=sk, L=L, glove=glove,
+                             arm=n, sleeve=sleeve)), "top"
 
 
 def shot_impact(h, cx=400, cy=None, col="#ffffff"):

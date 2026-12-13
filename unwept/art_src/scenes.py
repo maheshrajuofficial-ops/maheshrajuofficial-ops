@@ -24,6 +24,21 @@ def vignette(W, H, op=.75):
 
 def hand2(x, y, ang=0, s=1, skin="#efd9c8", shade=None, curl=(0, 0, 0, 0), thumb=0.0, spread=1.0, nails=True,
           side=1, glove=None, cracks_col=None, lines=True):
+    """Chapter 1 hand: wrist at (x, y), fingers toward -y rotated by ang. Drawn with the cast kit's hand
+    (the old tube hand read as having an extra finger); the call signature is unchanged."""
+    from cast import kit
+    c = sum(curl) / 4
+    pose = "fist" if c > .6 else "hold" if c > .35 else "open" if spread > 1.3 else "relaxed"
+    L = dict(kit.LIT_DEFAULTS, shade=mix(shade, "#000000", .3)) if shade else None
+    col = glove or skin
+    out = kit.hand(0, 0, pose=pose, side=-side, s=1.5, ang=180, col=col, L=L, glove=bool(glove))
+    if cracks_col:
+        out += cracks(0, -30, n=4, length=34, color=cracks_col, seed=int(x + y) % 97, sw=1.6)
+    return G(out, x, y, s, rot=ang)
+
+
+def _hand2_tubes(x, y, ang=0, s=1, skin="#efd9c8", shade=None, curl=(0, 0, 0, 0), thumb=0.0, spread=1.0, nails=True,
+                 side=1, glove=None, cracks_col=None, lines=True):
     shade = shade or mix(skin, "#4a2e6e", .4)
     fill = glove or skin
     sh = shade if not glove else dark(glove, .4)

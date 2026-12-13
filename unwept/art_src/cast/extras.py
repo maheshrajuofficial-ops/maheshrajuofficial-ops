@@ -533,10 +533,10 @@ def build_figure(C_, expr=None, lit=None, rim="#9a7bff"):
                      **({"shift": Hh * FG["shift"]} if "shift" in FG else {}), **({"free_out": FG["free_out"]} if "free_out" in FG else {}))
     if FG.get("heads", 7.5) < 7.4:   # shorter skeleton: refit the free leg like june.py
         w, f = J["weight"], -J["weight"]
-        J["knee"][w] = vadd(lerp(J["hip"][w], J["ankle"][w], .5), (-w * Hh * .03, 0))
+        J["knee"][w] = stand_knee(J["hip"][w], J["ankle"][w], w, Hh, .012)
         ln = dist(J["hip"][f], J["ankle"][f]) * 1.012
         J["thigh"], J["shin"] = ln * .505, ln * .495
-        J["knee"][f] = ik2(J["hip"][f], J["ankle"][f], J["thigh"], J["shin"], bend=f)
+        J["knee"][f] = stand_knee(J["hip"][f], J["ankle"][f], f, Hh, .035)
     Hp = _head_parts(C_, X, L, body=False)
     sk = Hp["sk"]
     H = J["H"]
