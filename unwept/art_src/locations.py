@@ -552,3 +552,69 @@ def loc_records_room(W, h, seed=1):
     out.append(R(120, y0 - 10, W - 240, 34, "#2a1c14", stroke="#4a3a28", sw=2))
     out.append(R(120, y0 + 24, W - 240, 8, "#0a0608", op=.8))
     return "".join(out)
+
+
+def lantern_post(x, y, s=1, lit=True):
+    """A tall iron lantern-post of the Shallows, foot at (x, y), with a warm lamp at the top."""
+    g = R(-5, -250, 10, 250, "#1c1a24", stroke="#0a0810", sw=1.5) + R(-12, -6, 24, 8, "#2a2630")
+    g += R(-3, -250, 3, 250, "#4a4658", op=.6)
+    g += P("M -16 -250 L 16 -250 L 12 -292 L -12 -292 Z", "#2a2630", stroke="#0a0810", sw=2)
+    g += P("M -9 -256 L 9 -256 L 7 -286 L -7 -286 Z", "#ffd98a" if lit else "#3a3440", op=.95)
+    g += P("M -20 -292 L 0 -312 L 20 -292 Z", "#1c1a24", stroke="#0a0810", sw=2)
+    if lit:
+        g = C(0, -270, 90, "#ffcf7a", op=.28, flt="blur30") + g + C(0, -270, 16, "#fff3c0", op=.7, flt="blur6")
+    return G(g, x, y, s)
+
+
+def loc_shallows(W, h, seed=1, horizon=.6, posts=True):
+    """The Shallows: gray drowned ruins a student can practice in, a chain of lit iron lantern-posts across gray silt."""
+    from random import Random
+    rnd = Random(seed)
+    hy = h * horizon
+    g = vgrad(W, h, [(0, "#14101e"), (.5, "#3a3248"), (.8, "#6a5a70"), (1, "#2a2230")])
+    g += rglow(W * .5, hy, W * .6, "#d8c8e0", .22)
+    for layer, (col, hm, n) in enumerate((("#4a4258", .30, 12), ("#322c40", .40, 9), ("#201a2c", .52, 6))):
+        for i in range(n):
+            x = rnd.uniform(-30, W)
+            w = rnd.uniform(34, 92) * (1 + layer * .35)
+            bh = rnd.uniform(.3, 1) * hm * h * .6
+            top = hy - bh
+            g += P(f"M {x - w / 2:.1f} {hy + 4:.1f} L {x - w / 2:.1f} {top + rnd.uniform(0, 16):.1f} L {x - w / 6:.1f} {top - rnd.uniform(0, 12):.1f} "
+                   f"L {x + w / 3:.1f} {top + rnd.uniform(4, 22):.1f} L {x + w / 2:.1f} {top + rnd.uniform(8, 30):.1f} L {x + w / 2:.1f} {hy + 4:.1f} Z", col, op=.95)
+    g += mist(-60, hy - 90, W + 120, 150, n=5, color="#a898b8", op=.25, seed=seed, rmin=90, rmax=200)
+    g += R(0, hy, W, h - hy, "#26202e") + R(0, hy, W, 10, "#8a7a98", op=.35, flt="blur6")
+    for i in range(14):
+        g += E(rnd.uniform(0, W), rnd.uniform(hy + 20, h), rnd.uniform(30, 90), rnd.uniform(3, 8), "#14101a", op=.5)
+    if posts:
+        for i in range(6):
+            t = i / 5
+            g += lantern_post(60 + t * 680, hy + 12 + (i % 2) * 6, .45 + .0 * t)
+    return g
+
+
+def loc_sluice_gate(W, h, seed=1, horizon=.78):
+    """Sluice Gate Four: a brass-and-stone gate set into the Pale wall, the white light thinning to a see-through curtain in its frame."""
+    from random import Random
+    rnd = Random(seed)
+    hy = h * horizon
+    g = loc_pale(W, h, seed=seed, horizon=horizon)
+    gx0, gx1, gt = W * .26, W * .74, h * .14
+    g += R(gx0 - 60, gt - 30, gx1 - gx0 + 120, hy - gt + 30, "#3a3446", stroke="#14101c", sw=4)
+    for i in range(7):
+        for j in range(int((hy - gt) / 70) + 1):
+            g += R(gx0 - 60 + (i % 2) * 8, gt - 30 + j * 70, 2, 2, "#14101c", op=0)
+    for yy in range(int(gt), int(hy), 64):
+        g += P(f"M {gx0 - 60} {yy} L {gx0} {yy} M {gx1} {yy} L {gx1 + 60} {yy}", stroke="#1c1824", sw=3, op=.8)
+    g += R(gx0, gt, gx1 - gx0, hy - gt, "#f4f0ff", op=.55) + R(gx0 + 10, gt + 10, gx1 - gx0 - 20, hy - gt - 10, "#ffffff", op=.5, flt="blur14")
+    for i in range(18):
+        x = rnd.uniform(gx0 + 12, gx1 - 12)
+        g += P(f"M {x:.1f} {gt} Q {x + rnd.uniform(-10, 10):.1f} {(gt + hy) / 2:.1f} {x:.1f} {hy}", stroke="#ffffff", sw=rnd.uniform(1, 2.4), op=.4)
+    # brass frame
+    g += R(gx0 - 26, gt - 26, 26, hy - gt + 26, "#a8782e", stroke="#4a3010", sw=3) + R(gx1, gt - 26, 26, hy - gt + 26, "#a8782e", stroke="#4a3010", sw=3)
+    g += R(gx0 - 26, gt - 40, gx1 - gx0 + 52, 40, "#b8883a", stroke="#4a3010", sw=3) + R(gx0 - 26, gt - 40, gx1 - gx0 + 52, 8, "#ffe0a0", op=.5)
+    for xx in (gx0 - 13, gx1 + 13):
+        for yy in range(int(gt), int(hy) - 20, 56):
+            g += C(xx, yy + 12, 5, "#ffe0a0", stroke="#4a3010", sw=1.5)
+    g += R(W * .5 - 56, gt - 36, 112, 28, "#2a2030", rx=4)
+    g += R(0, hy, W, h - hy, "#1a1420") + R(0, hy, W, 8, "#8a7ab0", op=.3, flt="blur6")
+    return g
