@@ -1683,3 +1683,65 @@ def loc_pipe_inside(W, h, seed=1, depth=14, glow="#6a8aff"):
         out.append(E(rnd.uniform(60, 740), rnd.uniform(h * .75, h), rnd.uniform(8, 26), 3, "#e8f0ff", op=.35))
     out.append(vignette(W, h, .6))
     return "".join(out)
+
+
+def loc_siphon_chamber(W, h, seed=1, glow="#b8c8ff"):
+    """The siphon chamber on the Crown's lower level: a cold white vaulted room, brass ribs, crystal conduits along the walls, a pale tiled floor."""
+    from random import Random
+    rnd = Random(seed)
+    y0 = h * .7
+    out = [vgrad(W, h, [(0, "#2a2c3c"), (.55, "#7a8098"), (1, "#3a3c4c")])]
+    out.append(rglow(W / 2, h * .35, 380, glow, .35))
+    for x in (60, 200, 600, 740):
+        out.append(R(x - 24, 0, 48, y0 + 4, "#aeb4c6", stroke="#4a4e62", sw=2) + R(x - 24, 0, 10, y0, "#6a6e84", op=.55) + R(x + 8, 0, 10, y0, "#fff", op=.22))
+        out.append(R(x - 30, y0 - 20, 60, 24, "#8a90a6", stroke="#3a3e52", sw=2))
+    for i in range(5):
+        out.append(P(f"M 0,{40 + i * 14} Q 400,{-40 + i * 10} {W},{40 + i * 14}", stroke="#b8893a", sw=5, op=.55))
+    for x in (130, 670):
+        out.append(P(f"M {x},0 L {x},{y0}", stroke="#c8d8ff", sw=10, op=.35) + P(f"M {x},0 L {x},{y0}", stroke="#fff", sw=3, op=.5, flt="glow"))
+    out.append(R(0, y0, W, h - y0, "#9a9eb2"))
+    for i in range(9):
+        out.append(R(0, y0 + i * i * (h - y0) / 80, W, 2, "#4a4e62", op=.5))
+    for k in range(10):
+        x = rnd.uniform(0, W)
+        out.append(P(f"M {W / 2 + (x - W / 2) * .15:.0f},{y0:.0f} L {x:.0f},{h}", stroke="#4a4e62", sw=1.5, op=.4))
+    out.append(R(0, 0, W, h, "#0a0c1a", op=.3) + vignette(W, h, .5))
+    return "".join(out)
+
+
+def loc_archive_of_burdens(W, h, seed=1, cx=.5, vy=.42, lit=1.0):
+    """The Archive of Burdens: a vast crystal hall in perspective, shelves rising into darkness on both sides of a central aisle, thousands of glass vessels each holding a glowing Knot (violet, gold, crimson)."""
+    from random import Random
+    rnd = Random(seed)
+    vx, vyy = W * cx, h * vy
+    out = [vgrad(W, h, [(0, "#04030a"), (.5, "#0e0a1c"), (1, "#080610")])]
+    out.append(rglow(vx, vyy, 260, "#8a6aff", .22 * lit))
+    out.append(P(f"M 0,{h} L {vx - 70},{vyy + 40} L {vx + 70},{vyy + 40} L {W},{h} Z", "#15101f"))
+    out.append(P(f"M {vx - 12},{vyy + 40} L {vx + 12},{vyy + 40} L {W * .62},{h} L {W * .38},{h} Z", "#a8a0d8", op=.12))
+    cols = {"v": ("#b48cff", "#e8dcff"), "g": ("#ffc850", "#fff0b0"), "r": ("#ff5a6a", "#ffc0c8")}
+    pos = {"v": [], "g": [], "r": []}
+    for side in (-1, 1):
+        xa, xb = (0, vx - 70) if side < 0 else (W, vx + 70)
+        for lv in range(9):
+            t0 = lv / 9
+            ya = -h * .15 + t0 * (h * 1.05)
+            yb = vyy - 150 + (lv - 4) * 22 + 40
+            out.append(P(f"M {xa:.0f},{ya:.0f} L {xb:.0f},{yb:.0f} L {xb:.0f},{yb + 5:.0f} L {xa:.0f},{ya + 12:.0f} Z", "#3a3250", stroke="#0a0814", sw=1.2))
+            for k in range(11):
+                u = k / 11
+                f = u ** 1.5
+                x = xa + (xb - xa) * f
+                y = ya + (yb - ya) * f
+                sz = (1 - f * .85)
+                if sz < .12 or rnd.random() < .12:
+                    continue
+                kind = rnd.choice("vvvvgggr")
+                pos[kind].append((x, y - 24 * sz - 4, sz))
+    for kind, pl in pos.items():
+        c, hi = cols[kind]
+        ves = rglow(0, 0, 40, c, .55 * lit) + R(-12, -26, 24, 40, "#c8d8ff", rx=8, op=.16, stroke="#c8d8ff", sw=1.2) + E(0, -4, 6, 8, hi, flt="glow") + E(0, -5, 3, 5, "#fff")
+        rid = uid("vs")
+        out.append(f'<defs><g id="{rid}">{ves}</g></defs>' + "".join(f'<use href="#{rid}" transform="translate({x:.1f},{y:.1f}) scale({s:.2f})"/>' for x, y, s in pl))
+    out.append(particles(0, 0, W, h, n=36, color="#d8c8ff", rmax=1.6, seed=seed, op=.7))
+    out.append(R(0, 0, W, h, "#04030a", op=.18) + vignette(W, h, .55))
+    return "".join(out)
