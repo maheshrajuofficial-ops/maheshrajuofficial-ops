@@ -220,7 +220,7 @@ def MK(s, x, feet, op=None):
 
 
 def guards(places, col="#2a1e3a"):
-    return repeat(human_silhouette(220, col), places)
+    return repeat(human_silhouette(220, col) + FA(-14, -221, 28, 30), places)
 
 
 def stick(x, y, ang=-30, ln=150):

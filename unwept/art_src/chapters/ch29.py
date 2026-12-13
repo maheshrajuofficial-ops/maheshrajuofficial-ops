@@ -91,7 +91,7 @@ def legion_unit(lance=True):
     """One Pyre Legion soldier: white plate, blank visor, violet tank on the back, siphon-lance. Feet at 0, 300 tall."""
     g = E(-26, -190, 15, 36, "#7a4aff", op=.9, flt="glow", stroke="#2a1a5a", sw=2)
     g += human_silhouette(300, WHITE)
-    g += R(-20, -296, 40, 30, "#fbf8ee", rx=10, stroke="#b8a060", sw=2)
+    g += R(-20, -296, 40, 30, "#fbf8ee", rx=10, stroke="#b8a060", sw=2) + FA(-22, -298, 44, 34)
     g += R(-24, -218, 48, 8, "#d8b858", op=.9) + P("M -4,-250 l 4,-22 l 4,22 z", "#d8b858")
     if lance:
         g += P("M 36,-6 L 44,-345", stroke="#c8b070", sw=4)

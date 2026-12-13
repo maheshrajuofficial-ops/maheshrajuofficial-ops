@@ -325,7 +325,7 @@ def p23():
     h = 760
     g = gran(h, 23, 2, .45)
     L = _kit.norm_lit(FI)
-    g += _kit.hand(400, 150, pose="hold", side=1, s=3.4, ang=-15, col="#a8704a", sk=_kit.skin_tones("#a8704a", L), L=L)
+    g += _kit.hand(400, 150, pose="hold", side=1, s=3.4, ang=-15, col="#a8704a", sk=_kit.skin_tones("#a8704a", L), L=L, arm=300)
     gx, gy = _kit.hand_grip(400, 150, 1, 3.4, -15, "hold")
     g += pipe(gx - 60, gy + 10, 1.6, rot=150) + pipe_smoke(gx, gy, 200, 200, 23, .4)
     g += particles(300, 300, 300, 300, n=18, color="#ffb35a", rmax=2.6, seed=23) + vignette(W, h, .55)
@@ -340,8 +340,8 @@ def p24():
     L = _kit.norm_lit(FI)
     sk = _kit.skin_tones("#c8aa98", L)
     g += ashcap(400, 470, 1.8)
-    g += _kit.hand(330, 520, pose="open", side=-1, s=1.9, ang=50, col="#c8aa98", sk=sk, L=L)
-    g += _kit.hand(470, 520, pose="open", side=1, s=1.9, ang=-50, col="#c8aa98", sk=sk, L=L)
+    g += _kit.hand(330, 500, pose="open", side=-1, s=1.9, ang=165, col="#c8aa98", sk=sk, L=L, arm=170, sleeve="#8a7a68")
+    g += _kit.hand(470, 500, pose="open", side=1, s=1.9, ang=-165, col="#c8aa98", sk=sk, L=L, arm=170, sleeve="#8a7a68")
     g += vignette(W, h, .55)
     return panel(h, g, zone="top", at=[(4, 4, 38)])
 
@@ -560,12 +560,12 @@ def p41():
 def p42():
     h = 700
     g = gran(h, 42, 2, .3) + rglow(400, h * .35, 260, "#b78cff", .4)
-    g += hd("x_citizen_m", 210, h * .6, 1.6, dict(eyes="wide", mouth="open", brow="worried", tears=True, look=(3, -2)), FI, rot=10)
-    g += hd("brannoch", 600, h * .62, 1.5, dict(eyes="wide", mouth="open", brow="worried", look=(-3, -2)), FI, rot=-8)
     L = _kit.norm_lit(FI)
     sk = _kit.skin_tones("#c8aa98", L)
-    g += _kit.hand(330, h * .3, pose="open", side=1, s=2.0, ang=120, col="#c8aa98", sk=sk, L=L)
-    g += _kit.hand(480, h * .28, pose="open", side=-1, s=2.0, ang=-120, col="#c8aa98", sk=sk, L=L)
+    g += _kit.hand(330, h * .3, pose="open", side=1, s=2.0, ang=-172, col="#c8aa98", sk=sk, L=L, arm=420, sleeve="#4a4038")
+    g += _kit.hand(480, h * .28, pose="open", side=-1, s=2.0, ang=172, col="#c8aa98", sk=sk, L=L, arm=420, sleeve="#4a4038")
+    g += hd("x_citizen_m", 210, h * .6, 1.6, dict(eyes="wide", mouth="open", brow="worried", tears=True, look=(3, -2)), FI, rot=10)
+    g += hd("brannoch", 600, h * .62, 1.5, dict(eyes="wide", mouth="open", brow="worried", look=(-3, -2)), FI, rot=-8)
     g += knot_glow(400, h * .08, 22, 42) + vignette(W, h, .55)
     return panel(h, g, zone="split", at=[None, None])
 
