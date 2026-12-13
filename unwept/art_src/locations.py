@@ -1822,3 +1822,239 @@ def loc_wick_hall(W, h, seed=1, hy=.74):
     out.append(particles(0, 0, W, fy, n=30, color="#ffe9b0", rmax=1.8, seed=seed, op=.7))
     out.append(R(0, 0, W, h, "#0a0614", op=.18) + vignette(W, h, .45))
     return "".join(out)
+
+
+# ------------------------------------------------------------------ Inside the Wick (Ch 36)
+_WG, _WGH, _WC = "#d8b060", "#fff0c0", "#e8dcc0"
+
+
+def _wick_sky(W, h, top="#1a1228", mid="#4a3c58", bot="#b8a070"):
+    return vgrad(W, h, [(0, top), (.55, mid), (1, bot)])
+
+
+def _crystal_shards(rnd, x0, x1, y0, y1, n, col=_WC, op=.5):
+    out = []
+    for _ in range(n):
+        x, y = rnd.uniform(x0, x1), rnd.uniform(y0, y1)
+        w, hh = rnd.uniform(10, 34), rnd.uniform(40, 130)
+        out.append(P(f"M {x:.0f},{y:.0f} l {w / 2:.0f},{-hh * .3:.0f} l {w / 2:.0f},{hh * .3:.0f} l {-w / 2:.0f},{hh * .7:.0f} Z", col, stroke="#7a6a58", sw=1.5, op=op))
+    return "".join(out)
+
+
+def loc_wick_core(W, h, seed=1, cx=.5, shaft=.14, up=True):
+    """Inside the Wick looking up the hollow spire: stacked white-gold crystal tiers (gold-edged rings) narrowing toward a single point of brilliance, the blinding central shaft of the draw rising up the middle."""
+    from random import Random
+    rnd = Random(seed)
+    X = W * cx
+    out = [_wick_sky(W, h, "#0e0a1a", "#3a2e48", "#8a7650")]
+    # tiers: rings shrinking upward
+    n = 9
+    for i in range(n):
+        f = i / (n - 1)
+        y = h * (.1 + .8 * f ** 1.15)
+        rx = W * (.12 + .62 * f ** 1.1)
+        ry = 6 + 40 * f
+        out.append(E(X, y + ry * .6, rx, ry, "#1a1224", op=.65))
+        out.append(E(X, y, rx, ry, "#6a5a70", stroke=_WG, sw=2 + 4 * f, op=.9))
+        out.append(P(f"M {X - rx:.0f},{y:.0f} L {X - rx:.0f},{y + h * .06 * (.3 + f):.0f} M {X + rx:.0f},{y:.0f} L {X + rx:.0f},{y + h * .06 * (.3 + f):.0f}", stroke=_WG, sw=3 + 3 * f, op=.8))
+        out.append(_crystal_shards(rnd, X - rx, X + rx, y - ry, y + ry * .6, 4 + int(f * 6), op=.4))
+    # shaft
+    sw = W * shaft
+    out.append(rglow(X, h * .5, W * .6, "#fff6d8", .55))
+    gid = uid("sh")
+    out.append(f'<defs><linearGradient id="{gid}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffe6a8" stop-opacity="0"/><stop offset=".25" stop-color="#fff6d8"/><stop offset=".5" stop-color="#fff"/><stop offset=".75" stop-color="#fff6d8"/><stop offset="1" stop-color="#ffe6a8" stop-opacity="0"/></linearGradient></defs>')
+    out.append(R(X - sw * 1.6, 0, sw * 3.2, h, f"url(#{gid})", op=.45, flt="blur14"))
+    out.append(R(X - sw / 2, 0, sw, h, f"url(#{gid})"))
+    if up:
+        out.append(rglow(X, h * .05, 120, "#fff", 1))
+        out.append(C(X, h * .05, 16, "#fff", flt="glow2"))
+    out.append(particles(0, 0, W, h, n=44, color="#ffe9b0", rmax=2.2, seed=seed, op=.8))
+    return "".join(out)
+
+
+def loc_wick_garden(W, h, seed=1, hy=.6):
+    """The Root Garden, Tier I of the Wick: a forest of white-gold crystal trees with faceted gold leaves over winding pale paths, a shaft of light behind."""
+    from random import Random
+    rnd = Random(seed)
+    fy = h * hy
+    out = [_wick_sky(W, h, "#1a1228", "#5a4a60", "#d8c088")]
+    out.append(rglow(W * .5, fy * .8, 380, "#fff0c0", .5))
+    out.append(R(W * .44, 0, W * .12, fy, "#fff6d8", op=.35, flt="blur14"))
+    out.append(R(0, fy, W, h - fy, "#8a7e90"))
+    out.append(vgrad(W, h - fy, [(0, "#c8bcc4"), (1, "#4a3e54")], 0, fy))
+    trees = sorted([(rnd.uniform(-20, W + 20), rnd.random()) for _ in range(15)], key=lambda t: t[1])
+    for x, f in trees:
+        base = fy + 6 + f * (h - fy) * .7
+        s = .35 + f * 1.0
+        th = 230 * s
+        out.append(E(x, base, 60 * s, 8 * s, "#000", op=.3, flt="blur6"))
+        out.append(P(f"M {x - 12 * s:.0f},{base:.0f} C {x - 6 * s:.0f},{base - th * .5:.0f} {x - 14 * s:.0f},{base - th * .8:.0f} {x:.0f},{base - th:.0f} C {x + 14 * s:.0f},{base - th * .8:.0f} {x + 6 * s:.0f},{base - th * .5:.0f} {x + 12 * s:.0f},{base:.0f} Z", "#e0d4c0", stroke="#6a5a58", sw=2))
+        for k in range(7):
+            a = rnd.uniform(0, math.tau)
+            lx, ly = x + math.cos(a) * 70 * s * rnd.uniform(.3, 1), base - th - 10 * s + math.sin(a) * 50 * s * rnd.uniform(.3, 1)
+            r_ = 26 * s * rnd.uniform(.7, 1.2)
+            out.append(P(f"M {lx:.0f},{ly - r_:.0f} L {lx + r_ * .7:.0f},{ly:.0f} L {lx:.0f},{ly + r_:.0f} L {lx - r_ * .7:.0f},{ly:.0f} Z", "#ffe6a8" if k % 2 else "#fff6d8", stroke=_WG, sw=1.5, op=.85))
+    out.append(P(f"M {W * .5:.0f},{fy:.0f} C {W * .3:.0f},{fy + (h - fy) * .3:.0f} {W * .8:.0f},{fy + (h - fy) * .55:.0f} {W * .5:.0f},{h}", stroke="#fff0c0", sw=22, op=.25))
+    out.append(particles(0, 0, W, h, n=30, color="#ffe9b0", rmax=2, seed=seed, op=.7))
+    return "".join(out)
+
+
+def loc_wick_gallery(W, h, seed=1, curtain=.5, pulse=1.0):
+    """The Gallery of Pulses, Tier II of the Wick: a long crystal hall in one-point perspective crossed by a curtain of white light (curtain = depth 0 far .. 1 near; pulse = brightness)."""
+    from random import Random
+    rnd = Random(seed)
+    vx, vy = W / 2, h * .46
+    out = [vgrad(W, h, [(0, "#120c1e"), (.5, "#2e2438"), (1, "#5a4a60")])]
+    out.append(rglow(vx, vy, 300, "#ffe6a8", .4))
+    out.append(P(f"M {vx - 70:.0f},{vy - 60:.0f} L {vx + 70:.0f},{vy - 60:.0f} L {vx + 70:.0f},{vy + 40:.0f} L {vx - 70:.0f},{vy + 40:.0f} Z", "#fff0c0", op=.8))
+    out.append(P(f"M -20,{h} L {vx - 70:.0f},{vy + 40:.0f} L {vx + 70:.0f},{vy + 40:.0f} L {W + 20},{h} Z", "#8a7e98"))
+    out.append(P(f"M -20,0 L {vx - 70:.0f},{vy - 60:.0f} L {vx - 70:.0f},{vy + 40:.0f} L -20,{h} Z", "#3a3048"))
+    out.append(P(f"M {W + 20},0 L {vx + 70:.0f},{vy - 60:.0f} L {vx + 70:.0f},{vy + 40:.0f} L {W + 20},{h} Z", "#3a3048"))
+    out.append(P(f"M -20,0 L {vx - 70:.0f},{vy - 60:.0f} L {vx + 70:.0f},{vy - 60:.0f} L {W + 20},0 Z", "#1c1428"))
+    for i in range(8):
+        t = (i / 8) ** 1.7 + .03
+        x = vx - 70 - (vx + 20) * t
+        for sd, xx in ((-1, x), (1, W - x)):
+            out.append(P(f"M {xx:.0f},{vy - 60 - (vy - 60) * t:.0f} L {xx:.0f},{vy + 40 + (h - vy - 40) * t:.0f}", stroke=_WG, sw=2 + 8 * t, op=.7))
+        out.append(P(f"M {x:.0f},{vy + 40 + (h - vy - 40) * t:.0f} L {W - x:.0f},{vy + 40 + (h - vy - 40) * t:.0f}", stroke="#2a2238", sw=1 + 3 * t, op=.6))
+    # curtain
+    t = curtain
+    hw = 70 + (vx + 20 - 70) * t
+    yt, yb = vy - 60 - (vy - 60) * t, vy + 40 + (h - vy - 40) * t
+    out.append(R(vx - hw, yt, 2 * hw, yb - yt, "#fff6d8", op=.35 * pulse, flt="blur6"))
+    for k in range(14):
+        xx = vx - hw + (2 * hw) * (k + .5) / 14
+        out.append(P(f"M {xx:.0f},{yt:.0f} L {xx:.0f},{yb:.0f}", stroke="#fff", sw=2 + 8 * t, op=.5 * pulse))
+    out.append(R(vx - hw, yb - 4, 2 * hw, 6, "#fff", op=.9 * pulse, flt="glow"))
+    out.append(particles(0, 0, W, h, n=24, color="#ffe9b0", rmax=2, seed=seed, op=.6))
+    return "".join(out)
+
+
+def gear_shape(cx, cy, r, teeth=14, rot=0.0, col="#e8dcc0", edge="#7a6a58", hub="#d8b060"):
+    """A crystal gear (flat, faceted): used by the Gearwork Stair."""
+    pts = []
+    for i in range(teeth * 2):
+        a = rot + math.pi * i / teeth
+        rr = r if i % 2 == 0 else r * .84
+        for da in (-.02, .02):
+            pts.append(f"{cx + math.cos(a + da * (2 if i % 2 == 0 else 3)) * rr:.0f},{cy + math.sin(a + da * (2 if i % 2 == 0 else 3)) * rr:.0f}")
+    g = P("M " + " L ".join(pts) + " Z", col, stroke=edge, sw=3)
+    g += C(cx, cy, r * .6, "none", stroke=edge, sw=2) + C(cx, cy, r * .22, hub, stroke=edge, sw=2)
+    for i in range(6):
+        a = rot + math.tau * i / 6
+        g += P(f"M {cx:.0f},{cy:.0f} L {cx + math.cos(a) * r * .6:.0f},{cy + math.sin(a) * r * .6:.0f}", stroke=edge, sw=2, op=.6)
+    return g
+
+
+def loc_wick_gears(W, h, seed=1):
+    """The Gearwork Stair, Tier III of the Wick: enormous rotating white-gold crystal gears meshing up a hollow shaft, glowing light behind, floating platforms."""
+    from random import Random
+    rnd = Random(seed)
+    out = [_wick_sky(W, h, "#0e0a1a", "#3a2e48", "#a89060")]
+    out.append(rglow(W * .5, h * .4, 380, "#fff0c0", .5))
+    out.append(R(W * .45, 0, W * .1, h, "#fff6d8", op=.3, flt="blur14"))
+    gs = [(120, h * .78, 150), (330, h * .66, 130), (560, h * .56, 150), (740, h * .4, 120), (520, h * .3, 110), (300, h * .2, 130), (110, h * .3, 100), (700, h * .12, 90)]
+    for i, (x, y, r) in enumerate(gs):
+        out.append(gear_shape(x, y, r, 12 + i % 3 * 2, rot=rnd.uniform(0, 1), col="#e8dcc0" if i % 2 else "#d8cca8"))
+    out.append(R(0, 0, W, h, "#0a0614", op=.12))
+    out.append(particles(0, 0, W, h, n=26, color="#ffe9b0", rmax=2, seed=seed, op=.7))
+    return "".join(out)
+
+
+def loc_wick_atrium(W, h, seed=1, hy=.58):
+    """The Drowned Atrium, Tier IV of the Wick: a vast crystal hall flooded knee-deep with luminous water, columns reflected in a glowing floor, mist hanging low."""
+    from random import Random
+    rnd = Random(seed)
+    fy = h * hy
+    out = [vgrad(W, h, [(0, "#0a0818"), (.5, "#24304a"), (1, "#2a4a60")])]
+    out.append(rglow(W * .5, fy, 360, "#a8e8ff", .35))
+    for side in (-1, 1):
+        for i in range(8):
+            f = i / 8
+            x = W / 2 + side * (80 + f * 360)
+            wdt = 18 + f * 56
+            out.append(R(x - wdt / 2, h * .02, wdt, fy - h * .02, "#d8e0e0", stroke="#4a5a68", sw=2, op=.35 + f * .5))
+            out.append(R(x - wdt / 2, fy, wdt, h - fy, "#d8e8f0", op=.12 + f * .1))
+    out.append(R(0, fy, W, h - fy, "#2a5a78"))
+    out.append(vgrad(W, h - fy, [(0, "#7ac8e0"), (1, "#18384e")], 0, fy))
+    for i in range(14):
+        y = fy + 4 + i * i * (h - fy) / 200
+        out.append(P(f"M {rnd.uniform(0, W * .5):.0f},{y:.0f} l {rnd.uniform(60, 220):.0f},0", stroke="#e8fbff", sw=1.5 + i * .1, op=.4))
+    out.append(mist(-40, fy - 40, W + 80, 120, n=6, color="#a8d8f0", op=.4, seed=seed, rmin=80, rmax=180))
+    out.append(particles(0, 0, W, fy, n=20, color="#d8f4ff", rmax=1.8, seed=seed, op=.6))
+    return "".join(out)
+
+
+def loc_wick_bridge(W, h, seed=1, by=.52, deck=True):
+    """The Long Bridge, Tier V of the Wick: a narrow crystal span across the hollow core, the blinding shaft of the draw glowing below and the spire's tiers rising above."""
+    from random import Random
+    rnd = Random(seed)
+    y = h * by
+    out = [vgrad(W, h, [(0, "#0e0a1a"), (.45, "#3a2e48"), (1, "#fff0c8")])]
+    for i in range(5):
+        yy = h * (.06 + i * .075)
+        out.append(E(W / 2, yy, W * (.3 + i * .1), 8 + i * 5, "#4a3c58", stroke=_WG, sw=2 + i, op=.75))
+    out.append(rglow(W / 2, h * 1.02, W * .8, "#fff6d8", .95))
+    out.append(R(W * .3, y, W * .4, h - y, "#fff6d8", op=.6, flt="blur30"))
+    out.append(R(W * .4, y, W * .2, h - y, "#fff", op=.85, flt="blur14"))
+    out.append(R(0, y + 8, W * .22, h - y, "#2a2038", op=.7))
+    out.append(R(W * .78, y + 8, W * .22, h - y, "#2a2038", op=.7))
+    if deck:
+        out.append(R(-10, y - 6, W + 20, 22, "#e8dcc0", stroke="#7a6a58", sw=2))
+        out.append(R(-10, y - 6, W + 20, 5, "#fff", op=.8))
+        out.append(R(-10, y + 16, W + 20, 8, _WG, op=.8))
+        for k in range(11):
+            x = (k + .5) * W / 11
+            out.append(R(x - 3, y - 40, 6, 36, _WG, op=.85))
+        out.append(R(-10, y - 42, W + 20, 5, _WG, op=.85))
+    out.append(particles(0, 0, W, h, n=28, color="#fff0c0", rmax=2.2, seed=seed, op=.7))
+    return "".join(out)
+
+
+def loc_wick_tower(W, h, seed=1, door=True):
+    """The Tower, Tier VI of the Wick: the narrowing crystal peak seen from inside, a spiral stair of pale steps winding up its walls toward a plain crystal door at the very top, light seeping around it."""
+    from random import Random
+    rnd = Random(seed)
+    cx = W / 2
+    out = [_wick_sky(W, h, "#fff0c8", "#6a5a70", "#1a1228")]
+    out.append(P(f"M -20,{h} L -20,0 L {cx - 90:.0f},0 L {cx - 60:.0f},{h * .12:.0f} L {cx - 200:.0f},{h} Z", "#2a2238", op=.9))
+    out.append(P(f"M {W + 20},{h} L {W + 20},0 L {cx + 90:.0f},0 L {cx + 60:.0f},{h * .12:.0f} L {cx + 200:.0f},{h} Z", "#2a2238", op=.9))
+    n = 18
+    for i in range(n):
+        f = i / (n - 1)
+        y = h * (.94 - .78 * f)
+        half = 300 - 230 * f
+        ph = i * .9
+        x = cx + math.sin(ph) * half
+        w = 80 - 45 * f
+        out.append(R(x - w / 2, y, w, 12 + 10 * (1 - f), "#e8dcc0", stroke="#6a5a58", sw=2))
+        out.append(R(x - w / 2, y, w, 3, "#fff", op=.8))
+        out.append(R(x - w / 2 + 4, y + 10, w - 8, 8 + 6 * (1 - f), "#4a3c58", op=.7))
+    if door:
+        out.append(rglow(cx, h * .1, 160, "#fff6d8", .9))
+        out.append(R(cx - 26, h * .05, 52, h * .07, "#e8dcc0", stroke=_WG, sw=3))
+        out.append(R(cx - 22, h * .055, 44, h * .06, "#fff6d8", op=.8, flt="glow"))
+    out.append(particles(0, 0, W, h, n=18, color="#ffe9b0", rmax=1.8, seed=seed, op=.6))
+    return "".join(out)
+
+
+def loc_wick_heart(W, h, seed=1, glow=1.0):
+    """The Heart, the summit chamber of the Wick: a vast sphere of white-gold crystal ribs and facets, brilliant light pooling at its centre, threads of light running in the walls."""
+    from random import Random
+    rnd = Random(seed)
+    cx, cy, R_ = W / 2, h * .46, W * .72
+    out = [vgrad(W, h, [(0, "#18102a"), (.5, "#4a3c58"), (1, "#18102a")])]
+    out.append(C(cx, cy, R_, "#8a7a6a", stroke=_WG, sw=8, op=.9))
+    out.append(rglow(cx, cy, R_ * 1.05, "#fff6d8", .85 * glow))
+    for k in range(10):
+        a = math.pi * k / 10
+        out.append(E(cx, cy, R_ * abs(math.cos(a)) + 2, R_, "none", stroke=_WG, sw=3, op=.55))
+    for k in range(7):
+        out.append(E(cx, cy, R_, R_ * (k + 1) / 8, "none", stroke="#fff0c0", sw=2, op=.35))
+    for _ in range(26):
+        a = rnd.uniform(0, math.tau)
+        r1 = R_ * rnd.uniform(.5, .98)
+        out.append(P(f"M {cx:.0f},{cy:.0f} Q {cx + math.cos(a + .4) * r1 * .6:.0f},{cy + math.sin(a + .4) * r1 * .6:.0f} {cx + math.cos(a) * r1:.0f},{cy + math.sin(a) * r1:.0f}", stroke="#fff0b0", sw=2, op=.5, flt="glow"))
+    out.append(_crystal_shards(rnd, 0, W, 0, h, 22, op=.35))
+    out.append(particles(0, 0, W, h, n=44, color="#ffe9b0", rmax=2.4, seed=seed, op=.8))
+    return "".join(out)
