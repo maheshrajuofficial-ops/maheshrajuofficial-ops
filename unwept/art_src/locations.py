@@ -1234,3 +1234,96 @@ def loc_stairwell(W, h, seed=1):
     out.append(rglow(W * .72, h * .2, 260, "#ffcf8a", .35) + C(W * .72, h * .2, 14, "#fff0c0", flt="glow"))
     out.append(mist(0, h * .5, W, h * .5, n=4, color="#4a3a66", op=.16, seed=seed))
     return "".join(out)
+
+
+# ---------------------------------------------------------------- Arc 2: the trunks and the Weeping Vents
+def pipe_band(x0, y0, x1, y1, th=60, col="#6a4a24", hi="#d8a85a", bands=7, glow=False):
+    """A brass-banded trunk pipe drawn as a thick tube between two points (round highlight, rivet bands)."""
+    ang = math.atan2(y1 - y0, x1 - x0)
+    nx, ny = -math.sin(ang), math.cos(ang)
+    hx, hy_ = th / 2 * nx, th / 2 * ny
+    g = P(f"M {x0 + hx:.1f} {y0 + hy_:.1f} L {x1 + hx:.1f} {y1 + hy_:.1f} L {x1 - hx:.1f} {y1 - hy_:.1f} L {x0 - hx:.1f} {y0 - hy_:.1f} Z", col, stroke="#120a06", sw=3)
+    g += P(f"M {x0 - hx * .55:.1f} {y0 - hy_ * .55:.1f} L {x1 - hx * .55:.1f} {y1 - hy_ * .55:.1f}", stroke=hi, sw=max(2, th * .12), op=.55, flt="blur4")
+    g += P(f"M {x0 + hx * .7:.1f} {y0 + hy_ * .7:.1f} L {x1 + hx * .7:.1f} {y1 + hy_ * .7:.1f}", stroke="#05030a", sw=max(2, th * .18), op=.5)
+    for i in range(bands):
+        t = (i + .5) / bands
+        bx, by = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t
+        g += P(f"M {bx + hx * 1.06:.1f} {by + hy_ * 1.06:.1f} L {bx - hx * 1.06:.1f} {by - hy_ * 1.06:.1f}", stroke="#b8883a", sw=max(3, th * .13)) \
+            + P(f"M {bx + hx * 1.06:.1f} {by + hy_ * 1.06:.1f} L {bx - hx * 1.06:.1f} {by - hy_ * 1.06:.1f}", stroke="#2a1808", sw=1.5, op=.7)
+    if glow:
+        g += P(f"M {x0:.1f} {y0:.1f} L {x1:.1f} {y1:.1f}", stroke="#9a6cff", sw=th * .5, op=.18, flt="blur14")
+    return g
+
+
+def loc_trunk_pipe(W, h, seed=1, horizon=.55, mode="side"):
+    """A colossal brass-banded trunk pipe in the Spill, running off into the mist on stone pylons (mode 'side'); mode 'top' = the pipe's top surface seen from a walker, a broad brass deck vanishing into mist."""
+    from random import Random
+    rnd = Random(seed)
+    hy = h * horizon
+    g = vgrad(W, h, [(0, "#0d0618"), (.5, "#2a1448"), (1, "#0a0614")]) + rglow(W * .3, hy, W * .5, "#8a5cff", .25)
+    g += particles(0, 0, W, hy, n=24, color="#c9a5ff", rmax=1.8, seed=seed)
+    if mode == "top":
+        g += R(0, hy, W, h - hy, "#120a1e")
+        vx = W * .4
+        g += P(f"M {vx - 20:.0f} {hy:.0f} L {vx + 20:.0f} {hy:.0f} L {W + 160} {h} L -160 {h} Z", "#6a4a24", stroke="#120a06", sw=3)
+        g += P(f"M {vx - 6:.0f} {hy:.0f} L {vx + 6:.0f} {hy:.0f} L {W * .75:.0f} {h} L {W * .25:.0f} {h} Z", "#d8a85a", op=.22, flt="blur14")
+        for i in range(9):
+            t = (i / 9) ** 1.8
+            y = hy + (h - hy) * (t + .02)
+            half = 20 + (W * .5 + 160 - 20) * (t + .02)
+            g += P(f"M {vx - half:.0f} {y:.0f} L {vx + half:.0f} {y:.0f}", stroke="#b8883a", sw=3 + t * 16) + P(f"M {vx - half:.0f} {y + 2 + t * 8:.0f} L {vx + half:.0f} {y + 2 + t * 8:.0f}", stroke="#120a06", sw=1.5 + t * 3, op=.6)
+        g += mist(-60, hy - 30, W + 120, 120, n=6, color="#6a4aa8", op=.4, seed=seed, rmin=80, rmax=200)
+        return g
+    g += drowned_ruins(W, h, horizon=horizon, seed=seed, detail=.6) + silt_ground(W, h, hy + h * .08, seed=seed)
+    y0, y1 = h * .46, hy - 8
+    for x in (80, 250, 440, 640):
+        top = y0 + (y1 - y0) * (x / W) * .0
+        g += R(x - 20, hy - 70 + (x * .0), 40, h - hy + 70, "#2a2432", stroke="#0c0812", sw=3)
+    g += pipe_band(-40, h * .5, W + 40, h * .62 - 120, 110, bands=9)
+    g += mist(-60, hy - 20, W + 120, 120, n=6, color="#6a4aa8", op=.35, seed=seed + 1, rmin=80, rmax=190)
+    return g
+
+
+def loc_weeping_vents(W, h, seed=1, horizon=.62, surge=False):
+    """The Weeping Vents: a vast crater basin with a black lake, seven colossal brass-and-stone chimneys exhaling towering violet-black plumes that roll out over the land (the Spill). surge=True makes every plume erupt."""
+    from random import Random
+    rnd = Random(seed)
+    hy = h * horizon
+    g = vgrad(W, h, [(0, "#06020c"), (.5, "#1c0c34"), (1, "#0a0614")])
+    g += rglow(W * .5, hy, W * .7, "#6a3acc", .35 if surge else .22)
+    xs = [95, 215, 330, 450, 560, 665, 745]
+    sizes = [.8, 1.0, .75, 1.1, .85, 1.0, .7]
+    # far crater rim
+    rim = f"M 0 {hy:.0f} " + "".join(f"L {x} {hy - rnd.uniform(6, 34):.0f} " for x in range(40, W, 60)) + f"L {W} {hy:.0f} L {W} {h} L 0 {h} Z"
+    g += P(rim, "#0a0614")
+    g += R(0, hy, W, h * .95 - hy, "#04030a") + E(W * .5, hy + (h - hy) * .35, W * .52, (h - hy) * .3, "#0c0a22", op=.8)
+    for i in range(14):
+        g += E(rnd.uniform(60, W - 60), rnd.uniform(hy + 12, h * .9), rnd.uniform(30, 90), rnd.uniform(2, 4), "none", stroke="#6a5ad8", sw=1.2, op=round(rnd.uniform(.15, .4), 2))
+    # plumes first, behind chimneys
+    for x, sz in zip(xs, sizes):
+        by = hy + 18 + sz * 36
+        top = h * (.04 if surge else .12)
+        pl = ""
+        steps = 7
+        for k in range(steps):
+            t = k / (steps - 1)
+            y = by - 60 * sz - (by - top) * t
+            r = 26 * sz + 120 * t * (1.5 if surge else 1.0) * sz
+            pl += E(x + rnd.uniform(-20, 20) * t, y, r * .55, r * .8, "#7a4ac8" if k % 2 else "#4a2490", op=.95)
+        g += G(pl, 0, 0, 1, flt="blur14", op=.95 if surge else .85)
+        g += P(f"M {x} {by - 70 * sz:.0f} L {x + 30 * sz:.0f} {top:.0f}", stroke="#c9a5ff", sw=3, op=.18, flt="blur6")
+    for x, sz in zip(xs, sizes):
+        by = hy + 18 + sz * 36
+        ch = 110 * sz
+        cw = 34 * sz
+        g += E(x, by, cw * 1.7, 8 * sz, "#000", op=.6, flt="blur6")
+        g += P(f"M {x - cw:.0f} {by:.0f} L {x - cw * .62:.0f} {by - ch:.0f} L {x + cw * .62:.0f} {by - ch:.0f} L {x + cw:.0f} {by:.0f} Z", "#2c2630", stroke="#0c0812", sw=3)
+        for k in (.25, .55, .85):
+            g += P(f"M {x - cw * (1 - .38 * k):.0f} {by - ch * k:.0f} L {x + cw * (1 - .38 * k):.0f} {by - ch * k:.0f}", stroke="#b8883a", sw=5 * sz + 1)
+        g += E(x, by - ch, cw * .66, 6 * sz, "#b48cff", op=.9) + rglow(x, by - ch, 60 * sz, "#9a6cff", .6 if surge else .35)
+    # mist rolling out over the land at the rim
+    g += mist(-80, hy - 40, W + 160, 120, n=8, color="#5a3a9a", op=.45, seed=seed, rmin=90, rmax=220)
+    # near rim silhouette
+    nr = f"M 0 {h} L 0 {h * .9:.0f} " + "".join(f"L {x} {h * .9 + rnd.uniform(-10, 14):.0f} " for x in range(60, W + 60, 70)) + f"L {W} {h} Z"
+    g += P(nr, "#05030a", stroke="#1a1030", sw=2)
+    return g
