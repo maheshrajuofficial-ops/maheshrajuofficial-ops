@@ -76,7 +76,7 @@ def holdhand(h, pose, x, y, s, ang, kind, lit=None, glove=False, side=1):
     sk = kit.skin_tones("#e9e3ec", L)
     gx, gy = kit.hand_grip(x, y, side, s, ang, pose)
     p = prop(kind, gx, gy, s * 1.4, rot=ang + 180) if kind else ""
-    return clipg(0, 0, W, h, p + kit.hand(x, y, pose=pose, side=side, s=s, ang=ang, col="#e9e3ec", sk=sk, L=L, glove=glove))
+    return clipg(0, 0, W, h, p + kit.hand(x, y, pose=pose, side=side, s=s, ang=ang, col="#e9e3ec", sk=sk, L=L, glove=glove, arm=1600 / s, sleeve="#262a3a"))
 
 
 def lay_jonah(x, y, s, lit=DA, expr=None, rot=78):

@@ -77,7 +77,7 @@ def pipe_smoke(x, y, w=240, h=160, seed=3, op=.45):
 def plate_hand(h, x, y, s=3.0, ang=0, pose="open", side=1, lit=VI, clipped=True):
     L = _kit.norm_lit(lit)
     sk = _kit.skin_tones("#17121f", L)
-    hh = _kit.hand(x, y, pose=pose, side=side, s=s, ang=ang, col="#17121f", sk=sk, L=L)
+    hh = _kit.hand(x, y, pose=pose, side=side, s=s, ang=ang, col="#17121f", sk=sk, L=L, arm=1600 / s, sleeve="#1e2433")
     # obsidian plates along the wrist
     pl = ""
     for i in range(4):
@@ -466,7 +466,7 @@ def p34():
     s, z = shot_back("wren", h, rim="#ffb35a", x=400, s=1.5)
     g += s + plate_hand(h, 650, 590, 2.6, 0, "open", 1, VI)
     L = _kit.norm_lit(VI)
-    g += _kit.hand(150, 600, pose="relaxed", side=-1, s=2.2, ang=0, col="#e9e3ec", sk=_kit.skin_tones("#e9e3ec", L), L=L) + ashcap(150, 690, 1.1)
+    g += _kit.hand(150, 600, pose="relaxed", side=-1, s=2.2, ang=0, col="#e9e3ec", sk=_kit.skin_tones("#e9e3ec", L), L=L, arm=700, sleeve="#262a3a") + ashcap(150, 690, 1.1)
     g += vignette(W, h, .55)
     return panel(h, g, zone="top")
 

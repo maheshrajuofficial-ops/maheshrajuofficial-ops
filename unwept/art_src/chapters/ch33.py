@@ -27,8 +27,10 @@ def lt(mood):
     return light_for(mood) or VI
 
 
-def ghand(x, y, s=1.4, side=1, ang=180, pose="open", lit=None, glove=False, skin="#e9e3ec", arm=0, sleeve=None):
+def ghand(x, y, s=1.4, side=1, ang=180, pose="open", lit=None, glove=False, skin="#e9e3ec", arm=None, sleeve="#262a3a"):
+    """Hand insert; a sleeved forearm runs off the panel opposite the fingers (arm=0 hides it)."""
     from cast import kit
+    arm = 1600 / s if arm is None else arm
 
     def mk():
         L = kit.norm_lit(lit)

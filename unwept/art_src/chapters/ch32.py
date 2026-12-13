@@ -275,8 +275,10 @@ def p14():
     return pt(h, g, zone="top", at=[(52, 4, 44), (52, 20, 44)])
 
 
-def rhand(x, y, s=1.4, side=1, ang=180, pose="open", lit=None, skin="#e9e3ec", arm=0, sleeve=None):
+def rhand(x, y, s=1.4, side=1, ang=180, pose="open", lit=None, skin="#e9e3ec", arm=None, sleeve="#262a3a"):
+    """Hand insert; a sleeved forearm runs off the panel opposite the fingers (arm=0 hides it)."""
     from cast import kit
+    arm = 1600 / s if arm is None else arm
     def mk():
         L = kit.norm_lit(lit)
         sk = kit.skin_tones(skin, L)

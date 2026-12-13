@@ -358,7 +358,7 @@ def hands_up(places, lit=None, ang=0, pose="open"):
     g = ""
     for x, y, s, skin in places:
         sk = kit.skin_tones(skin, L)
-        inner = _ck.reuse("h40", (skin, pose, ang, lit), lambda: kit.hand(0, 0, pose=pose, side=1, s=1, ang=ang, col=skin, sk=sk, L=L, glove=False))
+        inner = _ck.reuse("h40", (skin, pose, ang, lit), lambda: kit.hand(0, 0, pose=pose, side=1, s=1, ang=ang, col=skin, sk=sk, L=L, glove=False, arm=1600, sleeve="#2a2d3d"))
         g += G(inner, x, y, s)
     return g
 

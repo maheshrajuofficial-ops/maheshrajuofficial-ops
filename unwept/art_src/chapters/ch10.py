@@ -287,7 +287,7 @@ def p19():
     g += R(60, h * .6 - 20, 680, 18, "#2a2a34", stroke="#0a0a10", sw=2)
     g += P(f"M 0 {h * .34} C 150 {h * .4} 250 {h * .46} 340 {h * .52}", stroke="#5a78b8", sw=14, op=.6)
     g += boat(420, h * .6 - 48, 1.4, 14, "#e8dcc0")
-    g += _kit.hand(600, -20, pose="open", side=1, s=1.6, ang=15, col="#e0cdbd", L=_kit.norm_lit(RA))
+    g += _kit.hand(600, -20, pose="open", side=1, s=1.6, ang=15, col="#e0cdbd", L=_kit.norm_lit(RA), arm=1000, sleeve="#262a3a")
     g += rain(W, h, n=120, color="#d8e4ff", op=.4, seed=20) + vignette(W, h, .6)
     return panel(h, g, zone="left", at=[])
 
@@ -358,7 +358,7 @@ def p25():
     g = vgrad(W, h, [(0, "#3a2a10"), (1, "#14100a")]) + R(160, 40, 480, 480, "#b88a40", rx=16, stroke="#3a2a08", sw=6)
     g += P("M 400 120 L 400 160 M 360 160 L 440 160 L 430 400 L 370 400 Z", "#fff0c0", stroke="#3a2a08", sw=4, op=.9)
     g += rglow(400, 300, 400, "#ffffff", .85) + speed_lines(400, 300, W, h, n=80, r0=90, color="#ffffff", op=.5, seed=25)
-    g += _kit.hand(400, -40, pose="open", side=1, s=3.0, ang=0, col="#ead8c8", L=_kit.norm_lit(GO))
+    g += _kit.hand(400, -40, pose="open", side=1, s=3.0, ang=0, col="#ead8c8", L=_kit.norm_lit(GO), arm=533, sleeve="#262a3a")
     g += rglow(400, 330, 200, "#ffffff", .6)
     return panel(h, g, zone="bottom")
 
@@ -388,8 +388,8 @@ def p27():
         g += R(0, h * .3 + i * 50 + i * i * 2, W, 3, "#08060a", op=.7)
     g += rglow(400, h * .4, 380, "#8a5cff", .18)
     g += hd("wren", 400, 200, 1.5, dict(JH, eyes="pin", mouth="open", brow="worried", sweat=True), NI, rot=-4, body=False)
-    g += _kit.hand(255, h + 30, pose="open", side=1, s=2.8, ang=180, col="#14121c", glove=True, L=_kit.norm_lit(NI))
-    g += _kit.hand(545, h + 30, pose="open", side=-1, s=2.8, ang=180, col="#14121c", glove=True, L=_kit.norm_lit(NI))
+    g += _kit.hand(255, h + 30, pose="open", side=1, s=2.8, ang=180, col="#14121c", glove=True, L=_kit.norm_lit(NI), arm=571, sleeve="#262a3a")
+    g += _kit.hand(545, h + 30, pose="open", side=-1, s=2.8, ang=180, col="#14121c", glove=True, L=_kit.norm_lit(NI), arm=571, sleeve="#262a3a")
     g += rglow(400, h * .85, 150, "#ffd56b", .25) + G(crumb(1.0, True, "worried"), 400, h * .93, 1)
     g += vignette(W, h, .65)
     return panel(h, g, zone="bottom", at=[(52, 66, 42)])
@@ -779,7 +779,7 @@ def p58():
     g = vgrad(W, h, [(0, "#fff4d8"), (.5, "#f0dcc0"), (1, "#8a7080")]) + rglow(700, 80, 600, "#ffffff", .8)
     s, z = shot_close("wren", h, dict(JH, eyes="half", mouth="flat", look=(4, 0), hl=True), light_for("warm"), side=-1)
     g += s + rglow(700, 100, 500, "#fff8e0", .35)
-    g += _kit.hand(600, h * .98, pose="open", side=1, s=3.2, ang=180, col="#14121c", glove=True, L=_kit.norm_lit(GO))
+    g += _kit.hand(600, h * .98, pose="open", side=1, s=3.2, ang=180, col="#14121c", glove=True, L=_kit.norm_lit(GO), arm=500, sleeve="#262a3a")
     for x in (520, 780):
         g += R(x - 4, 0, 8, h, "#2a2030", op=.35)
     g += R(0, h * .42, W, 8, "#2a2030", op=.35) + P(f"M 440 0 L 380 {h}", stroke="#ffffff", sw=3, op=.35)
