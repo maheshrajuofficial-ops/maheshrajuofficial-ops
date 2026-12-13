@@ -74,10 +74,10 @@ def pipe_smoke(x, y, w=240, h=160, seed=3, op=.45):
     return mist(x - w / 2, y - h, w, h, n=5, color="#b8aab8", op=op, seed=seed, rmin=26, rmax=60)
 
 
-def plate_hand(h, x, y, s=3.0, ang=0, pose="open", side=1, lit=VI, clipped=True):
+def plate_hand(h, x, y, s=3.0, ang=0, pose="open", side=1, lit=VI, clipped=True, arm=None):
     L = _kit.norm_lit(lit)
     sk = _kit.skin_tones("#17121f", L)
-    hh = _kit.hand(x, y, pose=pose, side=side, s=s, ang=ang, col="#17121f", sk=sk, L=L, arm=1600 / s, sleeve="#1e2433")
+    hh = _kit.hand(x, y, pose=pose, side=side, s=s, ang=ang, col="#17121f", sk=sk, L=L, arm=1600 / s if arm is None else arm, sleeve="#1e2433")
     # obsidian plates along the wrist
     pl = ""
     for i in range(4):
@@ -445,7 +445,7 @@ def p32():
     h = 760
     g = gran(h, 32, 2, .3) + stats_red(h)
     s, z = shot_hero("wren", "wren", h, dict(JH, eyes="normal", brow="sharp", mouth="grit"), FI, x=300)
-    g += s + plate_hand(h, 470, 560, 2.2, 8, "open", 1, VI)
+    g += s
     g += vignette(W, h, .55)
     return panel(h, g, zone="right", at=[(52, 4, 44), (52, 24, 40), (52, 36, 40)])
 
@@ -530,7 +530,7 @@ def p39():
     g = mood_bg("violet", h, 39) + G(dirge(1), 400, h * 1.7, 1.9, rot=-6)
     g += tendrils(400, h * .5, 400, h * .1, 8, 300, "#0a0710", seed=39, w=(6, 14), sway=160, op=.9)
     g += speed_lines(400, h * .5, W, h, n=60, r0=200, color="#c9a5ff", op=.4, seed=39)
-    g += plate_hand(h, 220, 540, 3.4, 20, "open", -1, VI) + plate_hand(h, 580, 540, 3.4, -20, "open", 1, VI)
+    g += plate_hand(h, 210, 540, 3.4, 0, "open", -1, VI) + plate_hand(h, 590, 540, 3.4, 0, "open", 1, VI)
     g += particles(0, 0, W, h, n=40, color="#e0ccff", rmax=3, seed=39)
     return panel(h, g + vignette(W, h, .5), zone="top", at=[(4, 4, 40)])
 

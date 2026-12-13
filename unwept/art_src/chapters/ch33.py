@@ -130,7 +130,7 @@ def p2():
     h = 520
     g = cham(h, 332, .45)
     g += rglow(400, h * .5, 300, "#9a7bff", .18)
-    g += ghand(400, h * .58, 3.4, 1, 180, "open", lt("dusk"))
+    g += ghand(400, h * .58, 3.4, 1, 180, "open", lt("dusk"), sleeve="#f0ead8")
     g += chip(420, h * .52, 2.0)
     g += vignette(W, h, .6)
     return pt(h, clipg(h, g), zone="top", at=[(3, 4, 54)])
@@ -143,7 +143,7 @@ def p3():
     s, zone = shot_close("solenne", h, dict(eyes="normal", mouth="flat", brow="flat"), lt("dusk"), side=-1)
     g += s
     g += chip(660, h * .34, 1.3)
-    g += ghand(560, h * .84, 2.6, 1, 205, "open", lt("dusk"))
+    g += ghand(560, h * .84, 2.6, 1, 180, "open", lt("dusk"), sleeve="#e8e4ec")
     g += vignette(W, h, .6)
     return pt(h, clipg(h, g), zone="right", at=[(52, 40, 44)])
 
@@ -163,7 +163,7 @@ def p5():
     g = cham(h, 335, .5)
     s, zone = shot_bust("cassius", h, dict(eyes="half", mouth="flat", brow="flat"), lt("dusk"), side=-1, s=1.6)
     g += s
-    g += ghand(620, h * .74, 2.0, 1, 210, "open", lt("dusk"), glove=True)
+    g += ghand(620, h * .74, 2.0, 1, 180, "open", lt("dusk"), glove=True, sleeve="#f0ead8")
     g += chip(640, h * .7, 1.3, cord=False)
     g += vignette(W, h, .55)
     return pt(h, clipg(h, g), zone="right", at=[(52, 5, 44), (52, 24, 44)])
@@ -198,7 +198,7 @@ def p8():
     h = 560
     g = cham(h, 338, .55)
     s, zone = shot_close("solenne", h, dict(eyes="normal", mouth="grit", brow="worried", welling=True), lt("dusk"), side=-1)
-    g += s + ghand(640, h * .86, 2.4, 1, 200, "fist", lt("dusk"))
+    g += s + ghand(640, h * .86, 2.4, 1, 180, "fist", lt("dusk"), sleeve="#e8e4ec")
     g += vignette(W, h, .6)
     return pt(h, clipg(h, g), zone="right")
 
@@ -218,7 +218,7 @@ def p9():
 def p10():
     h = 520
     g = mood_bg("dusk", h, 340) + rglow(400, h * .5, 360, "#ffd890", .14)
-    g += ghand(190, h * .92, 2.4, 1, 270, "hold", lt("dusk")) + ghand(610, h * .92, 2.4, -1, 270, "hold", lt("dusk"))
+    g += ghand(230, h * .94, 2.4, 1, 180, "hold", lt("dusk")) + ghand(570, h * .94, 2.4, -1, 180, "hold", lt("dusk"))
     g += vignette(W, h, .6)
     return pt(h, clipg(h, g), zone="top")
 
@@ -481,7 +481,7 @@ def p28():
     g += sphere(400, h * .68, 130)
     # tiny memories inside
     g += E(370, h * .7, 14, 22, "#fff", op=.8) + R(350, h * .74, 60, 10, "#e8e8f4", op=.8) + P(f"M 440,{h * .64} l 6,40 l 8,-40 z", "#2a2030", op=.8)
-    g += ghand(275, h * .8, 2.4, -1, 100, "open", CO) + ghand(525, h * .8, 2.4, 1, 260, "open", CO)
+    g += ghand(285, h * .9, 2.4, -1, 180, "open", CO, sleeve="#e8e4ec") + ghand(515, h * .9, 2.4, 1, 180, "open", CO, sleeve="#e8e4ec")
     g += vignette(W, h, .5)
     return pt(h, clipg(h, g), zone="right", at=[(60, 5, 36)])
 
@@ -643,7 +643,7 @@ def p39():
     h = 600
     g = cham(h, 368, .5)
     s, zone = shot_close("cassius", h, dict(eyes="wide", mouth="flat", brow="flat"), lt("dusk"), side=-1)
-    g += s + ghand(600, h * .86, 2.4, 1, 190, "open", lt("dusk"), glove=True) + chip(610, h * .8, 1.3, cord=False)
+    g += s + ghand(600, h * .86, 2.4, 1, 180, "open", lt("dusk"), glove=True, sleeve="#f0ead8") + chip(610, h * .8, 1.3, cord=False)
     g += rglow(700, h * .3, 200, "#ffffff", .1)
     g += vignette(W, h, .6)
     return pt(h, clipg(h, g), zone="right")
@@ -727,8 +727,8 @@ def p47():
     h = 560
     g = cham(h, 377, .6)
     g += sphere(300, h * .55, 90)
-    g += ghand(190, h * .8, 2.6, -1, 20, "open", CO) + ghand(410, h * .8, 2.6, 1, -20, "open", CO)
-    g += ghand(560, h * .5, 2.2, -1, 280, "open", lt("dusk"))
+    g += ghand(190, h * .9, 2.6, -1, 180, "open", CO, sleeve="#e8e4ec") + ghand(410, h * .9, 2.6, 1, 180, "open", CO, sleeve="#e8e4ec")
+    g += ghand(560, h * .5, 2.2, 1, 90, "open", lt("dusk"), sleeve="#5a5048")
     g += vignette(W, h, .55)
     return pt(h, clipg(h, g), zone="right", at=[(58, 6, 38), (58, 28, 38)])
 
@@ -750,7 +750,7 @@ def p49():
     g = cham(h, 379, .55)
     g += hd("solenne", 400, h * .27, 1.1, dict(eyes="closed", mouth="tiny", brow="worried", welling=True), CO)
     g += sphere(400, h * .66, 64)
-    g += ghand(310, h * .72, 2.2, -1, 20, "open", CO) + ghand(490, h * .72, 2.2, 1, -20, "open", CO)
+    g += ghand(300, h * .8, 2.2, -1, 180, "open", CO, sleeve="#e8e4ec") + ghand(500, h * .8, 2.2, 1, 180, "open", CO, sleeve="#e8e4ec")
     for i in range(7):
         x = 330 + i * 23
         g += P(f"M {x},{h * .64} C {x + (i - 3) * 20},{h * .5} {x - (i - 3) * 10},{h * .42} {400 + (i - 3) * 8},{h * .38}", stroke="#fff0d0", sw=5, op=.85, flt="glow")
@@ -774,7 +774,7 @@ def p50():
         (140, 140, -4, "#ffd6a0", rglow(0, 0, 160, "#fff0c8", .9) + hd("lily17", 0, 20, .8, dict(eyes="closed", mouth="smile", brow="soft"), GOLD)),
         (400, 130, 3, "#e8ecff", R(-125, 40, 250, 80, "#fff") + R(-90, 0, 180, 60, "#d8dce8", stroke="#8a90a8", sw=3) + hd("solenne", 0, 30, .5, E_N, CO)),
         (660, 140, -3, "#b8c0d0", hd("solenne", 0, 10, 1.0, dict(eyes="normal", mouth="flat", brow="flat"), CO)),
-        (140, 410, 3, "#c8a888", hd("solenne", 0, 70, .9, E_N, GOLD) + ghand(10, -40, 1.8, 1, 180, "open", GOLD, glove=True)),
+        (140, 410, 3, "#c8a888", hd("solenne", 0, 70, .9, E_N, GOLD) + ghand(88, 125, 1.8, 1, 180, "open", GOLD, glove=True, sleeve="#f0ead8")),
         (400, 420, -2, "#101820", hd("cassius", 0, 10, 1.0, dict(eyes="normal", mouth="flat", brow="angry"), CO)),
         (660, 410, 4, "#1a2a48", E(0, 40, 100, 70, "#e8f0ff", op=.5) + hd("solenne", 0, 20, .7, dict(eyes="closed", mouth="frown", brow="worried"), NIGHT)),
         (140, 690, -3, "#3a2a30", sil([(-70, 100, .4), (-20, 104, .4), (30, 100, .4), (80, 104, .4)], "#0e0a10", 300) + hd("wren", 0, -30, .6, dict(eyes="normal", mouth="frown", brow="worried"), VI)),
@@ -802,8 +802,8 @@ def p52():
     g = cham(h, 381, .5) + rglow(400, h * .4, 420, "#ffd8a0", .18)
     g += hd(JK, 520, h * .86, 1.6, JE(dict(eyes="half", brow="soft")), lt("dusk"))
     g += hd("solenne", 340, h * .46, 2.3, dict(eyes="closed", mouth="sob", brow="worried", tears=True), CO, rot=-4)
-    g += ghand(190, h * .86, 2.6, -1, 110, "hold", lt("dusk"))
-    g += ghand(520, h * .94, 2.6, 1, 250, "hold", CO)
+    g += ghand(170, h * .98, 2.6, -1, 180, "hold", lt("dusk"), sleeve="#5a5048")
+    g += ghand(690, h * .98, 2.6, 1, 180, "hold", CO, sleeve="#5a5048")
     g += vignette(W, h, .5)
     return pt(h, clipg(h, g), zone="top", at=[(30, 2, 62), (4, 14, 36)])
 
@@ -814,7 +814,7 @@ def p53():
     g = cham(h, 382, .6) + rglow(400, h * .6, 360, "#ffd8a0", .15)
     g += hd("solenne", 290, h * .7, 1.5, dict(eyes="closed", mouth="sob", brow="worried", tears=True), CO, rot=10)
     g += hd(JK, 530, h * .64, 1.7, JE(dict(eyes="half", brow="flat")), lt("dusk"))
-    g += ghand(330, h * .52, 2.0, 1, 200, "open", lt("dusk"))
+    g += ghand(415, h * .56, 2.0, 1, 180, "open", lt("dusk"), sleeve="#e8e4ec")
     g += vignette(W, h, .5)
     return pt(h, clipg(h, g), zone="top")
 
@@ -852,8 +852,8 @@ def p56():
     for r in (120, 220, 330, 450):
         g += E(240, h * .52, r, r * .9, "none", stroke="#ffc8a0", sw=8, op=.5 - r / 1200, flt="glow")
     g += G(auditors([(0, 0, .34)]), 560, h * .86, 1, rot=-20) + G(auditors([(0, 0, .34)]), 690, h * .8, 1, rot=-28) + G(auditors([(0, 0, .34)]), 620, h * .58, 1, rot=-50)
+    g += ghand(310, h * .55, 1.6, 1, 270, "open", DAWN, arm=95, sleeve="#e8e4ec")
     g += shadow(200, h * .96, 90, .5) + fig("solenne", "solenne", 200, h * .96, .55, dict(eyes="normal", mouth="open", brow="angry", tears=True), rim="#ffc8a0", lit=DAWN)
-    g += ghand(310, h * .55, 1.6, 1, 90, "open", DAWN)
     g += vignette(W, h, .4)
     return pt(h, clipg(h, g), zone="top", at=[(50, 3, 46)])
 
