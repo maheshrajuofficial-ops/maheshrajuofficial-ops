@@ -1,5 +1,6 @@
 """Builds UNWEPT Arc 1 / Chapter 1 illustrated comic + character design sheets as one HTML file."""
 import os, sys, html as H
+import pagepack
 from art import *
 from chars import head, CAST
 from figures import figure
@@ -380,7 +381,7 @@ def book(outdir, chapters):
         nxt = (f'<p class="end2">Next: <b><a href="ch{n + 1:02d}.html">{no_of(n + 1).title()} · {esc(titles[n + 1])}</a></b></p>' if n + 1 in titles else '<p class="end2">Thank you for reading.</p>')
         end = f'<div class="ch-end"><div class="ch-rule"></div><p class="end1">{"THE END" if n == 41 else f"END OF CHAPTER {n}"}</p>{nxt}</div></section>'
         nav = f'<a href="index.html#contents">Contents</a>{prev_a}{next_a}'
-        open(os.path.join(outdir, f"ch{n:02d}.html"), "w").write(html_page(f"UNWEPT · {no_of(n).title()}", nav, rep.get("defs", "") + card + panels_html(items, n) + end))
+        open(os.path.join(outdir, f"ch{n:02d}.html"), "w").write(pagepack.pack(html_page(f"UNWEPT · {no_of(n).title()}", nav, rep.get("defs", "") + card + panels_html(items, n) + end)))
         done = rep["total"] - len(rep["missing"])
         status[str(n)] = dict(done=done, total=rep["total"], overflow=rep["overflow"], errors=rep["errors"])
         size = os.path.getsize(os.path.join(outdir, f"ch{n:02d}.html"))
@@ -409,7 +410,7 @@ def book(outdir, chapters):
     toc = f'<section id="contents" class="toc"><h2 class="sec-h">CONTENTS</h2><p class="sec-sub">Forty chapters and an epilogue.</p>{arcs}</section>'
     cov = cover().replace('href="#ch1"', 'href="ch01.html"')
     nav = '<a href="#cast">Cast</a><a href="#contents">Contents</a>'
-    open(os.path.join(outdir, "index.html"), "w").write(html_page("UNWEPT", nav, cov + toc + cast()))
+    open(os.path.join(outdir, "index.html"), "w").write(pagepack.pack(html_page("UNWEPT", nav, cov + toc + cast())))
     print("wrote", outdir)
 
 

@@ -1522,7 +1522,8 @@ def crumb(s=1, scared=False, mood=None):
     b = []
     frays = [(-160, 11, -70), (-30, 11, 70), (25, 12, 80), (150, 9, -70)]
     if mood == "scared":
-        frays = [(-180 + k * 36, 8 + (k % 3) * 2, 40 * (1 if k % 2 else -1)) for k in range(10)]
+        # frizz, not legs: a few short, tightly curled ends on the upper half only
+        frays = [(-165 + k * 30, 6 + (k % 2) * 1.5, 75 * (1 if k % 2 else -1)) for k in range(6)]
     elif mood == "sleepy":
         frays = [(-160, 8, 80), (-25, 9, 80), (30, 10, 70)]
     for ang, ln, curl in frays:
