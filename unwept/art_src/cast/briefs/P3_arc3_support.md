@@ -26,3 +26,15 @@ the chapter given) and in `cast/ref/bible.md`.
 
 Each human needs `head` and `figure`. Register keys in `cast/__init__.py`.
 Document creature functions in `CHAPTER_GUIDE.md` under Creatures.
+
+## Polish from Arc 2 (do this too)
+Tomorrow comes back in Arc 3. In `cast/tomorrow.py`:
+* Give `tomorrow()` more volume and an asymmetric silhouette below the waist.
+  The legs and torso are flat plates; add layered, mismatched plates from
+  different centuries, dents and banner rags.
+* Make *Homeward* read as a colossal broken-tipped greatsword (long blade, broken
+  tip), with the fist visibly gripping it.
+* `capsize()`: break up the comb-like drapes into irregular torn masses, and
+  replace the stubby arm blobs with long dragging limbs.
+
+Keep the function signatures and frames unchanged.
