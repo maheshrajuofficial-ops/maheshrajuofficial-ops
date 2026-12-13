@@ -834,3 +834,60 @@ def loc_outer_ward(W, h, seed=1, horizon=.6, fire=True):
     out.append(particles(0, 0, W, h, n=45, color="#a9b8ff", rmax=2.2, seed=seed))
     out.append(mist(-40, hy - 60, W + 80, 160, n=5, color="#4a3a8a", op=.25, seed=seed, rmin=80, rmax=190))
     return "".join(out)
+
+
+def loc_bakery(W, h, seed=1, dawn=True):
+    """A small warm bakery kitchen: brick oven glowing at left, shelves of crocks, a dawn window, a flour-dusted worktable across the bottom, flour drifting in the light."""
+    from random import Random
+    rnd = Random(seed)
+    out = [vgrad(W, h, [(0, "#4a3422"), (1, "#24180e")])]
+    for r in range(int(h * .75 // 46) + 1):
+        out.append(R(0, r * 46, W, 2, "#1a1008", op=.5))
+        for bx in range((r % 2) * 50, W, 100):
+            out.append(R(bx, r * 46, 2, 46, "#1a1008", op=.4))
+    out.append(R(W * .56, h * .1, 190, h * .38, "#ffd9a0" if dawn else "#0a1024", stroke="#1a1008", sw=8))
+    out.append(R(W * .56 + 93, h * .1, 5, h * .38, "#1a1008") + R(W * .56, h * .29, 190, 5, "#1a1008"))
+    out.append(P(f"M {W * .56} {h * .48} L {W * .56 - 160} {h} L {W * .56 + 260} {h} L {W * .56 + 190} {h * .48} Z", "#ffe0a8", op=.12, flt="blur14"))
+    out.append(R(0, h * .14, W * .5, 10, "#2a1a0e"))
+    for i in range(6):
+        x = 30 + i * 70
+        out.append(R(x, h * .14 - 44, 44, 44, "#7a5a3a" if i % 2 else "#8a6a48", rx=8, stroke="#1a1008", sw=2))
+    out.append(P(f"M 0 {h * .3} L {W * .3} {h * .3} L {W * .3} {h * .9} L 0 {h * .9} Z", "#2a1c18", stroke="#0a0604", sw=4))
+    out.append(P(f"M 30 {h * .8} L 30 {h * .55} Q {W * .15} {h * .4} {W * .27} {h * .55} L {W * .27} {h * .8} Z", "#0a0604"))
+    out.append(rglow(W * .14, h * .7, 160, "#ff8a2a", .6))
+    out.append(R(0, h * .84, W, h * .16, "#5a3e28", stroke="#1a1008", sw=3))
+    out.append(R(0, h * .84, W, 8, "#e8d8b8", op=.6))
+    out.append(rglow(W * .7, h * .3, 360, "#ffd9a0", .35))
+    for _ in range(40):
+        out.append(C(rnd.uniform(0, W), rnd.uniform(0, h * .85), rnd.uniform(1, 2.4), "#fff4d8", op=rnd.uniform(.3, .7)))
+    return "".join(out)
+
+
+def loc_tinder_market(W, h, seed=1, wet=True):
+    """Tinder East market street in the morning: damp cobbles, rows of canvas-awninged stalls on both sides with crates and lamps, the Wick glowing white-gold above the rooftops."""
+    from random import Random
+    rnd = Random(seed)
+    hy = h * .46
+    out = [vgrad(W, h, [(0, "#8a7a8a"), (.35, "#d8bca4"), (.46, "#a08a8a"), (1, "#2a2430")])]
+    out.append(rglow(W * .5, hy * .5, 320, "#fff4d0", .55))
+    out.append(P(f"M {W * .5 - 12} {hy + 10} L {W * .5 - 3} {hy - 150} L {W * .5} {hy - 175} L {W * .5 + 3} {hy - 150} L {W * .5 + 12} {hy + 10} Z", "#fffbe8", op=.9, flt="glow"))
+    for side in (-1, 1):
+        for i in range(5):
+            t = i / 5
+            x = W * .5 + side * (W * (.12 + .55 * t))
+            y = hy + (h - hy) * t * .9
+            bw, bh = 40 + 200 * t, 30 + 190 * t
+            out.append(R(x - bw / 2 + side * bw * .1, y - bh * 1.1, bw, bh * 1.1, "#3a2a30", op=.9))
+            col = rnd.choice(["#a8503a", "#4a6a7a", "#a8883a", "#6a4a6a"])
+            out.append(P(f"M {x - bw / 2 - 6:.0f} {y - bh * .8:.0f} L {x + bw / 2 + 6:.0f} {y - bh * .8:.0f} L {x + bw / 2:.0f} {y - bh * .55:.0f} L {x - bw / 2:.0f} {y - bh * .55:.0f} Z", col, stroke="#1a1018", sw=2))
+            out.append(R(x - bw / 2, y - bh * .3, bw, bh * .3, "#5a4030", stroke="#1a1018", sw=2))
+            for j in range(3):
+                out.append(E(x - bw * .3 + j * bw * .3, y - bh * .34, bw * .1, bh * .06, rnd.choice(["#d89a50", "#c88040", "#e0b070"]), stroke="#1a1018", sw=1))
+    out.append(P(f"M {W * .38} {hy + 40} L {W * .62} {hy + 40} L {W} {h} L 0 {h} Z", "#3a3240", op=.95))
+    for i in range(12):
+        t = (i / 12) ** 1.6
+        out.append(R(W * (.4 - .4 * t), hy + 40 + (h - hy - 40) * t, W * (.2 + .8 * t), 2, "#14101a", op=.6))
+    if wet:
+        out.append(E(W * .5, h * .86, 240, 26, "#ffe8b0", op=.14, flt="blur14"))
+        out.append(E(W * .3, h * .94, 120, 12, "#ffe8b0", op=.1, flt="blur6"))
+    return "".join(out)
