@@ -840,7 +840,7 @@ P52: [sfx] KCHANG!! | [bubble left shout] Soldier: CONTACT! THE HUSH—IT'S THE 
 P53: [bubble left] Solenne: Lumen Lance. | [sfx] FLSSH— SHING!
 P54: [sfx] KRIK!
 P55: [sfx] SHRRK— KZT—
-P57: [cap cap-solenne] Bone. Smooth as a face.
+P57: [cap cap-solenne] Glass. Smooth as a face.
 P58: [sys sys-under] [ UNDERTOW 84% ] [ THRENODY-class: TOMORROW (Unwept) ] [ "We'll see you at the gate." ] | [cap cap-jonah] Tomorrow knows when the gate opens. | [cap cap-jonah] I don't even know what the gate is.
 
 ## Ch 17 · Ring-Out
@@ -1076,11 +1076,11 @@ P44: [bubble right] Jonah: This belongs to somebody.
 P45: [bubble left] Unlit Man: ...Somebody?
 P47: [bubble left] Vesk: Half boy, half Spill. | [bubble cont left] Vesk: In forty-one years I've never seen a Null do that.
 P48: [bubble left] Vesk: What are you?
-P49: [bubble right] Jonah: ...A gamer.
+P49: [bubble right] Jonah: ...A reader.
 P50: [sfx sfx-silent] — silence —
 P52: [bubble left] Vesk: One who knows the rules of the game. | [bubble right] Jonah: That's not exactly—
-P53: [cap cap-tag] By nightfall. | [bubble left chorus shout] Unlit(chanting): THE GAMER. THE GAMER. THE GAMER.
-P54: [bubble left] Moth: I'm the Gamer!
+P53: [cap cap-tag] By nightfall. | [bubble left chorus shout] Unlit(chanting): THE READER. THE READER. THE READER.
+P54: [bubble left] Moth: I'm the Reader!
 P55: [cap cap-jonah] I've made a terrible mistake. | [bubble left] Vesk: You'll stay, then. | [bubble right] Jonah: I didn't say that. | [bubble left] Vesk: You didn't have to. You're holding the mushroom she gave you like it's a crown jewel.
 P56: [bubble right] Jonah: ...I'll stay. | [sys sys-under] [ UNDERTOW 41% ] [ Lv 73 → 74 ] | [cap cap-jonah] Two hundred and thirteen people nobody wanted. | [cap cap-jonah] Turns out that's my demographic.
 
@@ -1091,9 +1091,9 @@ P3: [bubble left] Vesk: Half our dead die of the runs. The canal water's poison,
 P4: [bubble right] Jonah: Gravel. Sand. Charcoal. Cloth. | [bubble right] Kit: You're making mud soup.
 P5: [sfx sfx-soft] drip... drip... drip... | [bubble left] Kit: ...It's CLEAR.
 P6: [bubble left] Moth: It doesn't taste like dead things!
-P7: [bubble left chorus] Unlit: The Gamer's Well... | [cap cap-jonah] It's a barrel.
+P7: [bubble left chorus] Unlit: The Reader's Well... | [cap cap-jonah] It's a barrel.
 P8: [cap cap-jonah] Step two: where you put your waste matters more than where you put your walls.
-P9: [bubble right] Jonah: Downhill. Away from the water. Always downhill. | [bubble right] Brannoch(laughing as he digs): The Gamer's Pit!
+P9: [bubble right] Jonah: Downhill. Away from the water. Always downhill. | [bubble right] Brannoch(laughing as he digs): The Reader's Pit!
 P10: [bubble right] Jonah: Wash your hands before you eat, and after the pit. Every time. | [bubble right chorus] Unlit: Why?
 P12: [bubble left] Vesk: The Rite of the Hands. | [cap cap-jonah] I accidentally invented a religion out of soap.
 P13: [cap cap-tag] One week. | [bubble left] Vesk: Nobody has died of the runs in seven days. That's never happened before.
@@ -1114,9 +1114,9 @@ P33: [bubble left] Vesk: The Wracks won't cross it.
 P35: [cap cap-jonah] Still water.
 P36: [bubble right] Jonah: ...Stillwater.
 P37: [bubble left] Kit: Stillwater? | [bubble right] Jonah: It's an old name. Mine, from before.
-P38: [bubble left shout] Kit: HE NAMED IT! THE GAMER NAMED IT! STILLWATER!
+P38: [bubble left shout] Kit: HE NAMED IT! THE READER NAMED IT! STILLWATER!
 P40: [cap cap-jonah] My speedrunning handle is now a town. | [cap cap-jonah] That's... fine.
-P41: [cap cap-jonah] Population: two hundred and thirteen. | [cap cap-jonah] Plus one gamer.
+P41: [cap cap-jonah] Population: two hundred and thirteen. | [cap cap-jonah] Plus one reader.
 P42: [cap cap-tag] Meanwhile, in Lanthorn.
 P43: [bubble left] Otto: Twenty-four days. The Herald says "presumed taken," and nobody is even LOOKING. | [bubble right] Fennick: Because it's the Spill, Otto. | [bubble left] Otto: The Hush took him, so the Hush knows where he is. So we find the Hush.
 P45: [bubble left] Otto: June? I need a way out.
@@ -1186,7 +1186,7 @@ P5: [bubble left shout] Kit: LAKEGUARD! PUSH! | [sfx] KRASH!
 P6: [bubble left] Kit: Lanthorn coats. You're not Snuffed. | [bubble right] Otto: We're—we're the Order of the Hush! | [bubble left] Kit: The what?
 P7: [bubble left] Otto: People live out here? | [bubble right] Vesk: Two hundred and thirteen of us. Lately.
 P8: [bubble left] Otto: We've come to rescue our friend, Wren Calloway. The Hush took him, and we need to find the Hush.
-P9: [bubble left] Kit: ...The Hush? Black, wears a mask, doesn't talk? | [bubble right shout] Otto: YES! | [bubble left] Kit: You mean the Gamer.
+P9: [bubble left] Kit: ...The Hush? Black, wears a mask, doesn't talk? | [bubble right shout] Otto: YES! | [bubble left] Kit: You mean the Reader.
 P11: [bubble left] Otto: There's a CULT? And they got here before ME?
 P12: [bubble left chorus shout] Unlit: HUP! HUP!
 P13: [sfx sfx-soft] klak. | [bubble left shout] Otto: ...THE HUSH.
@@ -1209,7 +1209,7 @@ P41: [bubble right] Jonah: If you knew, the Auditors could use you against me. T
 P43: [sys sys-under] [ Spoken aloud: FEAR. ] / [ UNDERTOW 31% → 26% ] / [ STILLNESS strain: 84% ]
 P45: [bubble left] Otto: YOU IDIOT— you absolute— you're the HUSH and you thought I'd— (sob) | [sfx] SQUEEEZE
 P46: [cap cap-jonah] This time my hands knew what to do.
-P47: [bubble left] Otto: You're my roommate. And the Hush. And the GAMER? | [bubble right] Jonah: That one's a long story.
+P47: [bubble left] Otto: You're my roommate. And the Hush. And the READER? | [bubble right] Jonah: That one's a long story.
 P48: [bubble left] Otto: Oh! June. Your sister told me to tell you something. | [bubble cont left] Otto: "The lights are on." She said you'd know.
 P49: [cap cap-jonah] She's okay. | [cap cap-jonah] She kept them on.
 P50: [bubble left] Otto: Then I'm first. | [bubble right] Jonah: First what? | [bubble left] Otto: First sworn—whatever this is! The Order of the Hush swears itself to— | [bubble right] Jonah: Get up, Otto. | [bubble left] Otto: NO.
@@ -1243,7 +1243,7 @@ P26: [bubble left] Tomorrow: ...People. | [bubble cont left] Tomorrow: Our claim
 P28: [sys sys-gold] [ RULES — written by the challenged ] / 1. Each commander fields one hundred units on the Plain of Cinders. / 2. Orders are given on the drum. One beat, one order. /    The challenged moves first. / 3. A unit struck by an enemy weapon falls and leaves the field. /    None shall die. / 4. Commanders are not units. Commanders may not strike. / 5. A commander loses when no unit of theirs remains on the field. / [ STAKEFIRE — LIT ] | [sfx] FWOOOOM
 P29: [cap cap-jonah] "None shall die." | [cap cap-jonah] Three hundred years of soldiers got to write the rules, and the first thing they wrote was that nobody dies. | [cap cap-jonah] That's what fear writes when it gets to hold the pen.
 P31: [bubble left] Otto: I'm a UNIT? | [bubble right] Jonah: You're unit forty-seven. | [bubble left] Otto: I've never been a NUMBER before!
-P32: [bubble left] Vesk: No children. No arguments. | [bubble right] Moth: But I'm the GAMER.
+P32: [bubble left] Vesk: No children. No arguments. | [bubble right] Moth: But I'm the READER.
 P33: [bubble left] Kit: The Wrackling counts? | [bubble right] Jonah: It's alive, it's mine, and it'll be on the field. | [bubble left crumb] Crumb: mip!
 P34: [bubble left chorus] Tomorrow(chorus): HA. A crumb.
 P35: [cap cap-tag] The Plain of Cinders, where the Seven Crowns fought their last war.
@@ -1373,7 +1373,7 @@ P12: [cap cap-jonah] The Concord's scouts called it "an army."
 P13: [bubble left chorus] Tomorrow(chorus): ...Gently. Gently. They bruise.
 P14: [bubble left] Soldier: Is that a Threnody... farming? | [bubble right] Iona: ...Light help us.
 P15: [bubble left] Kit: Lanthorn colors! STATE YOUR BUSINESS!
-P16: [bubble left] Solenne: Solenne Holloway, envoy of the Concord. I'm here to speak with the Silent Calamity. | [bubble right] Kit: ...You mean the Gamer. | [bubble left] Solenne: ...The what?
+P16: [bubble left] Solenne: Solenne Holloway, envoy of the Concord. I'm here to speak with the Silent Calamity. | [bubble right] Kit: ...You mean the Reader. | [bubble left] Solenne: ...The what?
 P18: [bubble left] Solenne: Ashgrave. | [bubble right] Dorian: Holloway. | [bubble left] Solenne: You're listed as a traitor. | [bubble right] Dorian: I'm listed correctly.
 P19: [bubble left] June: Commander. Emitter Nine was still running when I left. | [bubble right] Iona(gruff, nearly smiling): Good.
 P20: [bubble left] Solenne: The Concord's terms. You will surrender the Unwept for purification, and surrender yourself for examination. | [bubble cont left] Solenne: The Unlit will be tolerated beyond the Pale, provided they come no closer.
@@ -1416,7 +1416,7 @@ P6: [bubble left] June: One flash means hold. Two means fall back. Three means e
 P7: [bubble left] Dorian: I trained under Legion doctrine. They come in a wedge. They don't flank. They never retreat. | [bubble cont left] Dorian: They walk straight at the strongest thing on the field and drown it.
 P8: [bubble left] Iona: Lower. Wider. A lance wants your chest. Give it your shield.
 P9: [bubble left] Tomorrow: We are not marching home. We are standing still, here. | [bubble cont left chorus] Tomorrow(chorus): ...Standing still. We can do that.
-P10: [bubble left] Vesk: Down. All of you. | [bubble right] Moth: I want to fight. | [bubble left] Vesk: You're six. | [bubble right] Moth: I'm the GAMER.
+P10: [bubble left] Vesk: Down. All of you. | [bubble right] Moth: I want to fight. | [bubble left] Vesk: You're six. | [bubble right] Moth: I'm the READER.
 P14: [sys sys-under] [ Deepwarden condition: chosen by [■■■■] who are free to refuse. Progress: 239... ]
 P15: [cap cap-tag] Dawn.
 P17: [cap cap-jonah] The First Yield.
@@ -1555,7 +1555,7 @@ P9: [bubble right] Jonah: Before anything else. You all heard what Severin said.
 P10: [bubble right] Jonah: I'm not Wren Calloway. Wren died in the silt field the night he was Snuffed. | [bubble cont right] Jonah: I'm from somewhere else. A different world. I died there, and I woke up in his body.
 P13: [bubble left] Iona: ...Light help us. | [bubble right] Dorian: You're not even from this world? | [bubble left chorus] Tomorrow(chorus): ...That explains the face.
 P14: [bubble left shout] Otto: STEP NINE!! | [bubble right chorus] Everyone: ...What?
-P17: [bubble left chorus] Unlit: He's the Gamer. / He fixed the water. / He held the gate. | [bubble cont left chorus] Unlit: It doesn't change anything.
+P17: [bubble left chorus] Unlit: He's the Reader. / He fixed the water. / He held the gate. | [bubble cont left chorus] Unlit: It doesn't change anything.
 P18: [bubble left] Otto: So... what's your real name? | [bubble right] Jonah: ...After we win. | [bubble left whisper] June(small smile): That's what I said.
 P19: [bubble left] Mags: I made a crown. | [bubble right] Jonah: It's bread. | [bubble left] Mags: It's a TACTICAL crown.
 P22: [bubble left] Vesk: Fine. Then we'll vote on what to call him instead. | [bubble cont left] Vesk: All in favor of "Warden."
@@ -1581,12 +1581,12 @@ P51: [bubble right] Jonah: If I release it, I lose the multiplier. | [bubble rig
 P52: [bubble left] Vesk: Still tied? | [bubble right] Jonah: ...Still tied.
 P53: [bubble left] Vesk: Then it'll break when it wants to. They always do.
 P54: [bubble left] June: Seven days. | [bubble right] Jonah: Seven days.
-P55: [bubble left] June: Warden. | [bubble right] Jonah: Don't. | [bubble left] June: Warden Gamer. | [bubble right] Jonah: June.
+P55: [bubble left] June: Warden. | [bubble right] Jonah: Don't. | [bubble left] June: Warden Reader. | [bubble right] Jonah: June.
 P56: [sys sys-under] [ UNDERTOW 50% ] [ DEPTH 3 ] | [cap cap-jonah] Seven days to climb a tower I've beaten four thousand times. | [cap cap-jonah] This time, the door at the top opens.
 
 ## Ch 33 · Solenne'S Knot
 P1: [cap cap-tag] Six days. The Crown. | [bubble left] Hask: Your Yield records, Holloway. Every night for twelve years: full. Every night for the last eleven: zero.
-P2: [bubble left] Hask: And this. Bone, with Wrack-matter residue on it. Hidden right next to your heart.
+P2: [bubble left] Hask: And this. Black glass, with Wrack-matter residue on it. Hidden right next to your heart.
 P3: [bubble left] Solenne: Give that back.
 P4: [bubble left] Hask: Elder, she is your daughter. The decision is yours.
 P5: [bubble left] Cassius: She was the youngest Beacon in history. | [bubble cont left] Cassius: And now she carries things.
@@ -1750,7 +1750,7 @@ P58: [bubble left] Severin: Welcome, little silence. | [bubble cont left] Severi
 
 ## Ch 37 · Zenith
 P1: [sfx] VWAAAAAAAAAAAAAAAAANNNG
-P2: [sys sys-admin] [ SEVERIN ASHGRAVE — ZENITH — Lv 100 ] / [ ADMINISTRATOR — KEEPER'S SEAL ]
+P2: [sys sys-admin] [ SEVERIN ASHGRAVE — ZENITH — Lv 100 ] / [ KEEPER — SEAL OF THE FIRST STUDENT ]
 P4: [bubble right] Jonah: ...Mom.
 P5: [bubble left] Severin: She can't hear you. She has slept for two hundred years. I keep her that way. | [bubble cont left] Severin: It's kinder, for both of us.
 P6: [bubble right] Jonah: Let her go. | [bubble right] Severin: In a moment. First, you should understand what you are.
@@ -1766,7 +1766,7 @@ P16: [cap cap-jonah] Everything I held down. | [cap cap-jonah] Every feeling I s
 P19: [bubble left] Severin: Now your sister has jammed a wrench into my pipes. Clever girl. | [bubble cont left] Severin: So I'll need you to Capsize one more time.
 P20: [bubble right] Jonah: No. | [bubble right] Severin: You don't get to choose. You never have. You just hold it, and hold it, and then you break.
 P21: [sfx] VWOOOOOOOOOOOOOMMMM
-P23: [bubble left] Severin: Blink Step. | [sys sys-admin] [ ADMIN EDIT: BLINK STEP — disabled. ]
+P23: [bubble left] Severin: Blink Step. | [sys sys-admin] [ KEEPER'S AMENDMENT: BLINK STEP — disabled. ]
 P25: [sfx] KRAAAAAASSHH
 P27: [bubble left] Severin: I'll leave you that one. | [bubble cont left] Severin: It keeps the pressure sealed in. I want every drop.
 P28: [sfx] SHRRRAAAAAK
@@ -1801,7 +1801,7 @@ P7: [sys sys-under] [ Evolution condition met: ] / Feel everything. / Hold nothi
 P9: [sfx sfx-silent] — silence —
 P11: [sys sys-under] [ UNDERTOW 99% → 0% ]
 P13: [sys sys-fathom] [ FATHOM ] / Form: FATHOM (Stage 5) / Level: — (The Tally cannot tally this.) / Skills: FATHOM — Understand any feeling all the way through. /         RETURN — Send what was taken home. / Tethers: none.
-P18: [bubble left] Severin: Gravity! | [sys sys-admin] [ ADMIN EDIT: GRAVITY — reversed. ] [ ...Effect on FATHOM: none. ]
+P18: [bubble left] Severin: Gravity! | [sys sys-admin] [ KEEPER'S AMENDMENT: GRAVITY — reversed. ] [ ...Effect on FATHOM: none. ]
 P20: [sfx] VWSH— plunk— plunk—
 P21: [cap cap-jonah] It's like throwing rocks at a lake. | [cap cap-jonah] The lake doesn't fight back. It just gets a little deeper.
 P22: [cap cap-jonah] The whole city. Three hundred years of it.
@@ -1852,7 +1852,7 @@ P27: [bubble left] Miriam: Kiddo. You know what happens when you turn it off. | 
 P29: [bubble right] Jonah: I just got you back. | [bubble right] Miriam: You got me back. That's the part that counts.
 P30: [bubble left] Miriam: I built a game in a dying world because I didn't know what else to do. | [bubble cont left] Miriam: You finished it. You found every bug, and you beat the last level.
 P32: [sys sys-pixel] [ SHUT DOWN THE TALLY? ] / All Grades, levels, skills and windows will be removed. / This cannot be undone. / [ YES ]    [ NO ]
-P34: [bubble left] Miriam: Ready, Player Two? | [bubble right] Jonah: Ready.
+P34: [bubble left] Miriam: Ready to press Start, kiddo? | [bubble right] Jonah: Ready.
 P35: [sfx sfx-soft] tk.
 P36: [sfx] LING... TA... TING...
 P37: [sys sys-under] [ — ]
@@ -1913,7 +1913,7 @@ P52: [bubble right] Jonah: ...Thanks, Mom.
 P53: [sfx sfx-silent] — silence —
 P54: [cap cap-jonah] Still water isn't water that never moves. | [cap cap-jonah] It's water deep enough to hold the storm.
 
-## Epilogue · Player One
+## Epilogue · Level Seven
 P1: [cap cap-tag] Earth. Years later.
 P2: [bubble left dreamy] Miriam(dream): Hi, Lil.
 P4: [bubble left dreamy] Miriam(dream): And he says to tell you... he cried.

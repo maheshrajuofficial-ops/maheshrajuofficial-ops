@@ -1,4 +1,4 @@
-"""Chapter 41 (Epilogue): Player One. One function per script panel."""
+"""Chapter 41 (Epilogue): Level Seven. One function per script panel."""
 from chapter_kit import *
 from shots import *
 from locations import *

@@ -138,7 +138,7 @@ def cast():
                     f'<figure class="ex">{svg("-120 -150 240 240", rglow(0, 0, 120, "#8a5cff", .4) + G(hush(with_mist=False), 0, -150, .22))}<figcaption>Silhouette read</figcaption></figure>'],
                    palette([("plate", "#0c0a12"), ("seam", "#a673ff"), ("mask", "#f1eee8"), ("slits", "#e6d4ff"), ("mantle", "#07050c")]),
                    ["Glossy black plating like wet obsidian, with glowing violet seams.",
-                    "A smooth white bone mask with <b>no mouth</b> and two vertical violet eye-slits.",
+                    "A smooth black lantern-glass mask with <b>no mouth</b> and a single horizontal violet slit.",
                     "A tattered mantle of shadow-tendrils, like a drowned cloak. Long four-clawed hands.",
                     "The mist goes perfectly still around him. <b>He never makes a sound</b>, so letter his fights with silence: no SFX."], wide=True,
                    fact_rows=[("Likes", "Stillness."), ("Dislikes", "Noise. Wracks. Being worshipped."),
@@ -254,12 +254,12 @@ def cast():
                    [f'<figure class="ex">{svg("-60 -80 120 100", rglow(0, -26, 70, "#8a5cff", .3) + crumb(1.6, True))}<figcaption>Crumb, scared ("mip")</figcaption></figure>',
                     expr_card("maren", "Maren Adair (Ch 10)", dict(mouth="smile")),
                     f'<figure class="ex">{svg("-60 -60 120 120", rglow(0, 0, 60, "#8a5cff", .5) + knot(0, 0, 26, seed=3))}<figcaption>A Knot</figcaption></figure>'],
-                   palette([("smoke", "#100a18"), ("core", "#a673ff"), ("mask", "#ece8e2"), ("bone", "#d8cfe0"), ("Crumb eyes", "#ffffff")]),
+                   palette([("smoke", "#100a18"), ("core", "#a673ff"), ("mask glass", "#1c1626"), ("bone", "#d8cfe0"), ("Crumb glow", "#ffc96b")]),
                    ["<b>Murmur</b> (about Tinder): dog-sized, made of smoke and oily flesh, with no eyes. A row of whispering mouths runs along its flanks.",
                     "<b>Wail</b> (about Kindle): a heron-necked pack hunter with a white screaming mask.",
                     "<b>Dirge</b> (about Taper to Lantern): a sludge giant with a cage-ribcage and dangling hands. It kills whole squads.",
                     "<b>Lament</b> (about Beacon): a veiled weeping tower of black water with a faded red thread at its throat. Hint for Ch 10.",
-                    "<b>Crumb</b>: a palm-sized puff of black mist with two white dot eyes and four stubby legs. Afraid of everything."], wide=True,
+                    "<b>Crumb</b>: a thumb-sized lump of pale-gray wick-thread with one glowing dot for an eye and four stubby thread legs. Afraid of everything."], wide=True,
                    chibis=[chibi_card("maren", "Maren's morning batch")],
                    fact_rows=[("Crumb likes", "Wren's coat pocket. Crumbs."), ("Crumb dislikes", "Everything else."), ("Crumb says", "mip.")]))
     return '<section id="cast" class="cast"><h2 class="sec-h">CHARACTER DESIGN · ARC 1 CAST</h2><p class="sec-sub">Every character, creature and prop below is drawn in code as vector art. Colors and features match the series bible.</p>' + "".join(S) + "</section>"

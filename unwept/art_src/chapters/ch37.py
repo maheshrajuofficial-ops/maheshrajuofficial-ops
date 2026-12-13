@@ -456,7 +456,7 @@ def p32():
     h = 640
     g = mood_bg("dusk", h, 3732) + dim(h, .3) + deepwarden(400, h * 1.15, .45)
     rnd = random.Random(32)
-    labels = ["GRAVITY: inverted", "BLINK STEP: disabled", "MERCY: removed", "FORM: denied", "ADMIN EDIT", "RULE 0: Keeper"]
+    labels = ["GRAVITY: inverted", "BLINK STEP: disabled", "MERCY: removed", "FORM: denied", "AMENDMENT", "RULE 0: Keeper"]
     for i, t in enumerate(labels):
         x, y = rnd.uniform(20, 480), rnd.uniform(30, h - 120)
         g += f'<g transform="rotate({rnd.uniform(-10, 10):.0f} {x + 150:.0f} {y + 30:.0f})">' + win(x, y, 300, 62, "ADMIN", "#ffd56b") + T(x + 150, y + 52, t, 24, "#ffe9a8", anchor="middle") + "</g>"

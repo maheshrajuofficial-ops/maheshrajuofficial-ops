@@ -174,7 +174,7 @@ Everyone calls him **Wren** until Ch 40. The captions carry Jonah's inner voice.
 - Otto thinks the Hush is a tragic exiled prince working through a nine-step plan. There is no plan.
 - Iona thinks the Hush is a Calamity probing the city's defenses.
 - Tomorrow thinks he's a prophesied king of the Unwept.
-- The Unlit think "Gamer" is a holy title.
+- The Unlit think "Reader" is a holy title.
 - Severin thinks he's the Wickmother's agent. He is, without knowing it.
 
 **Final power level.** As **Fathom** he is the only being the Tally could not count. He can hold, digest and return the emotional weight of an entire civilization. After the Tally falls he keeps his Depth. He has no numbers anymore but is still the strongest being in Orison, and he mostly uses that to calm storms, walk on still water and fix roofs.
@@ -192,10 +192,10 @@ His Undertow ends at **0%, not 100%.** Theme line: *"Still water isn't water tha
 **Appearance (keep identical in every prompt):**
 - **Human form:** a lean, pale 16-year-old. Messy ash-black hair falls over his eyes, with one white streak at the left temple. Sleepy gray eyes glow violet as Undertow rises. A thin black vein-like scar runs from behind his right ear down his neck. Black gloves hide his violet-veined hands. He wears a charcoal-navy high-collared Lanternhall coat with brass lantern buttons and the gray "unlit lantern" Null patch on the left shoulder. His expression is always blank, and he's usually holding bread.
 - **Earth (Ch 1):** 24, with short black hair, brown eyes and dark circles, a gray hoodie and an over-ear headset. Same blank face.
-- **The Hush (Riptide Stalker):** a 3-meter, lean, predatory humanoid. Glossy black plating like wet obsidian with glowing violet seams. A smooth white bone mask with no mouth and two vertical violet eye-slits. A tattered mantle of shadow-tendrils like a drowned cloak. Long four-clawed hands. The mist goes perfectly still around him.
+- **The Hush (Riptide Stalker):** a 3-meter, lean, predatory humanoid. Glossy black plating like wet obsidian with glowing violet seams. A smooth black lantern-glass mask with no mouth and a single horizontal violet slit. A tattered mantle of shadow-tendrils like a drowned cloak. Long four-clawed hands. The mist goes perfectly still around him.
 - **Maelstrom Knight:** 3.5 meters, with layered obsidian knight-plates, a spiral horn crest sweeping back from the mask, a halberd of compressed black water, and a mantle that turns in a slow vortex.
-- **Deepwarden:** a 30-meter colossus of black tide and plating, with a whale-like skull mask, current-like tendrils, and violet bioluminescent constellations along the ribs.
-- **Capsize:** a malformed Hush the size of a mountain, its mask cracked down the center and covered in dozens of eye-slits. It is completely silent.
+- **Deepwarden:** a 30-meter colossus of black tide and plating, with a whale-like mask of black lantern-glass, current-like tendrils, and violet bioluminescent constellations along the ribs.
+- **Capsize:** a malformed Hush the size of a mountain, its glass mask cracked down the center and covered in dozens of glowing slits. It is completely silent.
 - **Fathom:** human-sized, with a body like still night water reflecting stars: deep blue-black with gold and violet points of light inside it. A slow gold ripple-halo sits behind his head. His own face shows through, calm, with gold-violet eyes.
 
 ---
@@ -253,7 +253,7 @@ His Undertow ends at **0%, not 100%.** Theme line: *"Still water isn't water tha
 - **Ends:** She weeps with her son, dismantles her own system and fades with the Wick's light. She spends her last spark sending a dream across the dark to Lily.
 
 **Supporting characters**
-- **Crumb:** a palm-sized puff of black mist with two white dot eyes and four stubby legs. It squeaks "mip" and is afraid of everything. It is secretly the last feelings of the real Wren.
+- **Crumb:** a thumb-sized lump of pale-gray wick-thread with one glowing dot for an eye and four stubby thread legs. Its glow dims when it is afraid and brightens near June. It squeaks "mip" and is afraid of everything. It is secretly the last feelings of the real Wren.
 - **Granny Vesk:** the one-eyed elder of the Unlit, with a clay pipe and a patchwork shawl. She teaches Digestion.
 - **Maren Adair:** a baker in a red scarf.
 - **Elder Cassius Holloway:** Solenne's father.
@@ -312,7 +312,7 @@ His Undertow ends at **0%, not 100%.** Theme line: *"Still water isn't water tha
 ### ARC 3: STILLWATER (Ch 21–30)
 **Arc twist (Ch 30): the Wickmother is alive inside the Wick, and she is Jonah's mother.**
 
-**Ch 21 – The Unlit.** Half-dead, he is found by Snuffed Nulls who have survived in the ruins, some of them half-mad from eating raw Knots. Granny Vesk watches him tear a Dirge apart with his bare hands and asks what he is. *"...A gamer."* By nightfall, "the Gamer" is a holy title.
+**Ch 21 – The Unlit.** Half-dead, he is found by Snuffed Nulls who have survived in the ruins, some of them half-mad from eating raw Knots. Granny Vesk watches him tear a Dirge apart with his bare hands and asks what he is. *"...A reader."* By nightfall, "the Reader" is a holy title.
 
 **Ch 22 – Civilization Speedrun.** He builds from a mental tech tree: sand-and-charcoal water filters, fungus farms, germ theory and latrines, windmills made from wreckage, a pulley crane and a ring of trenches. Wherever he sleeps, the Spill stills into a black mirror lake. He mutters "stillwater," and the settlement has its name. In Lanthorn, Otto uses June's maintenance pass to slip out and "rescue Wren from the Hush."
 
