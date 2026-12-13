@@ -136,7 +136,7 @@ def cast():
                    svg("-120 -110 240 240", rglow(0, 0, 150, "#8a5cff", .55) + P("M -96,120 C -110,0 -70,-96 0,-100 C 70,-96 110,0 96,120 Z", "#07050c") + hush_mask(0, 10, 1.4), "bust"),
                    [f'<figure class="ex">{svg("-80 -80 160 160", rglow(0, 0, 90, "#8a5cff", .5) + hush_mask(0, 0, 1.1, crack=True))}<figcaption>Mask (cracked: Capsize)</figcaption></figure>',
                     f'<figure class="ex">{svg("-120 -150 240 240", rglow(0, 0, 120, "#8a5cff", .4) + G(hush(with_mist=False), 0, -150, .22))}<figcaption>Silhouette read</figcaption></figure>'],
-                   palette([("plate", "#0c0a12"), ("seam", "#a673ff"), ("mask", "#f1eee8"), ("slits", "#e6d4ff"), ("mantle", "#07050c")]),
+                   palette([("plate", "#0c0a12"), ("seam", "#a673ff"), ("mask glass", "#1c1626"), ("slit", "#e6d4ff"), ("mantle", "#07050c")]),
                    ["Glossy black plating like wet obsidian, with glowing violet seams.",
                     "A smooth black lantern-glass mask with <b>no mouth</b> and a single horizontal violet slit.",
                     "A tattered mantle of shadow-tendrils, like a drowned cloak. Long four-clawed hands.",
