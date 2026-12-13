@@ -405,7 +405,7 @@ def p22():
     g += G(F("otto", "otto", 0, 0, 1, DUS, dict(eyes="wide", mouth="o")), 110, h * .96, 1, op=1) if False else ""
     g += shadow(130, h * .96, 50) + F("otto", "otto", 130, h * .97, .4, DUS, dict(eyes="wide", mouth="o"))
     g += G(R(0, 0, 520, 12, "#6a4a2a", stroke="#1a1008", sw=2) + R(40, 80, 440, 10, "#8a7a6a"), 250, h * .62, 1, rot=14)
-    s, z = shot_hand(h, "open", x=560, y=h * .38, s=3.4, ang=-20, glove=True, lit=DUS)
+    s, z = shot_hand(h, "open", x=600, y=h + 20, s=3.4, ang=165, glove=True, lit=DUS)
     g += s + vignette(W, h, .5)
     return panel(h, g, zone="left", at=[(4, 4, 38), (4, 20, 38)])
 
@@ -416,7 +416,7 @@ def p23():
     g = loc_tinder_alley(W, h, seed=23) + R(0, 0, W, h, "#ff6a1a", op=.22) + rglow(400, h * .85, 420, "#ff7a1a", .4)
     g += particles(0, 0, W, h, n=40, color="#ffb35a", rmax=2.6, seed=23)
     s, z = shot_hero("wren", "wren", h, dict(JH, eyes="normal", mouth="grit", cracks=True), FI, x=500)
-    g += s + shot_hand(h, "fist", x=210, y=h * .52, s=2.6, ang=15, lit=FI, skin="#e9e3ec")[0]
+    g += s + shot_hand(h, "fist", x=230, y=h + 10, s=2.6, ang=190, lit=FI, skin="#e9e3ec", sleeve="#1e2433")[0]
     g += vignette(W, h, .5)
     return panel(h, g, zone="left", at=[(3, 4, 36), (3, 18, 36)])
 

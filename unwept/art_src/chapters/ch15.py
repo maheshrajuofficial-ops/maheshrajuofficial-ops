@@ -637,7 +637,7 @@ def p48():
     h = 620
     g = loc_wickworks(W, h, seed=48) + dim(h, .6, "#06040a")
     g += hd("wren", 260, 300, 1.35, dict(JH, eyes="half", look=(3, 0)), WARM)
-    hs, _ = shot_hand(h, "open", x=600, y=h * .6, s=2.0, ang=10, glove=True, skin="#1c1a22", lit=WARM)
+    hs, _ = shot_hand(h, "open", x=600, y=h + 10, s=2.0, ang=190, glove=True, skin="#1c1a22", lit=WARM)
     g += hs
     return panel(h, g + vignette(W, h, .5), zone="top", at=[(52, 4, 42), (52, 14, 30)])
 

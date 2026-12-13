@@ -164,7 +164,7 @@ def p8():
     g += s
     from cast import kit
     L = kit.norm_lit(DA)
-    g += kit.hand(640, 360, pose="open", side=1, s=2.2, ang=160, col="#e9e3ec", sk=kit.skin_tones("#e9e3ec", L), L=L)
+    g += kit.hand(640, 400, pose="open", side=1, s=2.2, ang=160, col="#e9e3ec", sk=kit.skin_tones("#e9e3ec", L), L=L, arm=300, sleeve="#e8e4ec")
     return panel(h, g + vignette(W, h, .55), zone="right", at=[(52, 6, 44), (52, 18, 44)])
 
 
@@ -265,7 +265,7 @@ def p16():
     g += R(260, 60, 280, 190, "#ffe9a8", op=.10, stroke="#ffd56b", sw=3)
     from cast import kit
     L = kit.norm_lit(DA)
-    g += kit.hand(400, 330, pose="open", side=1, s=3.4, ang=180, col="#201c26", sk=kit.skin_tones("#201c26", L), L=L, glove=True)
+    g += kit.hand(400, 330, pose="open", side=1, s=3.4, ang=180, col="#201c26", sk=kit.skin_tones("#201c26", L), L=L, glove=True, arm=400, sleeve="#2a2430")
     g += vignette(W, h, .55)
     return panel(h, g, zone="split", at=[None])
 
@@ -366,10 +366,9 @@ def p25():
     h = 700
     g = ground_bg(h, 25, .4) + pale_wall(0, W, 120, 480, .35)
     g += emitter(560, 640, 1.5, h=300)
-    g += R(440, 360, 18, 120, "#2a2018", stroke="#1a1008", sw=2) + C(449, 350, 14, "#b8863a", stroke="#2a1a08", sw=2)
     from cast import kit
     L = kit.norm_lit(DA)
-    g += kit.hand(449, 345, pose="fist", side=1, s=2.4, ang=200, col=BRASS, sk=kit.skin_tones(BRASS, L), L=L, glove=True)
+    g += kit.hand(449, 345, pose="fist", side=1, s=2.4, ang=-90, col=BRASS, sk=kit.skin_tones(BRASS, L), L=L, glove=True, arm=62, sleeve=None)
     g += shadow(200, h * .95, 90) + F("iona", "iona", 200, h * .96, .55, DA, dict(eyes="half", mouth="grit", brow="angry"))
     g += speed_lines(449, 400, W, h, n=36, r0=160, color="#fff", op=.25, seed=5) + vignette(W, h, .5)
     return panel(h, g, zone="top", at=[(4, 4, 30)])
@@ -430,7 +429,7 @@ def p31():
     from cast import kit
     L = kit.norm_lit(DA)
     g += G(prop("notebook", 0, 0), 420, 330, 4.2, rot=-8)
-    g += kit.hand(330, 290, pose="hold", side=1, s=3.4, ang=-80, col="#e9e3ec", sk=kit.skin_tones("#e9e3ec", L), L=L)
+    g += kit.hand(330, 290, pose="hold", side=1, s=3.4, ang=-80, col="#e9e3ec", sk=kit.skin_tones("#e9e3ec", L), L=L, arm=320, sleeve="#1e2433")
     g += particles(0, 0, W, h, n=18, color="#ffb35a", rmax=2, seed=31) + vignette(W, h, .55)
     return panel(h, g, zone="bottom", at=[(8, 62, 40), (8, 62, 40)][:0] or None)
 
@@ -661,7 +660,7 @@ def p53():
     g = vgrad(W, h, [(0, "#2a2016"), (1, "#10080a")]) + E(400, h * .9, 400, 120, "#d8d8e0", op=.5, stroke="#d8a830", sw=4)
     from cast import kit
     L = kit.norm_lit(GO)
-    g += kit.hand(400, 130, pose="fist", side=1, s=3.0, ang=180, col="#d8c0a8", sk=kit.skin_tones("#d8c0a8", L), L=L)
+    g += kit.hand(400, 130, pose="fist", side=1, s=3.0, ang=180, col="#d8c0a8", sk=kit.skin_tones("#d8c0a8", L), L=L, arm=400, sleeve="#5a5048")
     g += rglow(400, h * .9, 260, "#ffd56b", .3) + vignette(W, h, .6)
     return panel(h, g, zone="top")
 

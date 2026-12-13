@@ -229,7 +229,7 @@ def p12():
     h = 600
     g = loc_great_shrine(W, h, seed=12) + dim(h, .35, "#0a0814")
     g += hd("dorian", 400, 400, 1.7, dict(eyes="closed", mouth="flat", brow="flat"), CO, rot=6)
-    g += shot_hand(h, "open", x=470, y=130, s=2.6, ang=-170, glove=True, skin="#f4f4fa", lit=CO)[0]
+    g += shot_hand(h, "open", x=690, y=h + 10, s=2.6, ang=190, glove=True, skin="#f4f4fa", lit=CO, sleeve="#e8e4ec")[0]
     g += vignette(W, h, .5)
     return panel(h, g, zone="top", at=[(3, 3, 44), (3, 18, 44)])
 
@@ -242,8 +242,8 @@ def p13():
         g += P(f"M {330 + k * 8} {h * .62:.0f} C {260 - k * 30} {h * .45:.0f} {420 + k * 40} {h * .3:.0f} {400 + k * 10} {h * .12:.0f}", stroke="#c0407a", sw=26 - k * 3, op=.3, flt="blur6")
         g += P(f"M {330 + k * 8} {h * .62:.0f} C {260 - k * 30} {h * .45:.0f} {420 + k * 40} {h * .3:.0f} {400 + k * 10} {h * .12:.0f}", stroke="#b890ff", sw=8 - k, op=.5)
     g += G(back_head("dorian", rim="#fff0c0", cloth="#e8e4f0"), 330, h - 250 * 1.6 + 60, 1.6)
-    g += shot_hand(h, "open", x=90, y=h * .36, s=2.2, ang=-90, glove=True, skin="#f4f4fa", lit=CO, side=-1)[0]
-    g += shot_hand(h, "open", x=560, y=h * .36, s=2.2, ang=90, glove=True, skin="#f4f4fa", lit=CO, side=1)[0]
+    g += shot_hand(h, "open", x=90, y=h * .36, s=2.2, ang=-90, glove=True, skin="#f4f4fa", lit=CO, side=-1, sleeve="#e8e4ec")[0]
+    g += shot_hand(h, "open", x=560, y=h * .36, s=2.2, ang=90, glove=True, skin="#f4f4fa", lit=CO, side=1, sleeve="#e8e4ec")[0]
     g += particles(100, 100, 600, 400, n=26, color="#e8c0ff", rmax=2.6, seed=13)
     g += vignette(W, h, .4)
     return panel(h, g, zone="top", at=[(52, 3, 44), (52, 22, 44)])
@@ -265,7 +265,7 @@ def p15():
     h = 640
     g = loc_great_shrine(W, h, seed=15) + dim(h, .6, "#0a0814")
     g += hd("dorian", 400, 230, 1.35, dict(eyes="dead", mouth="flat", brow="soft", hl=False, look=(0, 4)), DU)
-    g += shot_hand(h, "open", x=400, y=h * .84, s=2.4, ang=0, glove=False, lit=DU)[0]
+    g += shot_hand(h, "open", x=400, y=h + 10, s=2.4, ang=180, glove=False, lit=DU, sleeve="#7a1a1a")[0]
     g += vignette(W, h, .65)
     return panel(h, g, zone="left", at=[(2, 3, 40), (2, 22, 46), (2, 44, 40)])
 
@@ -389,7 +389,7 @@ def p25():
     h = 600
     g = loc_ledger_vault(W, h, seed=25) + dim(h, .45, "#06050c")
     s, z = shot_close("iona", h, dict(eyes="wide", mouth="flat", brow="worried", look=(-2, 2)), DU, side=1)
-    return panel(h, g + s + vignette(W, h, .55), zone=z, at=[(3, 6, 46), (3, 36, 46)])
+    return panel(h, g + s + vignette(W, h, .55), zone=z, at=[(5, 6, 42), (5, 36, 42)])
 
 
 # ---------------------------------------------------------------- P26

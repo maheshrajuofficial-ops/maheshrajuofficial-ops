@@ -145,13 +145,11 @@ def p3():
 def p4():
     h = 700
     g = vgrad(W, h, [(0, "#14101e"), (.6, "#2a2234"), (1, "#0a0810")]) + rglow(560, 200, 380, "#ffe0b0", .18)
-    g += hd("cassius", 590, 330, 1.35, dict(eyes="normal", mouth="flat", brow="flat"), DU)
     g += shadow(250, h, 160, .35)
     g += hd("solenne", 250, 560, 1.15, dict(eyes="normal", mouth="flat", brow="flat", look=(0, 2)), DU)
     # sleeve and hand resting on her head
-    g += P("M 420 300 L 330 330 L 300 380 L 320 410 L 420 380 Z", "#f0f0f6", stroke="#6a6e80", sw=3)
-    g += P("M 312 340 L 324 412", stroke="#c8963c", sw=6)
-    g += _kit.hand(262, 348, pose="open", side=1, s=1.15, ang=22, col="#e9e3ec", sk=_kit.skin_tones("#e9e3ec", _kit.norm_lit(DU)), L=_kit.norm_lit(DU))
+    g += _kit.hand(270, 372, pose="open", side=1, s=1.15, ang=75, arm=360, sleeve="#f0f0f6", col="#e9e3ec", sk=_kit.skin_tones("#e9e3ec", _kit.norm_lit(DU)), L=_kit.norm_lit(DU))
+    g += hd("cassius", 590, 330, 1.35, dict(eyes="normal", mouth="flat", brow="flat"), DU)
     g += vignette(W, h, .65)
     return panel(h, g, zone="top", at=[(4, 3, 42), (4, 22, 42)])
 
@@ -292,7 +290,7 @@ def p12():
     g = loc_training_yard(W, h, seed=12) + dim(h, .3, "#0a0614")
     s, z = shot_two("solenne", "wren", h, dict(eyes="normal", mouth="flat", brow="sharp"), dict(JH, eyes="normal"), DU, swap=False)
     g += s
-    g += _kit.hand(600, h - 205, pose="hold", side=-1, s=1.5, ang=0, col="#ecdfe6", sk=_kit.skin_tones("#ecdfe6", _kit.norm_lit(DU)), L=_kit.norm_lit(DU), prop_under=bread(0, 70, 1.3))
+    g += _kit.hand(600, h - 10, pose="hold", side=-1, s=1.5, ang=180, arm=200, sleeve="#1e2433", col="#ecdfe6", sk=_kit.skin_tones("#ecdfe6", _kit.norm_lit(DU)), L=_kit.norm_lit(DU), prop_under='<g transform="translate(0,70) rotate(180) translate(0,-70)">' + bread(0, 70, 1.3) + "</g>")
     g += vignette(W, h, .5)
     return panel(h, g, zone="top", at=[(4, 3, 38), (56, 3, 34), (4, 24, 38), (56, 24, 40)])
 
@@ -326,7 +324,7 @@ def p15():
     g = loc_training_yard(W, h, seed=15) + dim(h, .15, "#0a0614")
     s, z = shot_bust("wren", h, dict(JH, eyes="normal"), DA, side=-1, s=1.45)
     g += s
-    g += _kit.hand(150, h - 150, pose="hold", side=1, s=1.5, ang=0, col="#ecdfe6", sk=_kit.skin_tones("#ecdfe6", _kit.norm_lit(DA)), L=_kit.norm_lit(DA), prop_under=bread(0, 70, 1.3))
+    g += _kit.hand(150, h - 5, pose="hold", side=1, s=1.5, ang=180, arm=200, sleeve="#1e2433", col="#ecdfe6", sk=_kit.skin_tones("#ecdfe6", _kit.norm_lit(DA)), L=_kit.norm_lit(DA), prop_under='<g transform="translate(0,70) rotate(180) translate(0,-70)">' + bread(0, 70, 1.3) + "</g>")
     g += hud(440, 300, 320, 120, ["FINAL", "10 - 9"], col="#ffe0a0", size=50)
     g += vignette(W, h, .5)
     return panel(h, g, zone="top", at=[(30, 4, 40)])
@@ -363,7 +361,7 @@ def p18():
     lit = _kit.norm_lit(DU)
     sk = _kit.skin_tones("#ecdfe6", lit)
     x, y = 280, 140
-    g += _kit.hand(x, y, pose="hold", side=-1, s=2.6, ang=-20, col="#ecdfe6", sk=sk, L=lit)
+    g += _kit.hand(x, y, pose="hold", side=-1, s=2.6, ang=-20, col="#ecdfe6", sk=sk, L=lit, arm=400, sleeve="#e8e4ec")
     gx, gy = _kit.hand_grip(x, y, -1, 2.6, -20)
     g += sword(gx - 20, gy + 60, gx + 360, gy - 330)
     g += speed_lines(500, 260, W, h, n=50, r0=200, color="#fff", op=.25, seed=5)
@@ -547,7 +545,7 @@ def p33():
     lit = _kit.norm_lit(DU)
     sk = _kit.skin_tones("#ecdfe6", lit)
     x, y = 140, 170
-    g += _kit.hand(x, y, pose="hold", side=1, s=2.6, ang=-88, col="#ecdfe6", sk=sk, L=lit)
+    g += _kit.hand(x, y, pose="hold", side=1, s=2.6, ang=-88, col="#ecdfe6", sk=sk, L=lit, arm=400, sleeve="#e8e4ec")
     gx, gy = _kit.hand_grip(x, y, 1, 2.6, -88)
     g += sword(gx - 30, gy, 800, gy - 20) + rglow(780, gy - 20, 60, "#fff", .7)
     g += speed_lines(700, gy, W, h, n=40, r0=120, color="#fff", op=.3, seed=8) + vignette(W, h, .55)
@@ -611,7 +609,7 @@ def p39():
     crushed = G(E(0, 0, 40, 12, "#c88a48", stroke="#5a3410", sw=2.5) + E(-6, -3, 26, 5, "#e8b070", op=.6), 0, 70, 1)
     for i, (dx, dy) in enumerate([(-40, 100), (30, 112), (-12, 126), (52, 90), (-56, 84)]):
         crushed += C(dx, dy, 4, "#c88a48")
-    g += _kit.hand(400, 120, pose="fist", side=-1, s=2.8, ang=0, col="#ecdfe6", sk=_kit.skin_tones("#ecdfe6", lit), L=lit, prop_under=crushed)
+    g += _kit.hand(400, 120, pose="fist", side=-1, s=2.8, ang=0, col="#ecdfe6", sk=_kit.skin_tones("#ecdfe6", lit), L=lit, prop_under=crushed, arm=300, sleeve="#e8e4ec")
     g += G(crushed, 400, 330, 1.6)
     g += vignette(W, h, .55)
     return panel(h, g, zone="top", at=[(4, 3, 40), (58, 3, 36)])
@@ -653,7 +651,7 @@ def p43():
     g = loc_training_yard(W, h, seed=43, horizon=.4) + dim(h, .5, "#0a0614")
     s, z = shot_bust("solenne", h, dict(eyes="wide", mouth="flat", brow="flat", look=(2, 2)), DA, side=1, s=1.4)
     lit = _kit.norm_lit(DA)
-    g += s + _kit.hand(560, h - 150, pose="open", side=1, s=1.6, ang=-60, col="#ecdfe6", sk=_kit.skin_tones("#ecdfe6", lit), L=lit)
+    g += s + _kit.hand(700, h - 40, pose="open", side=1, s=1.6, ang=135, col="#ecdfe6", sk=_kit.skin_tones("#ecdfe6", lit), L=lit, arm=200, sleeve="#e8e4ec")
     return panel(h, g + vignette(W, h, .55), zone="left")
 
 
@@ -683,8 +681,8 @@ def p45():
     g += R(120, 560, 560, 40, "#d8dce8", stroke="#6a6e80", sw=3, rx=10) + R(120, 600, 560, 140, "#9a9eb0")
     lit = _kit.norm_lit(VI)
     sk = _kit.skin_tones("#e9e3ec", lit)
-    g += _kit.hand(170, 540, pose="fist", side=1, s=1.8, ang=15, col="#e9e3ec", sk=sk, L=lit)
-    g += _kit.hand(630, 540, pose="fist", side=-1, s=1.8, ang=-15, col="#e9e3ec", sk=sk, L=lit)
+    g += _kit.hand(170, 730, pose="fist", side=1, s=1.8, ang=190, col="#e9e3ec", sk=sk, L=lit, arm=200, sleeve="#1e2433")
+    g += _kit.hand(630, 730, pose="fist", side=-1, s=1.8, ang=-190, col="#e9e3ec", sk=sk, L=lit, arm=200, sleeve="#1e2433")
     g += vignette(W, h, .65)
     return panel(h, g, zone="top", at=[(60, 4, 30)])
 
@@ -758,7 +756,7 @@ def p51():
     s, z = shot_bust("solenne", h, dict(eyes="closed", mouth="flat", brow="soft"), VI, side=-1, s=1.45)
     g += s
     lit = _kit.norm_lit(VI)
-    g += _kit.hand(600, h * .52, pose="open", side=-1, s=1.9, ang=0, col="#ecdfe6", sk=_kit.skin_tones("#ecdfe6", lit), L=lit)
+    g += _kit.hand(590, h + 10, pose="open", side=-1, s=1.9, ang=170, col="#ecdfe6", sk=_kit.skin_tones("#ecdfe6", lit), L=lit, arm=200, sleeve="#e8e4ec")
     g += ribbon([(600, h * .74), (680, h * .55), (560, h * .38), (640, h * .2), (560, h * .06)], w=26)
     g += particles(0, 0, W, h, n=26, color="#d8c0ff", rmax=2.4, seed=51) + vignette(W, h, .55)
     return panel(h, g, zone="top", at=[(52, 3, 44)])

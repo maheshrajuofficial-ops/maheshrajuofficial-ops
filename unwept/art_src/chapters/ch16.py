@@ -199,7 +199,7 @@ def p10():
 
 
 def face_blob(x, y, s=1, op=.5):
-    g = E(0, 0, 34, 44, "#d8c8ff", op=.55, flt="blur4") + E(-11, -6, 6, 9, "#1a0a30") + E(11, -6, 6, 9, "#1a0a30") + E(0, 24, 8, 15, "#1a0a30")
+    g = E(0, 0, 34, 44, "#d8c8ff", op=.55, flt="blur4") + E(-11, -6, 6, 9, "#1a0a30") + E(11, -6, 6, 9, "#1a0a30") + E(0, 24, 8, 15, "#1a0a30") + FA(-34, -44, 68, 88)
     return G(g, x, y, s, op=op)
 
 
@@ -230,8 +230,8 @@ def p12():
     g = mood_bg("dusk", h, seed=12) + rglow(400, h * .4, 340, "#8a5cff", .3)
     g += face_blob(100, 120, 1.6, .25) + face_blob(700, 160, 1.9, .25) + face_blob(650, 520, 1.4, .2) + face_blob(120, 540, 1.5, .2)
     g += hd("wren_tunic", 400, 360, 2.2, dict(eyes="pin", mouth="grit", brow="worried", sweat=True, cracks=True), VI)
-    s1, _ = shot_hand(h, "fist", x=130, y=300, s=3.0, ang=-30, lit=VI, side=-1)
-    s2, _ = shot_hand(h, "fist", x=670, y=300, s=3.0, ang=30, lit=VI, side=1)
+    s1, _ = shot_hand(h, "fist", x=110, y=h - 60, s=3.0, ang=-160, lit=VI, side=-1, sleeve="#5a5048")
+    s2, _ = shot_hand(h, "fist", x=690, y=h - 60, s=3.0, ang=160, lit=VI, side=1, sleeve="#5a5048")
     g += s1 + s2 + vignette(W, h, .55)
     return panel(h, g, zone="split", at=[(4, 3, 40), (4, 12, 40)])
 

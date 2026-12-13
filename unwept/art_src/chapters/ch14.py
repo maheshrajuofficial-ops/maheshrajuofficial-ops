@@ -299,7 +299,7 @@ def p19():
     h = 620
     g = loc_labyrinth(W, h, seed=19, hue="blue", wall=False) + R(0, 0, W, h, "#4a9aff", op=.12)
     g += hd("otto", 530, 300, 2.3, dict(eyes="wide", mouth="open", brow="worried"), BLU)
-    s, z = shot_hand(h, "hold", x=250, y=h * .48, s=2.6, ang=0, glove=True, lit=BLU, side=1)
+    s, z = shot_hand(h, "hold", x=370, y=h + 10, s=3.4, ang=183, glove=True, lit=BLU, side=1)
     g += s + bread(400, 340, 1.5, 8)
     g += vignette(W, h, .5)
     return panel(h, g, zone="top", at=[(4, 3, 26), (4, 20, 38), (4, 34, 40)])
@@ -375,7 +375,7 @@ def p25():
     g = loc_labyrinth(W, h, seed=25, hue="gold", wall=False) + dim(h, .45, "#14081c")
     s, z = shot_bust("wren", h, dict(JH, eyes="half", look=(0, 4)), DU, side=-1, s=1.6)
     g += dutch(s, h, 7)
-    sh, _ = shot_hand(h, "open", x=640, y=h * .62, s=2.6, ang=-90, glove=True, lit=DU)
+    sh, _ = shot_hand(h, "open", x=720, y=h * .62, s=2.6, ang=90, glove=True, lit=DU)
     g += R(540, 0, 260, h, "#1a1224", op=.8, stroke="#3a3048", sw=3) + sh
     g += vignette(W, h, .55)
     return panel(h, g, zone="top", at=[(52, 3, 44)])
@@ -515,7 +515,7 @@ def p37():
     g = loc_labyrinth(W, h, seed=37, hue="gold", wall=False) + dim(h, .4, "#0a0610")
     s, z = shot_bust("wren", h, dict(JH, eyes="half", look=(0, 0)), DU, side=-1, s=1.7)
     g += s
-    sh, _ = shot_hand(h, "relaxed", x=590, y=h * .55, s=2.4, ang=-20, glove=True, lit=DU)
+    sh, _ = shot_hand(h, "relaxed", x=620, y=h + 10, s=2.4, ang=185, glove=True, lit=DU)
     g += sh + vignette(W, h, .55)
     return panel(h, g, zone="right", at=[(52, 6, 44)])
 

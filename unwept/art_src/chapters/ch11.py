@@ -274,7 +274,7 @@ def p7():
 # ---------------------------------------------------------------- P8
 def p8():
     h = 640
-    g = _slate_page(h, [3, 4], 8, rot=2) + _kit.hand(130, h - 40, pose="open", side=1, s=1.6, ang=-20, col="#e0cdbd", L=_kit.norm_lit(GO))
+    g = _slate_page(h, [3, 4], 8, rot=2) + _kit.hand(150, h - 10, pose="open", side=1, s=1.6, ang=170, col="#e0cdbd", L=_kit.norm_lit(GO), arm=200, sleeve="#1e2433")
     g += vignette(W, h, .5)
     return panel(h, g, zone="bottom")
 
@@ -348,7 +348,7 @@ def p15():
     h = 560
     g = mood_bg("dusk", h, seed=15) + R(0, 0, W, h, "#2a1c14", op=.5)
     g += shrine(520, 290, 3.2, .0) + rglow(520, 290, 300, "#8a5cff", .18)
-    g += _kit.hand(300, 330, pose="open", side=1, s=2.8, ang=90, col="#e0cdbd", L=_kit.norm_lit(NI))
+    g += _kit.hand(40, 330, pose="open", side=1, s=2.8, ang=-90, col="#e0cdbd", L=_kit.norm_lit(NI), arm=200, sleeve="#1e2433")
     g += vignette(W, h, .6)
     return panel(h, g, zone="top", at=[(3, 4, 40)])
 
@@ -507,7 +507,7 @@ def p28():
     g += hd("wren", 560, 330, 1.35, dict(JH, eyes="half", mouth="flat", look=(0, 3)), FI)
     g += hd("dorian", 90, 540, .7, dict(eyes="half", mouth="frown", brow="angry"), FI, flip=True) if False else ""
     g += E(430, 480, 90, 18, "#d8d0c0", op=.9) + P("M 380 470 q 50 -34 100 0", "#c89a58", stroke="#2a1a10", sw=2)
-    g += _kit.hand(330, 470, pose="hold", side=1, s=1.2, ang=-20, col="#e0cdbd", L=_kit.norm_lit(FI))
+    g += _kit.hand(340, h - 20, pose="hold", side=1, s=1.5, ang=170, col="#e0cdbd", L=_kit.norm_lit(FI), arm=200, sleeve="#5a5048")
     g += vignette(W, h, .55)
     return panel(h, g, zone="left", at=[(3, 6, 40), (3, 30, 40)])
 
@@ -654,7 +654,7 @@ def p41():
         g += C(a, b, 9, "#c01e2a", stroke="#3a0a10", sw=2)
     g += P("M 40 280 Q 400 340 760 260", stroke="#4a6a8a", sw=14, op=.5)
     g += G(paper(0, 0, 160, 200, 0, "#e8e0cc") + hush_mask(0, 0, 1.0, glow=False), 540, 250, 1, rot=5)
-    g += _kit.hand(200, 500, pose="open", side=1, s=2.8, ang=-8, col="#b8883a", L=_kit.norm_lit(DU), glove=False)
+    g += _kit.hand(200, h + 120, pose="open", side=1, s=2.8, ang=172, col="#b8883a", L=_kit.norm_lit(DU), glove=False, arm=200, sleeve="#7a1a1a")
     g += vignette(W, h, .6)
     return panel(h, g, zone="top", at=[])
 

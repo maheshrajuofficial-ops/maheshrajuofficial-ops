@@ -364,7 +364,7 @@ def p26():
     h = 520
     g = loc_ring(W, h, seed=26, horizon=.4) + dim(h, .45, "#0a0614")
     s, z = shot_bust("solenne", h, dict(eyes="half", mouth="flat", brow="flat", look=(-3, 0)), DU, side=1, s=1.5)
-    g += s + shot_hand(h, "fist", x=210, y=h * .78, s=1.7, lit=DU)[0]
+    g += s + shot_hand(h, "fist", x=190, y=h + 10, s=1.7, ang=180, lit=DU, sleeve="#1e2433")[0]
     return panel(h, g + vignette(W, h, .5), zone=z, at=[(4, 5, 40)])
 
 
@@ -529,7 +529,7 @@ def p39():
         g += R(-20 + k * 130, 0, 70, h, "#e8e4ee", op=.35, stroke="#8a7a50", sw=3)
     g += hd("severin", 590, 340, 1.3, dict(eyes="normal", mouth="flat", hl=False), SEV)
     g += hd("cassius", 230, 330, 1.45, dict(eyes="normal", mouth="grit", brow="sharp", hl=False), SEV)
-    g += shot_hand(h, "fist", x=70, y=h * .86, s=1.3, lit=SEV, skin="#d8c0a8")[0]
+    g += shot_hand(h, "fist", x=100, y=h + 20, s=1.5, ang=180, lit=SEV, skin="#d8c0a8", sleeve="#f0f0f6")[0]
     g += vignette(W, h, .55)
     return panel(h, g, zone="top")
 
@@ -649,7 +649,7 @@ def p50():
     h = 520
     g = vgrad(W, h, [(0, "#e8e4ee"), (1, "#8a8a9c")]) + dim(h, .55, "#1a1a2a")
     g += R(0, h * .6, W, h, "#d8a840", op=.6)
-    s, z = shot_hand(h, "fist", x=300, y=h * .5, s=2.4, glove=True, lit=SEV)
+    s, z = shot_hand(h, "fist", x=250, y=h + 10, s=2.4, ang=180, glove=True, lit=SEV, sleeve="#1e2433")
     g += s
     g += hd("severin", 640, 330, .8, dict(eyes="half", mouth="flat", hl=False), SEV)
     return panel(h, g + vignette(W, h, .55), zone="top")
