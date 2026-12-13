@@ -121,7 +121,10 @@ Hard rules (the user rejected a draft that broke them):
 * Never draw a body part with primitive shapes (a pill for an arm, an oval for a
   hand).
 * Check that no lettering covers a face or eyes in your render. If it does,
-  change the zone, use `at=`, or make the panel taller.
+  change the zone, use `at=`, or make the panel taller. A full figure at scale
+  0.55 or more in a panel under 700px tall has its head in the top 10%, right
+  under a "top" bubble: put the figure on the other half of the panel from the
+  bubble's x range, or use zone "bottom".
 * Every panel has a real background: a `locations.py` location or a scene built
   from `scenes.py` pieces (ruins, ground, sky, props). A plain `mood_bg` is
   allowed alone only for deliberate empty beats (a void, a flash, a system

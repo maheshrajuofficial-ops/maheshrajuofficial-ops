@@ -287,7 +287,17 @@ def letter(l):
     if t == "pix":
         return f'<div class="lt pix" style="{pos}">{esc(l["text"])}</div>'
     if t == "sfx":
-        return f'<div class="lt sfx {l.get("style", "")}" style="left:{l.get("x", 60)}%;top:{l.get("y", 40)}%">{esc(l["text"])}</div>'
+        # sfx is nowrap, so keep it inside the panel: slide it left, then shrink it if it still doesn't fit
+        st, txt = l.get("style", ""), l["text"]
+        fs, per = {"soft": (3, .62), "silent": (2, 1.1)}.get(st, (6, .64))
+        x = float(l.get("x", 60))
+        w = len(txt) * per * fs
+        if x + w > 96:
+            x = max(3.0, 96 - w)
+        size = ""
+        if x + w > 96:
+            size = f";font-size:min({fs}cqw,{(96 - x) / (len(txt) * per):.2f}cqw)"
+        return f'<div class="lt sfx {st}" style="left:{x:g}%;top:{l.get("y", 40)}%{size}">{esc(txt)}</div>'
     if t == "sys":
         return f'<div class="lt sys k-{l.get("style", "under")}" style="{pos}">{esc(l["text"])}</div>'
     if t == "ghost":

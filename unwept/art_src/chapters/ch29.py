@@ -191,9 +191,9 @@ def p4():
 def p5():
     h = 640
     g = loc_wickworks(W, h, seed=5)
-    g += trebuchet(560, h * .8, .9, -22) + trebuchet(150, h * .66, .55, 8)
-    g += crowd(5, 330, 760, h * .94, .5, 5, "#1a1018", 1)
-    g += shadow(250, h * .96, 80) + F("june", "june", 250, h * .97, .62, VI, dict(eyes="normal", mouth="open", brow="angry"))
+    g += trebuchet(250, h * .8, .9, -22) + trebuchet(700, h * .66, .55, 8)
+    g += crowd(5, 40, 470, h * .94, .5, 5, "#1a1018", 1)
+    g += shadow(600, h * .96, 80) + F("june", "june", 600, h * .97, .62, VI, dict(eyes="normal", mouth="open", brow="angry"))
     g += vignette(W, h, .5)
     return panel(h, g, zone="top", at=[(3, 2, 44), (3, 14, 46)])
 
