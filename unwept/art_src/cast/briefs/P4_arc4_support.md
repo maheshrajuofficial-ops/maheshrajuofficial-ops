@@ -25,3 +25,13 @@ Find descriptions in the chapter scripts and in `cast/ref/bible.md`.
 
 Register keys in `cast/__init__.py`. Document creature functions in
 `CHAPTER_GUIDE.md` under Creatures.
+
+Notes from Arc 3:
+
+* `chapters/ch29.py` has a quick local `deepwarden(x, gy, s)` and
+  `deepwarden_mask(...)`. Build the proper one in `cast/hush_forms.py` with
+  the same call shape (`deepwarden(x, gy, s)`, ground at gy), then make
+  ch29.py import it instead of its local copy and check that ch29 still builds
+  strict (`UNWEPT_STRICT=1 python3 build.py --book 29`).
+* For any new human, reuse the shared Person engine in `cast/unlit.py`
+  (config-driven) rather than building from scratch.
