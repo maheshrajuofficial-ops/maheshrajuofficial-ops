@@ -618,3 +618,121 @@ def loc_sluice_gate(W, h, seed=1, horizon=.78):
     g += R(W * .5 - 56, gt - 36, 112, 28, "#2a2030", rx=4)
     g += R(0, hy, W, h - hy, "#1a1420") + R(0, hy, W, 8, "#8a7ab0", op=.3, flt="blur6")
     return g
+
+
+def loc_sewer_tunnel(W, h, seed=1, pipes=True, water=True, vp=(.5, .46)):
+    """Old brick SEWER TUNNEL under the city in one-point perspective: vaulted ceiling, wet brick walls, a black water channel down the middle and (pipes=True) brass-banded pipes thick as trunks along both walls, vanishing into the dark."""
+    from random import Random
+    rnd = Random(seed)
+    vx, vy = W * vp[0], h * vp[1]
+    tw, th = W * .1, h * .1
+    out = [vgrad(W, h, [(0, "#07060c"), (.5, "#14121c"), (1, "#0a0910")])]
+    out.append(P(f"M 0 0 L {vx - tw} {vy - th} L {vx + tw} {vy - th} L {W} 0 Z", "#0e0c16"))
+    out.append(P(f"M 0 0 L {vx - tw} {vy - th} L {vx - tw} {vy + th} L 0 {h} Z", "#1c1824"))
+    out.append(P(f"M {W} 0 L {vx + tw} {vy - th} L {vx + tw} {vy + th} L {W} {h} Z", "#1c1824"))
+    out.append(P(f"M 0 {h} L {vx - tw} {vy + th} L {vx + tw} {vy + th} L {W} {h} Z", "#12101a"))
+    for i in range(1, 9):
+        t = 1 - (i / 9) ** 1.5
+        x0, x1 = vx - tw - (vx - tw) * t, vx + tw + (W - vx - tw) * t
+        y0, y1 = vy - th - (vy - th) * t, vy + th + (h - vy - th) * t
+        out.append(P(f"M {x0:.0f} {y1:.0f} L {x0:.0f} {y0:.0f} L {x1:.0f} {y0:.0f} L {x1:.0f} {y1:.0f}", stroke="#2c2638", sw=2 + 4 * t, op=.7))
+    if water:
+        cw = W * .13
+        out.append(P(f"M {vx - cw * .3} {vy + th} L {vx + cw * .3} {vy + th} L {W * .78} {h} L {W * .22} {h} Z", "#06050a"))
+        out.append(P(f"M {vx - cw * .15} {vy + th + 4} L {vx + cw * .15} {vy + th + 4} L {W * .58} {h} L {W * .42} {h} Z", "#9a7bff", op=.1, flt="blur6"))
+        for i in range(6):
+            yy = vy + th + (h - vy - th) * (.15 + i * .16)
+            out.append(R(W * .3 + rnd.uniform(0, 160), yy, rnd.uniform(40, 120), 2, "#cdbbff", op=.22))
+    if pipes:
+        for side in (-1, 1):
+            for k, (ya, yb) in enumerate(((.18, .42), (.5, .72))):
+                xs = vx + side * (tw + (W / 2 - tw) * (.42 if k == 0 else .3))
+                xe = vx + side * tw * (1.0 + .2 * k)
+                a0, a1 = vy - th + (0 - (vy - th)) * (.0), 0
+                ytop_n, ybot_n = vy - th * .6 + (ya * h - vy) * 1.0, vy + th * .6 + (yb * h - vy) * 1.0
+                bw = abs(xs - xe)
+                d = f"M {xe:.0f} {vy - 8:.0f} L {xs:.0f} {ytop_n:.0f} L {xs:.0f} {ybot_n:.0f} L {xe:.0f} {vy + 8:.0f} Z"
+                out.append(P(d, "#3a2e3a", stroke="#0a0810", sw=3))
+                out.append(P(f"M {xe:.0f} {vy - 4:.0f} L {xs:.0f} {ytop_n + (ybot_n - ytop_n) * .25:.0f}", stroke="#d8b878", sw=3, op=.35))
+                out.append(P(f"M {xe:.0f} {vy + 3:.0f} L {xs:.0f} {ybot_n - (ybot_n - ytop_n) * .12:.0f}", stroke="#050308", sw=5, op=.5))
+                for j in range(1, 7):
+                    t = (j / 7) ** 1.7
+                    bx = xe + (xs - xe) * t
+                    bt = vy - 8 + (ytop_n - vy + 8) * t
+                    bb = vy + 8 + (ybot_n - vy - 8) * t
+                    out.append(R(bx - 6 * t - 2, bt, 12 * t + 4, bb - bt, "#b08a48", stroke="#2a1a08", sw=1.5, op=.9))
+                    out.append(R(bx - 6 * t, bt + 2, 3 * t + 1, bb - bt - 4, "#f0d890", op=.35))
+    out.append(rglow(vx, vy, 120, "#8a5cff", .18))
+    return "".join(out)
+
+
+def loc_classroom(W, h, seed=1):
+    """A TALLY THEORY classroom: tiered wooden benches rising toward the back, a pale slate wall with an arched window, a low lecture floor at the front, warm lantern light."""
+    out = [vgrad(W, h, [(0, "#1c1626"), (1, "#2a2030")])]
+    for r in range(0, int(h * .55) // 46 + 1):
+        out.append(R(0, r * 46, W, 2, "#0e0a14", op=.5))
+    out.append(R(W * .22, h * .05, W * .56, h * .3, "#4a4a58", stroke="#12101a", sw=6))
+    out.append(R(W * .22 + 8, h * .05 + 8, W * .56 - 16, h * .3 - 16, "#bcc0cc", op=.14))
+    for x in (60, W - 130):
+        out.append(P(f"M {x} {h * .34} L {x} {h * .1} Q {x + 35} {h * .0} {x + 70} {h * .1} L {x + 70} {h * .34} Z", "#ffd8a0", op=.5, stroke="#0c0804", sw=4))
+        out.append(rglow(x + 35, h * .2, 110, "#ffd8a0", .25))
+    fy = h * .5
+    out.append(R(0, fy, W, h - fy, "#2a1c14"))
+    for i in range(5):
+        t = i / 4
+        yy = fy + 10 + t * t * (h - fy - 70)
+        sc = .45 + t * .9
+        out.append(R(0, yy, W, 20 * sc + 6, "#4a3220", stroke="#120a06", sw=2))
+        out.append(R(0, yy + 20 * sc + 6, W, 30 * sc, "#1a1008", op=.8))
+        out.append(R(0, yy, W, 3, "#d8a870", op=.3))
+        for c in range(-1, 6):
+            out.append(R(c * 170 + 20 + (i % 2) * 40, yy - 5 * sc, 54 * sc, 5 * sc, "#e8dcc0", op=.55))
+    out.append(R(0, 0, W, h, "#000", op=.12))
+    return "".join(out)
+
+
+def loc_wickworks(W, h, seed=1):
+    """The WICK-WORKS annex in the Tinder Ward: a cramped brass workshop of pipes, boilers and gauges, steam, hanging lamps and a long workbench; wall space on the left for maps."""
+    from random import Random
+    rnd = Random(seed)
+    out = [vgrad(W, h, [(0, "#1a1210"), (1, "#2a1c14")])]
+    for r in range(int(h * .7) // 44 + 1):
+        out.append(R(0, r * 44, W, 2, "#0c0806", op=.5))
+        for bx in range((r % 2) * 55, W, 110):
+            out.append(R(bx, r * 44, 2, 44, "#0c0806", op=.4))
+    for i in range(4):
+        y = 60 + i * 70
+        out.append(R(0, y, W, 22, "#6a4a28", stroke="#1a1008", sw=3) + R(0, y + 3, W, 5, "#e8c078", op=.35))
+        for x in range(30 + i * 20, W, 160):
+            out.append(R(x, y - 4, 14, 30, "#c8a058", stroke="#1a1008", sw=2))
+    for x, r in ((680, 80), (560, 54)):
+        out.append(C(x, 320, r, "#4a3020", stroke="#120a06", sw=4) + C(x, 320, r * .72, "#14100c") + P(f"M {x} 320 L {x + r * .5} {320 - r * .4}", stroke="#ffb35a", sw=3))
+    out.append(R(640, 330, 90, 300, "#3a2818", stroke="#120a06", sw=3))
+    for x in (150, 420):
+        out.append(P(f"M {x} 0 L {x} 90", stroke="#0a0604", sw=2) + P(f"M {x - 30} 120 L {x + 30} 120 L {x + 16} 90 L {x - 16} 90 Z", "#ffcf8a", op=.9, stroke="#0a0604", sw=2) + rglow(x, 130, 130, "#ffb060", .35))
+    fy = h * .78
+    out.append(R(0, fy, W, h - fy, "#1c120c"))
+    out.append(R(0, fy - 70, W, 24, "#5a3a22", stroke="#120a06", sw=3) + R(0, fy - 46, W, 70, "#2a1a10"))
+    out.append(mist(0, 300, W, 200, n=5, color="#e8dcc8", op=.14, seed=seed, rmin=60, rmax=140))
+    return "".join(out)
+
+
+def loc_tinder_alley(W, h, seed=1):
+    """A narrow TINDER WARD alley at night: leaning soot-dark brick tenements, a wet cobbled lane, a hanging lantern and a street-level sewer grate in the foreground."""
+    from random import Random
+    rnd = Random(seed)
+    out = [vgrad(W, h, [(0, "#070812"), (.6, "#14142a"), (1, "#0a0a14")])]
+    out.append(P(f"M 0 0 L {W * .3} {h * .1} L {W * .3} {h * .62} L 0 {h * .9} Z", "#1c1a26"))
+    out.append(P(f"M {W} 0 L {W * .7} {h * .1} L {W * .7} {h * .62} L {W} {h * .9} Z", "#181622"))
+    out.append(R(W * .3, h * .1, W * .4, h * .52, "#0e0e1a"))
+    out.append(P(f"M 0 {h * .9} L {W * .3} {h * .62} L {W * .7} {h * .62} L {W} {h * .9} L {W} {h} L 0 {h} Z", "#14121c"))
+    for side in (-1, 1):
+        for i in range(4):
+            yy = h * (.14 + i * .1) + 6 * i
+            x = W * .1 if side < 0 else W * .86
+            out.append(R(x, yy, 38, 52, "#08080e", stroke="#2c2a3a", sw=2) + (R(x + 6, yy + 6, 26, 40, "#ffcf8a", op=.5) if rnd.random() < .35 else ""))
+    out.append(P(f"M {W * .5} 0 L {W * .5} {h * .18}", stroke="#0a0a10", sw=3) + P(f"M {W * .5 - 14} {h * .24} L {W * .5 + 14} {h * .24} L {W * .5 + 9} {h * .18} L {W * .5 - 9} {h * .18} Z", "#ffcf8a", stroke="#0a0a10", sw=2) + rglow(W * .5, h * .24, 220, "#ffb060", .4))
+    for i in range(10):
+        t = (i / 10) ** 1.5
+        out.append(R(W * (.3 - .3 * t), h * .62 + (h * .38) * t, W * (.4 + .6 * t), 2, "#05050a", op=.7))
+    return "".join(out)
