@@ -1544,3 +1544,38 @@ def loc_stillwater(W, h, seed=1, horizon=.52, time="dusk", mills=True):
         rx = rnd.uniform(0, W)
         out.append(P(f"M {rx:.0f},{h * .93:.0f} l {rnd.uniform(-6, 6):.0f},-30 M {rx + 6:.0f},{h * .93:.0f} l {rnd.uniform(-8, 8):.0f},-24", stroke="#1c1420", sw=2))
     return "".join(out)
+
+
+def loc_cinders(W, h, seed=1, horizon=.5, sky="#2a1f2e"):
+    """The Plain of Cinders: a vast gray ash field east of Stillwater, rusted siege engines, broken banners and half-buried colossal beast bones under a bruised sky."""
+    from random import Random
+    rnd = Random(seed)
+    hy = h * horizon
+    out = [vgrad(W, h, [(0, "#14101c"), (.6, sky), (1, "#6a5a62")])]
+    out.append(rglow(W * .5, hy, W * .7, "#c8a48a", .22))
+    out.append(P(f"M 0,{hy} L 0,{hy - 14} Q {W * .3},{hy - 30} {W * .55},{hy - 12} T {W},{hy - 18} L {W},{hy} Z", "#2a2230", op=.9))
+    out.append(vgrad(W, h - hy, [(0, "#4a4248"), (.5, "#2c2830"), (1, "#16131a")], 0, hy))
+    for i in range(10):
+        y = hy + 8 + (h - hy) * (i / 10) ** 1.5
+        out.append(P(f"M 0,{y:.0f} Q {W * .3:.0f},{y - 6:.0f} {W * .6:.0f},{y + 3:.0f} T {W},{y:.0f}", stroke="#7a6e76", sw=1.5, op=.25))
+    for k in range(5):  # half-buried rib arcs of colossal beasts
+        bx = rnd.uniform(40, W - 40)
+        by = hy + (h - hy) * rnd.uniform(.25, .8)
+        s = .5 + (by - hy) / (h - hy)
+        for j in range(4):
+            r = (40 + j * 5) * s
+            out.append(P(f"M {bx + j * 24 * s:.0f},{by:.0f} q {-r * .2:.0f},{-r * 1.6:.0f} {r * .9:.0f},{-r * 1.5:.0f}", stroke="#b8aca6", sw=7 * s, op=.8))
+    for k in range(3):  # siege engines
+        ex = rnd.uniform(60, W - 120)
+        ey = hy + (h - hy) * rnd.uniform(.2, .6)
+        s = .5 + (ey - hy) / (h - hy) * .6
+        out.append(G(R(-40, -20, 80, 20, "#2a1c16", stroke="#0a0604", sw=2) + P("M -30,-20 L 10,-90 L 24,-84 L -10,-20 Z", "#3a281c", stroke="#0a0604", sw=2) +
+                     E(-28, 0, 16, 16, "#1a100c", stroke="#5a3a28", sw=3) + E(30, 0, 16, 16, "#1a100c", stroke="#5a3a28", sw=3), ex, ey, s))
+    for k in range(6):  # broken banners
+        bx = rnd.uniform(20, W - 20)
+        by = hy + (h - hy) * rnd.uniform(.15, .9)
+        s = .4 + (by - hy) / (h - hy) * .8
+        out.append(G(P("M 0,0 L 4,-110 M 4,-110 l 36,8 l -8,18 l 10,16 l -38,-6", "#5a2a2a", stroke="#2a1a14", sw=3), bx, by, s, rot=rnd.uniform(-14, 14)))
+    out.append(mist(0, hy - 10, W, (h - hy) * .5, n=8, color="#7a6e7e", op=.18, seed=seed))
+    out.append(particles(0, hy, W, h - hy, n=30, color="#a89aa0", rmax=1.6, seed=seed, op=.5))
+    return "".join(out)
