@@ -1745,3 +1745,80 @@ def loc_archive_of_burdens(W, h, seed=1, cx=.5, vy=.42, lit=1.0):
     out.append(particles(0, 0, W, h, n=36, color="#d8c8ff", rmax=1.6, seed=seed, op=.7))
     out.append(R(0, 0, W, h, "#04030a", op=.18) + vignette(W, h, .55))
     return "".join(out)
+
+
+def loc_wick_gate(W, h, seed=1, gap=.42, cx=.5, horizon=.78):
+    """The Wick's lower gate: a colossal white-gold crystal double door in the base of the spire, faceted slabs, gold trim, pale stone plaza; `gap` = open width fraction (0 sealed), `cx` = gap centre, warm light spilling from inside."""
+    from random import Random
+    rnd = Random(seed)
+    hy = h * horizon
+    out = [vgrad(W, h, [(0, "#2a2440"), (.5, "#5a4a6a"), (1, "#3a3048")])]
+    out.append(rglow(W * cx, h * .1, 420, "#fff0c0", .35))
+    gx0, gx1 = W * cx - W * gap / 2, W * cx + W * gap / 2
+    # glowing interior in the gap
+    out.append(R(gx0, h * .06, gx1 - gx0, hy - h * .06 + 4, "#ffe6a8"))
+    out.append(R(gx0, h * .06, gx1 - gx0, hy - h * .06, "#fff6d8", op=.5, flt="blur6"))
+    for i in range(5):
+        xx = gx0 + (gx1 - gx0) * (i + .5) / 5
+        out.append(P(f"M {xx:.0f},{hy:.0f} L {xx + rnd.uniform(-6, 6):.0f},{h * .08:.0f}", stroke="#b8893a", sw=3, op=.35))
+    # the two slabs
+    for (a, b, sd) in ((-30, gx0, 1), (gx1, W + 30, -1)):
+        if b - a < 4:
+            continue
+        gid = uid("wg")
+        out.append(f'<defs><linearGradient id="{gid}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a7e96"/><stop offset=".5" stop-color="#e8e0d0"/><stop offset="1" stop-color="#a89cae"/></linearGradient></defs>')
+        out.append(R(a, h * .02, b - a, hy - h * .02 + 6, f"url(#{gid})", stroke="#4a3e58", sw=4))
+        for k in range(9):
+            x1_ = rnd.uniform(a, b)
+            y1_ = rnd.uniform(h * .05, hy)
+            out.append(P(f"M {x1_:.0f},{y1_:.0f} l {rnd.uniform(-60, 60):.0f},{rnd.uniform(40, 140):.0f}", stroke="#fffaf0" if k % 2 else "#5a4e68", sw=2, op=.35))
+        edge = gx0 if sd == 1 else gx1
+        out.append(R(edge - (14 if sd == 1 else 0), h * .02, 14, hy - h * .02, "#d8b060", stroke="#6a4a18", sw=2))
+        out.append(R(edge - (14 if sd == 1 else 0), h * .02, 14, hy - h * .02, "#fff0c0", op=.3, flt="glow"))
+        for yy in range(int(h * .12), int(hy), 70):
+            out.append(R(a, yy, b - a, 4, "#d8b060", op=.55))
+    out.append(R(-10, 0, W + 20, h * .04, "#d8b060", stroke="#6a4a18", sw=3))
+    out.append(rglow(W * cx, hy - 20, 260, "#ffe6a8", .4))
+    # plaza
+    out.append(R(0, hy, W, h - hy, "#6a6078"))
+    out.append(vgrad(W, h - hy, [(0, "#9a8ca8"), (1, "#3a3248")], 0, hy))
+    for i in range(8):
+        y = hy + 3 + i * i * (h - hy) / 64
+        out.append(R(0, y, W, 2, "#2a2238", op=.55))
+    for k in range(9):
+        xx = rnd.uniform(0, W)
+        out.append(P(f"M {W * cx + (xx - W * cx) * .2:.0f},{hy:.0f} L {xx:.0f},{h}", stroke="#2a2238", sw=1.5, op=.4))
+    out.append(P(f"M {gx0:.0f},{hy:.0f} L {gx1:.0f},{hy:.0f} L {gx1 + 90:.0f},{h} L {gx0 - 90:.0f},{h} Z", "#ffe6a8", op=.18))
+    return "".join(out)
+
+
+def loc_wick_hall(W, h, seed=1, hy=.74):
+    """Inside the Wick: a vast hall of white-gold crystal columns and shard-like pixel-faceted tiers rising into darkness, warm light, pale polished floor."""
+    from random import Random
+    rnd = Random(seed)
+    fy = h * hy
+    out = [vgrad(W, h, [(0, "#0c0818"), (.5, "#2a2038"), (1, "#4a3c50")])]
+    out.append(rglow(W * .5, fy * .6, 380, "#ffe6a8", .35))
+    for t in range(5):  # distant tiers
+        y = fy - 40 - t * h * .12
+        out.append(R(0, y, W, 10, "#d8b060", op=.45 - t * .06) + R(0, y + 10, W, h * .05, "#1a1228", op=.5))
+    for side in (-1, 1):
+        for i in range(9):
+            f = i / 9
+            x = W / 2 + side * (110 + f * 330) + rnd.uniform(-10, 10)
+            wdt = 24 + f * 60
+            top = h * (.04 - f * .02)
+            col = "#e8dcc0" if i % 2 else "#c8b890"
+            out.append(R(x - wdt / 2, top, wdt, fy - top + 4 + f * 20, col, stroke="#4a3e58", sw=2, op=.9 - (1 - f) * .45))
+            out.append(R(x - wdt / 2, top, wdt * .25, fy - top, "#fff", op=.22))
+            for k in range(int(3 + f * 4)):
+                yy = top + rnd.uniform(.05, .9) * (fy - top)
+                s_ = wdt * rnd.uniform(.2, .42)
+                out.append(R(x - s_ / 2 + rnd.uniform(-8, 8), yy, s_, s_, "#ffe6a8", op=.55, stroke="#b8893a", sw=1.5))
+    out.append(R(0, fy, W, h - fy, "#8a7e98"))
+    out.append(vgrad(W, h - fy, [(0, "#b8aec0"), (1, "#3a3048")], 0, fy))
+    for i in range(8):
+        out.append(R(0, fy + 3 + i * i * (h - fy) / 64, W, 2, "#2a2238", op=.5))
+    out.append(particles(0, 0, W, fy, n=30, color="#ffe9b0", rmax=1.8, seed=seed, op=.7))
+    out.append(R(0, 0, W, h, "#0a0614", op=.18) + vignette(W, h, .45))
+    return "".join(out)
